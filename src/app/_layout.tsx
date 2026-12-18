@@ -36,6 +36,7 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           {/* Modal screens live at src/app/<name>.tsx and are registered here. */}
           <Stack.Screen name="food-new" options={{ presentation: 'modal', title: 'New food' }} />
+          <Stack.Screen name="targets" options={{ presentation: 'modal', title: 'Daily targets' }} />
         </Stack>
       </FoodsDbProvider>
     </ThemeProvider>
