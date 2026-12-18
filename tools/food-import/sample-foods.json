@@ -1,0 +1,328 @@
+[
+  {
+    "id": "platki-owsiane",
+    "name": "Płatki owsiane",
+    "basis": "g",
+    "kcal": 372,
+    "proteinG": 13.5,
+    "carbsG": 58.7,
+    "fatG": 7.0,
+    "serving": {
+      "label": "1 łyżka",
+      "grams": 10
+    }
+  },
+  {
+    "id": "jajko",
+    "name": "Jajko kurze całe",
+    "basis": "g",
+    "kcal": 143,
+    "proteinG": 12.6,
+    "carbsG": 0.7,
+    "fatG": 9.5,
+    "serving": {
+      "label": "1 jajko (M)",
+      "grams": 50
+    }
+  },
+  {
+    "id": "piers-kurczaka",
+    "name": "Pierś z kurczaka bez skóry, surowa",
+    "basis": "g",
+    "kcal": 110,
+    "proteinG": 23.0,
+    "carbsG": 0.0,
+    "fatG": 1.5
+  },
+  {
+    "id": "ryz-bialy",
+    "name": "Ryż biały, suchy",
+    "basis": "g",
+    "kcal": 350,
+    "proteinG": 7.0,
+    "carbsG": 78.0,
+    "fatG": 0.6
+  },
+  {
+    "id": "makaron-pszenny",
+    "name": "Makaron pszenny, suchy",
+    "basis": "g",
+    "kcal": 355,
+    "proteinG": 12.5,
+    "carbsG": 71.0,
+    "fatG": 1.5
+  },
+  {
+    "id": "kasza-gryczana",
+    "name": "Kasza gryczana, sucha",
+    "basis": "g",
+    "kcal": 345,
+    "proteinG": 12.6,
+    "carbsG": 65.0,
+    "fatG": 3.1
+  },
+  {
+    "id": "chleb-zytni",
+    "name": "Chleb żytni razowy",
+    "basis": "g",
+    "kcal": 220,
+    "proteinG": 6.0,
+    "carbsG": 41.0,
+    "fatG": 1.7,
+    "serving": {
+      "label": "1 kromka",
+      "grams": 35
+    }
+  },
+  {
+    "id": "ziemniaki",
+    "name": "Ziemniaki, surowe",
+    "basis": "g",
+    "kcal": 77,
+    "proteinG": 2.0,
+    "carbsG": 17.0,
+    "fatG": 0.1
+  },
+  {
+    "id": "twarog-poltlusty",
+    "name": "Twaróg półtłusty",
+    "basis": "g",
+    "kcal": 133,
+    "proteinG": 18.7,
+    "carbsG": 3.7,
+    "fatG": 4.7
+  },
+  {
+    "id": "twarog-chudy",
+    "name": "Twaróg chudy",
+    "basis": "g",
+    "kcal": 99,
+    "proteinG": 19.8,
+    "carbsG": 3.5,
+    "fatG": 0.5
+  },
+  {
+    "id": "serek-wiejski",
+    "name": "Serek wiejski",
+    "basis": "g",
+    "kcal": 98,
+    "proteinG": 11.0,
+    "carbsG": 2.0,
+    "fatG": 5.0,
+    "serving": {
+      "label": "1 opakowanie",
+      "grams": 200
+    }
+  },
+  {
+    "id": "skyr",
+    "name": "Skyr naturalny",
+    "basis": "g",
+    "kcal": 63,
+    "proteinG": 11.0,
+    "carbsG": 4.0,
+    "fatG": 0.2
+  },
+  {
+    "id": "jogurt-naturalny",
+    "name": "Jogurt naturalny 2%",
+    "basis": "g",
+    "kcal": 60,
+    "proteinG": 4.3,
+    "carbsG": 6.0,
+    "fatG": 2.0
+  },
+  {
+    "id": "mleko-2",
+    "name": "Mleko 2%",
+    "basis": "ml",
+    "kcal": 51,
+    "proteinG": 3.4,
+    "carbsG": 4.9,
+    "fatG": 2.0,
+    "serving": {
+      "label": "1 szklanka",
+      "grams": 250
+    }
+  },
+  {
+    "id": "ser-gouda",
+    "name": "Ser żółty gouda",
+    "basis": "g",
+    "kcal": 356,
+    "proteinG": 25.0,
+    "carbsG": 0.0,
+    "fatG": 28.0,
+    "serving": {
+      "label": "1 plaster",
+      "grams": 15
+    }
+  },
+  {
+    "id": "maslo",
+    "name": "Masło 82%",
+    "basis": "g",
+    "kcal": 740,
+    "proteinG": 0.7,
+    "carbsG": 0.7,
+    "fatG": 82.0,
+    "serving": {
+      "label": "1 łyżeczka",
+      "grams": 5
+    }
+  },
+  {
+    "id": "oliwa",
+    "name": "Oliwa z oliwek",
+    "basis": "g",
+    "kcal": 900,
+    "proteinG": 0.0,
+    "carbsG": 0.0,
+    "fatG": 100.0,
+    "serving": {
+      "label": "1 łyżka",
+      "grams": 10
+    }
+  },
+  {
+    "id": "banan",
+    "name": "Banan",
+    "basis": "g",
+    "kcal": 89,
+    "proteinG": 1.1,
+    "carbsG": 20.0,
+    "fatG": 0.3,
+    "serving": {
+      "label": "1 sztuka",
+      "grams": 120
+    }
+  },
+  {
+    "id": "jablko",
+    "name": "Jabłko",
+    "basis": "g",
+    "kcal": 52,
+    "proteinG": 0.3,
+    "carbsG": 12.0,
+    "fatG": 0.2,
+    "serving": {
+      "label": "1 sztuka",
+      "grams": 180
+    }
+  },
+  {
+    "id": "pomidor",
+    "name": "Pomidor",
+    "basis": "g",
+    "kcal": 18,
+    "proteinG": 0.9,
+    "carbsG": 2.9,
+    "fatG": 0.2,
+    "serving": {
+      "label": "1 sztuka",
+      "grams": 120
+    }
+  },
+  {
+    "id": "ogorek",
+    "name": "Ogórek",
+    "basis": "g",
+    "kcal": 15,
+    "proteinG": 0.7,
+    "carbsG": 2.9,
+    "fatG": 0.1
+  },
+  {
+    "id": "brokul",
+    "name": "Brokuł",
+    "basis": "g",
+    "kcal": 34,
+    "proteinG": 2.8,
+    "carbsG": 4.4,
+    "fatG": 0.4
+  },
+  {
+    "id": "awokado",
+    "name": "Awokado",
+    "basis": "g",
+    "kcal": 160,
+    "proteinG": 2.0,
+    "carbsG": 1.9,
+    "fatG": 14.7
+  },
+  {
+    "id": "orzechy-wloskie",
+    "name": "Orzechy włoskie",
+    "basis": "g",
+    "kcal": 654,
+    "proteinG": 15.0,
+    "carbsG": 7.0,
+    "fatG": 65.0
+  },
+  {
+    "id": "maslo-orzechowe",
+    "name": "Masło orzechowe",
+    "basis": "g",
+    "kcal": 600,
+    "proteinG": 25.0,
+    "carbsG": 13.0,
+    "fatG": 50.0,
+    "serving": {
+      "label": "1 łyżka",
+      "grams": 15
+    }
+  },
+  {
+    "id": "losos",
+    "name": "Łosoś atlantycki, surowy",
+    "basis": "g",
+    "kcal": 208,
+    "proteinG": 20.0,
+    "carbsG": 0.0,
+    "fatG": 13.0
+  },
+  {
+    "id": "wolowina-mielona",
+    "name": "Wołowina mielona 10%, surowa",
+    "basis": "g",
+    "kcal": 176,
+    "proteinG": 20.0,
+    "carbsG": 0.0,
+    "fatG": 10.0
+  },
+  {
+    "id": "tunczyk",
+    "name": "Tuńczyk w sosie własnym",
+    "basis": "g",
+    "kcal": 109,
+    "proteinG": 25.0,
+    "carbsG": 0.0,
+    "fatG": 1.0
+  },
+  {
+    "id": "miod",
+    "name": "Miód",
+    "basis": "g",
+    "kcal": 304,
+    "proteinG": 0.3,
+    "carbsG": 82.0,
+    "fatG": 0.0,
+    "serving": {
+      "label": "1 łyżeczka",
+      "grams": 12
+    }
+  },
+  {
+    "id": "cukier",
+    "name": "Cukier biały",
+    "basis": "g",
+    "kcal": 400,
+    "proteinG": 0.0,
+    "carbsG": 100.0,
+    "fatG": 0.0,
+    "serving": {
+      "label": "1 łyżeczka",
+      "grams": 5
+    }
+  }
+]
