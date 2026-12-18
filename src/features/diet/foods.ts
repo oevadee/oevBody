@@ -3,12 +3,15 @@ import { desc, eq } from 'drizzle-orm';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { userDb } from '@/db/user/client';
-import { customFood } from '@/db/user/schema';
+import { customFood, recipe } from '@/db/user/schema';
 import { foldForSearch } from '@/features/food/fold';
 import type { Macros } from '@/features/food/macros';
 import { catalogKey, getFoodBySource, getServings, searchFoods } from '@/features/food/search';
 
-import { customFoodKey, parseFoodKey } from './food-ref';
+import { recipeMatches, recipeTotals, type RecipeTotals } from '@/features/recipes/macros';
+import { getRecipe } from '@/features/recipes/repo';
+
+import { customFoodKey, parseFoodKey, recipeKey } from './food-ref';
 
 export interface LoggableFood {
   key: string;
@@ -43,8 +46,20 @@ export async function resolveFood(foodsDb: SQLiteDatabase, key: string): Promise
   }
 
   if (ref.kind === 'recipe') {
-    // TODO(recipes): resolve saved recipes here (kind 'recipe', recipeId set).
-    return null;
+    const loaded = await loadRecipeTotals(foodsDb, ref.id);
+    if (!loaded) return null;
+    const { name, totals } = loaded;
+    return {
+      key,
+      kind: 'recipe',
+      name,
+      brand: null,
+      basis: 'g',
+      per100: totals.per100,
+      servings: [{ label: '1 serving', grams: totals.servingGrams }],
+      qualityFlags: totals.missing ? 'recipe_missing_items' : '',
+      recipeId: ref.id,
+    };
   }
 
   const f = await getFoodBySource(foodsDb, ref.source, ref.sourceId);
@@ -82,8 +97,14 @@ export async function searchLoggable(
   ]);
 
   const hits: FoodHit[] = [];
-  // TODO(recipes): when includeRecipes, add matching recipes first (key: recipeKey(id)).
-  void includeRecipes;
+  if (includeRecipes && tokens.length) {
+    const recipes = await userDb.select().from(recipe).orderBy(desc(recipe.createdAt));
+    for (const r of recipes.filter((r) => recipeMatches(r.name, query))) {
+      const loaded = await loadRecipeTotals(foodsDb, r.id);
+      const kcal = loaded ? `${round(loaded.totals.per100.kcal)} kcal / 100 g` : null;
+      hits.push({ key: recipeKey(r.id), kind: 'recipe', name: r.name, subtitle: ['Recipe', kcal].filter(Boolean).join(' · ') });
+    }
+  }
   for (const f of customs) {
     if (matchesAll(`${f.name} ${f.brand ?? ''}`, tokens)) {
       const parts = ['My food', f.brand, `${round(f.kcal)} kcal / 100 ${f.basis}`].filter(Boolean);
@@ -99,4 +120,21 @@ export async function searchLoggable(
     });
   }
   return hits;
+}
+
+/** A saved recipe's name and totals, with each ingredient resolved like any other loggable food. */
+export async function loadRecipeTotals(
+  foodsDb: SQLiteDatabase,
+  id: number,
+): Promise<{ name: string; totals: RecipeTotals } | null> {
+  const r = await getRecipe(id);
+  if (!r) return null;
+  const items = await Promise.all(
+    r.items.map(async (i) => {
+      // Nested recipes aren't supported; treat them as missing rather than recursing.
+      const f = parseFoodKey(i.foodKey)?.kind === 'recipe' ? null : await resolveFood(foodsDb, i.foodKey);
+      return { foodKey: i.foodKey, grams: i.grams, name: f?.name ?? i.foodKey, per100: f?.per100 ?? null };
+    }),
+  );
+  return { name: r.recipe.name, totals: recipeTotals(items, r.recipe.totalGrams, r.recipe.servings) };
 }
