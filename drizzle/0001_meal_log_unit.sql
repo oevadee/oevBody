@@ -1,0 +1,1 @@
+ALTER TABLE `meal_log` ADD `unit` text DEFAULT 'g' NOT NULL;
