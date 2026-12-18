@@ -8,7 +8,7 @@ import { foldForSearch } from '@/features/food/fold';
 import type { Macros } from '@/features/food/macros';
 import { catalogKey, getFoodBySource, getServings, searchFoods } from '@/features/food/search';
 
-import { recipeMatches, recipeTotals, type RecipeTotals } from '@/features/recipes/macros';
+import { recipeMatches, recipeTotals, type RecipeTotals, type ResolvedIngredient } from '@/features/recipes/macros';
 import { getRecipe } from '@/features/recipes/repo';
 
 import { customFoodKey, parseFoodKey, recipeKey } from './food-ref';
@@ -122,11 +122,20 @@ export async function searchLoggable(
   return hits;
 }
 
-/** A saved recipe's name and totals, with each ingredient resolved like any other loggable food. */
+export interface LoadedRecipe {
+  id: number;
+  name: string;
+  totalGrams: number;
+  servings: number;
+  items: ResolvedIngredient[];
+  totals: RecipeTotals;
+}
+
+/** A saved recipe with its totals, with each ingredient resolved like any other loggable food. */
 export async function loadRecipeTotals(
   foodsDb: SQLiteDatabase,
   id: number,
-): Promise<{ name: string; totals: RecipeTotals } | null> {
+): Promise<LoadedRecipe | null> {
   const r = await getRecipe(id);
   if (!r) return null;
   const items = await Promise.all(
@@ -136,5 +145,6 @@ export async function loadRecipeTotals(
       return { foodKey: i.foodKey, grams: i.grams, name: f?.name ?? i.foodKey, per100: f?.per100 ?? null };
     }),
   );
-  return { name: r.recipe.name, totals: recipeTotals(items, r.recipe.totalGrams, r.recipe.servings) };
+  const { name, totalGrams, servings } = r.recipe;
+  return { id, name, totalGrams, servings, items, totals: recipeTotals(items, totalGrams, servings) };
 }

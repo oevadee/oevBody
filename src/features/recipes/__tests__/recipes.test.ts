@@ -1,3 +1,4 @@
+import { addItem, EMPTY_RECIPE_FORM, formToDraft, formTotals, parseNumber, rawWeight } from '../editor';
 import { ingredientGrams, recipeMatches, recipeTotals, type ResolvedIngredient } from '../macros';
 import { validateRecipe } from '../repo';
 
@@ -60,5 +61,36 @@ describe('validateRecipe', () => {
   });
   it('lists problems', () => {
     expect(validateRecipe({ name: ' ', totalGrams: 0, servings: 1, items: [] })).toHaveLength(3);
+  });
+});
+
+describe('recipe editor form', () => {
+  const oatsItem = { foodKey: 'off:1', name: 'Oats', per100: oats };
+  const milkItem = { foodKey: 'off:2', name: 'Milk', per100: milk };
+
+  it('parses comma decimals and rejects junk', () => {
+    expect(parseNumber('1,5')).toBe(1.5);
+    expect(parseNumber(' 80 ')).toBe(80);
+    expect(parseNumber('')).toBeNaN();
+    expect(parseNumber('1a')).toBeNaN();
+  });
+
+  it('builds a draft, defaulting finished weight to the ingredients', () => {
+    let f = addItem(EMPTY_RECIPE_FORM, oatsItem, '80');
+    f = addItem(f, milkItem, '300');
+    f = addItem(f, oatsItem); // duplicate ignored
+    f = { ...f, name: 'Porridge', servings: '2' };
+    expect(rawWeight(f)).toBe(380);
+    expect(formToDraft(f)).toEqual({
+      name: 'Porridge',
+      servings: 2,
+      totalGrams: 380,
+      items: [
+        { foodKey: 'off:1', grams: 80 },
+        { foodKey: 'off:2', grams: 300 },
+      ],
+    });
+    expect(formTotals(f).perServing.kcal).toBe(224);
+    expect(formToDraft({ ...f, totalGrams: '224' }).totalGrams).toBe(224);
   });
 });
