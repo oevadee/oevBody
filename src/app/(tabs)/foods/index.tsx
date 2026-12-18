@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { Link, useLocalSearchParams, type Href } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, TextInput } from 'react-native';
@@ -6,19 +6,31 @@ import { FlatList, Pressable, StyleSheet, TextInput } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, Spacing } from '@/constants/theme';
-import { searchFoods, type CatalogFood } from '@/features/food/search';
+import { parseFoodKey } from '@/features/diet/food-ref';
+import { searchLoggable, type FoodHit } from '@/features/diet/foods';
+import { MEAL_LABELS, isMeal } from '@/features/diet/meals';
 import { useTheme } from '@/hooks/use-theme';
+
+/** Where a hit opens. Recipes have their own detail screen; everything else the food page. */
+function hrefFor(hit: FoodHit, params: { meal?: string; date?: string }): Href {
+  const ref = parseFoodKey(hit.key);
+  if (ref?.kind === 'recipe') return { pathname: '/foods/recipes/[id]' as never, params: { id: ref.id, ...params } };
+  return { pathname: '/foods/[key]', params: { key: hit.key, ...params } };
+}
 
 export default function FoodSearchScreen() {
   const db = useSQLiteContext();
   const theme = useTheme();
+  // Set when opened from Today's "+ Add" for a meal; passed on to the food page.
+  const { meal, date } = useLocalSearchParams<{ meal?: string; date?: string }>();
+  const passOn = { ...(meal ? { meal } : {}), ...(date ? { date } : {}) };
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<CatalogFood[]>([]);
+  const [results, setResults] = useState<FoodHit[]>([]);
 
   useEffect(() => {
     let cancelled = false;
     const timer = setTimeout(() => {
-      searchFoods(db, query).then((rows) => {
+      searchLoggable(db, query).then((rows) => {
         if (!cancelled) setResults(rows);
       });
     }, 120);
@@ -35,31 +47,39 @@ export default function FoodSearchScreen() {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.list}
         data={results}
-        keyExtractor={(item) => String(item.id)}
+        keyExtractor={(item) => item.key}
         ListHeaderComponent={
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder="Search foods, e.g. twaróg"
-            placeholderTextColor={theme.textSecondary}
-            autoCorrect={false}
-            clearButtonMode="while-editing"
-            style={[styles.input, { color: theme.text, backgroundColor: theme.backgroundElement }]}
-          />
+          <>
+            {isMeal(meal) && (
+              <ThemedText type="small" themeColor="textSecondary">
+                Adding to {MEAL_LABELS[meal]}
+              </ThemedText>
+            )}
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder="Search foods, e.g. twaróg"
+              placeholderTextColor={theme.textSecondary}
+              autoCorrect={false}
+              autoFocus={isMeal(meal)}
+              clearButtonMode="while-editing"
+              style={[styles.input, { color: theme.text, backgroundColor: theme.backgroundElement }]}
+            />
+          </>
         }
         ListEmptyComponent={
           query.trim() ? (
             <ThemedText type="small" themeColor="textSecondary">
-              No foods match “{query.trim()}”.
+              No foods match “{query.trim()}”. Add it with New food.
             </ThemedText>
           ) : undefined
         }
         renderItem={({ item }) => (
-          <Link href={`/foods/${item.id}`} asChild>
+          <Link href={hrefFor(item, passOn)} asChild>
             <Pressable style={styles.row}>
               <ThemedText numberOfLines={1}>{item.name}</ThemedText>
               <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
-                {[item.brand, `${item.kcal} kcal / 100 ${item.basis}`].filter(Boolean).join(' · ')}
+                {item.subtitle}
               </ThemedText>
             </Pressable>
           </Link>

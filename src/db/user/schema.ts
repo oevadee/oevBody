@@ -65,7 +65,9 @@ export const mealLog = sqliteTable(
     recipeId: integer('recipe_id').references(() => recipe.id, { onDelete: 'set null' }),
     /** Display name at the time of logging. */
     name: text('name').notNull(),
+    /** Amount eaten, in `unit` (grams, or ml for liquids). */
     grams: real('grams').notNull(),
+    unit: text('unit', { enum: ['g', 'ml'] }).notNull().default('g'),
     // Snapshot so history doesn't change when the catalogue is rebuilt.
     kcal: real('kcal').notNull(),
     proteinG: real('protein_g').notNull(),

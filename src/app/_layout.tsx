@@ -1,10 +1,9 @@
 import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { StyleSheet, useColorScheme, View } from 'react-native';
 
-import AppTabs from '@/components/app-tabs';
 import { ThemedText } from '@/components/themed-text';
 import { FoodsDbProvider } from '@/db/foods/provider';
 import { userDb } from '@/db/user/client';
@@ -33,7 +32,11 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <FoodsDbProvider>
-        <AppTabs />
+        <Stack>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          {/* Modal screens live at src/app/<name>.tsx and are registered here. */}
+          <Stack.Screen name="food-new" options={{ presentation: 'modal', title: 'New food' }} />
+        </Stack>
       </FoodsDbProvider>
     </ThemeProvider>
   );
