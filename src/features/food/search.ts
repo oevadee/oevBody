@@ -59,3 +59,20 @@ export async function getServings(db: SQLiteDatabase, foodId: number): Promise<S
     foodId,
   );
 }
+
+export async function getFoodBySource(
+  db: SQLiteDatabase,
+  source: string,
+  sourceId: string,
+): Promise<CatalogFood | null> {
+  return db.getFirstAsync<CatalogFood>(
+    `SELECT ${FOOD_COLUMNS} FROM food f WHERE f.source = ? AND f.source_id = ?`,
+    source,
+    sourceId,
+  );
+}
+
+/** Stable key for a catalogue food that survives catalogue rebuilds, e.g. "off:5900000000000". */
+export function catalogKey(food: Pick<CatalogFood, 'source' | 'sourceId'>): string {
+  return `${food.source}:${food.sourceId}`;
+}
