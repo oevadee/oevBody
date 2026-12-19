@@ -30,7 +30,7 @@ For day-to-day development: `npm run ios` (simulator or device dev build), then 
 ## Food catalogue
 
 ```bash
-npm run foods:download   # Open Food Facts CSV export, ~0.9 GB, into tools/food-import/data/ (git-ignored)
+npm run foods:download   # Open Food Facts CSV export (official S3 mirror), ~1.6 GB, into tools/food-import/data/ (git-ignored)
 npm run foods:build -- --off tools/food-import/data/en.openfoodfacts.org.products.csv.gz
 ```
 

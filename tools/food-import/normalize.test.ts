@@ -8,6 +8,7 @@ import { describe, it } from 'node:test';
 
 import { writeFoodDb } from './build-db.ts';
 import {
+  cleanText,
   dedupeByBarcode,
   detectBasis,
   fromOffProduct,
@@ -50,6 +51,12 @@ describe('detectBasis', () => {
   it('defaults to grams', () => {
     assert.equal(detectBasis('400 g'), 'g');
     assert.equal(detectBasis(undefined), 'g');
+  });
+  it('treats beverages with no unit as ml, but not coffee or powders', () => {
+    assert.equal(detectBasis(undefined, ['en:beverages', 'en:sodas']), 'ml');
+    assert.equal(detectBasis('', ['en:beverages', 'en:beers']), 'ml');
+    assert.equal(detectBasis(undefined, ['en:beverages', 'en:coffees']), 'g');
+    assert.equal(detectBasis('250 g', ['en:beverages']), 'g');
   });
 });
 
@@ -135,5 +142,13 @@ describe('writeFoodDb', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe('cleanText', () => {
+  it('decodes HTML entities and tidies spaces', () => {
+    assert.equal(cleanText('Bier &quot;Tyskie&quot;'), 'Bier "Tyskie"');
+    assert.equal(cleanText('M&amp;M&#39;s  '), "M&M's");
+    assert.equal(cleanText('Żywiec  bezalkoholowy'), 'Żywiec bezalkoholowy');
   });
 });

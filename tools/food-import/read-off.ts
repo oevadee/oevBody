@@ -38,6 +38,7 @@ export function productFromCsv(header: string[], cells: string[]): OffProduct {
     product_name: get('product_name'),
     brands: get('brands'),
     countries_tags: get('countries_tags')?.split(',') ?? [],
+    categories_tags: get('categories_tags')?.split(',') ?? [],
     quantity: get('quantity'),
     serving_size: get('serving_size'),
     serving_quantity: get('serving_quantity'),
