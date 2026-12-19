@@ -25,6 +25,11 @@ The first time, Xcode needs a signing team: open `ios/oevbody.xcworkspace`, sele
 On the iPhone, trust the developer profile under Settings → General → VPN & Device Management.
 With a free Apple ID the install expires after 7 days; just run `npm run ios:device` again.
 
+After changing `app.json` (app icon, splash, name, plugins), run `npm run ios:rebuild` instead.
+`ios:device` reuses the existing `ios/` folder, so those changes don't show up otherwise.
+The rebuild recreates `ios/`, so set the signing team in Xcode again (step above).
+If the old icon still shows on the phone, delete the app from the home screen and run it once more.
+
 For day-to-day development: `npm run ios` (simulator or device dev build), then `npm start`.
 
 ## Food catalogue
