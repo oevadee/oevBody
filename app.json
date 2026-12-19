@@ -23,7 +23,15 @@
           "imageWidth": 120
         }
       ],
-      ["expo-sqlite", { "enableFTS": true }]
+      ["expo-sqlite", { "enableFTS": true }],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "oevBody uses your photos to estimate what you ate.",
+          "cameraPermission": "oevBody uses the camera to photograph your meals and estimate calories.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

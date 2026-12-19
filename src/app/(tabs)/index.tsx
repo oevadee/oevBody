@@ -56,11 +56,18 @@ export default function TodayScreen() {
                   {MEAL_LABELS[meal]}
                   {items.length ? `  ·  ${sumMacros(items).kcal} kcal` : ''}
                 </ThemedText>
-                <Link href={{ pathname: '/foods', params: { meal, date } }} asChild>
-                  <Pressable hitSlop={8} accessibilityLabel={`Add to ${MEAL_LABELS[meal]}`}>
-                    <ThemedText type="linkPrimary">+ Add</ThemedText>
-                  </Pressable>
-                </Link>
+                <View style={styles.mealActions}>
+                  <Link href={{ pathname: '/photo-log', params: { meal, date } }} asChild>
+                    <Pressable hitSlop={8} accessibilityLabel={`Add to ${MEAL_LABELS[meal]} from a photo`}>
+                      <ThemedText type="linkPrimary">Photo</ThemedText>
+                    </Pressable>
+                  </Link>
+                  <Link href={{ pathname: '/foods', params: { meal, date } }} asChild>
+                    <Pressable hitSlop={8} accessibilityLabel={`Add to ${MEAL_LABELS[meal]}`}>
+                      <ThemedText type="linkPrimary">+ Add</ThemedText>
+                    </Pressable>
+                  </Link>
+                </View>
               </View>
               {items.map((entry) => (
                 <EntryRow key={entry.id} entry={entry} borderColor={theme.backgroundElement} />
@@ -106,6 +113,7 @@ const styles = StyleSheet.create({
   dayRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   meal: { gap: Spacing.one },
   mealHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  mealActions: { flexDirection: 'row', gap: Spacing.four },
   entry: {
     flexDirection: 'row',
     alignItems: 'center',

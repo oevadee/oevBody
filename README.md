@@ -62,6 +62,7 @@ One-time setup (on the Mac):
    openssl rand -hex 24             # prints your COACH_TOKEN; keep it for step 4
    supabase secrets set ANTHROPIC_API_KEY=sk-ant-... COACH_TOKEN=<that token>
    supabase functions deploy coach
+   supabase functions deploy food-photo
    ```
 4. Create `.env.local` in the repo root (git-ignored):
    ```
@@ -71,6 +72,12 @@ One-time setup (on the Mac):
 5. Rebuild the app (`npm run ios:device`), since `EXPO_PUBLIC_` values are baked in at build time.
 
 The token only keeps strangers from spending your Anthropic credit; it is inside the app build, so don't share the build. Proper sign-in can replace it later.
+
+## Photo meal logging
+
+On the Today screen each meal has a **Photo** link next to **+ Add**. Take or choose a photo of your plate (and optionally add a note like "fried in butter"). The app shrinks it to 1024 px and sends it to the `food-photo` Edge Function (`supabase/functions/food-photo`), which asks Claude Haiku 5.5 to list the foods, estimate grams and give macros per 100 g. You check the list, fix names and amounts (macros update as you type), untick anything wrong, then **Log** adds each food to the meal. Nothing is logged without your review.
+
+It uses the same Supabase project, `ANTHROPIC_API_KEY`, `COACH_TOKEN` and `.env.local` as the AI coach, so after the coach setup you only need `supabase functions deploy food-photo`. One photo costs well under a cent. Photos are not stored anywhere.
 
 ## Scripts
 

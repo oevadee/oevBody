@@ -44,3 +44,24 @@ export async function createCustomFood(f: NewCustomFood): Promise<number> {
 export async function deleteCustomFood(id: number) {
   await userDb.delete(customFood).where(eq(customFood.id, id));
 }
+
+/** Logs foods estimated from a photo. They have no catalogue entry, so foodKey stays null. */
+export async function logEstimatedFoods(
+  items: readonly { name: string; amount: number; unit: 'g' | 'ml'; per100: Macros }[],
+  meal: Meal,
+  date: string,
+) {
+  if (items.length === 0) return;
+  await userDb.insert(mealLog).values(
+    items.map((i) => ({
+      date,
+      meal,
+      foodKey: null,
+      recipeId: null,
+      name: i.name,
+      grams: i.amount,
+      unit: i.unit,
+      ...macrosForAmount(i.per100, i.amount),
+    })),
+  );
+}

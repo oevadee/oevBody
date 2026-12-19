@@ -4,3 +4,7 @@
 # The app sends a shared secret (x-coach-token) instead of a Supabase user JWT,
 # because there is no sign-in yet. The function checks it itself.
 verify_jwt = false
+
+[functions.food-photo]
+# Same shared-secret check as `coach`.
+verify_jwt = false
