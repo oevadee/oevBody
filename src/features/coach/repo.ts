@@ -1,10 +1,11 @@
 import { asc, desc, eq, gte } from 'drizzle-orm';
+import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 
 import { userDb } from '@/db/user/client';
 import { planDay, planExercise, program, setLog, workoutSession } from '@/db/user/schema';
 import { addDays, dayKey } from '@/lib/date';
 
-import { DEFAULT_PROFILE, historyToText, planToText, type CoachDay, type CoachProfile, type CoachReply, type CoachRequest, type HistorySession } from './coach';
+import { asProfile, historyToText, planToText, type CoachDay, type CoachProfile, type CoachReply, type CoachRequest, type HistorySession } from './coach';
 
 /** How far back the coach looks. */
 const HISTORY_DAYS = 28;
@@ -15,11 +16,19 @@ interface ProgramJson {
   reply: CoachReply;
 }
 
-/** The goal and settings from the last accepted coach plan, so Adi doesn't retype them. */
-export async function lastProfile(): Promise<CoachProfile> {
-  const [row] = await userDb.select({ planJson: program.planJson }).from(program).orderBy(desc(program.id)).limit(1);
-  const json = row?.planJson as ProgramJson | undefined;
-  return json?.profile ?? DEFAULT_PROFILE;
+/**
+ * Adi's coach profile from the last accepted coach plan: undefined while loading,
+ * null before the intro chat is done (the Train tab then shows the intro).
+ */
+export function useCoachProfile(): CoachProfile | null | undefined {
+  const { data, updatedAt } = useLiveQuery(userDb.select({ planJson: program.planJson }).from(program).orderBy(desc(program.id)).limit(1));
+  if (!updatedAt) return undefined;
+  return asProfile((data?.[0]?.planJson as ProgramJson | undefined)?.profile);
+}
+
+/** Forgets the coach profile so the intro chat runs again. The current weekly plan is kept until a new one is accepted. */
+export async function resetCoachProfile(): Promise<void> {
+  await userDb.delete(program);
 }
 
 async function currentPlan(): Promise<CoachDay[]> {
@@ -53,9 +62,9 @@ async function recentHistory(today: string): Promise<HistorySession[]> {
   return [...sessions.values()];
 }
 
-export async function buildCoachRequest(profile: CoachProfile, today: string = dayKey()): Promise<CoachRequest> {
+export async function buildCoachRequest(profile: CoachProfile, request = '', today: string = dayKey()): Promise<CoachRequest> {
   const [plan, history] = await Promise.all([currentPlan(), recentHistory(today)]);
-  return { ...profile, today, currentPlan: planToText(plan), history: historyToText(history) };
+  return { ...profile, today, currentPlan: planToText(plan), history: historyToText(history), request: request.trim() };
 }
 
 /** Replaces the whole weekly plan with the coach's plan and keeps a copy in `program`. Logged workouts are kept. */

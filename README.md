@@ -43,7 +43,7 @@ That is fine for a private app; if the app is ever published, credit Open Food F
 
 ## AI coach
 
-Train tab → **Ask coach**. The app sends your goal, the current weekly plan and the last 4 weeks of logged sets to a Supabase Edge Function (`supabase/functions/coach`), which asks Claude Haiku 5.5 for next week's plan. You review it, then **Use this plan** replaces the weekly plan (logged workouts are kept). The Anthropic API key stays on Supabase, never in the app.
+Training is coach-first. The first time you open the Train tab, the coach asks a few questions in a chat (goal, age, height, weight, daily life, diet, days per week, experience and injuries) and writes your first plan. After that, the big **Ask coach** button at the top of the Train tab lets you ask for changes. The app sends your answers, what you asked for, the current weekly plan and the last 4 weeks of logged sets to a Supabase Edge Function (`supabase/functions/coach`), which asks Claude Haiku 5.5 for next week's plan. You review it, then **Use this plan** replaces the weekly plan (logged workouts are kept). The Anthropic API key stays on Supabase, never in the app.
 
 One-time setup (on the Mac):
 

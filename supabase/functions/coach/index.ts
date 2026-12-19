@@ -15,7 +15,8 @@ Rules:
 - 4 to 7 exercises per day. Use common exercise names in English (e.g. "Bench press", "Romanian deadlift"). Keep an exercise's name the same as in the current plan when you keep that exercise, so history lines up.
 - Sets 1–10, reps 1–30. weightKg is the working weight in kg, or null for bodyweight exercises.
 - Base weights on the logged history: if the person hit all planned reps last time, add a small step (2.5 kg upper body, 5 kg lower body); if they missed reps, keep the weight; if they missed badly twice, drop about 10%. For exercises with no history, pick a conservative weight or null.
-- Respect injuries, equipment and time limits in the notes.
+- Respect injuries, equipment and time limits. Fit volume to age, experience, daily activity and diet (e.g. less volume when eating in a deficit).
+- If the person asks for a change, make it, and keep the rest of the plan stable.
 - summary: 2 to 4 short sentences for the person, in plain English, saying what changed versus the current plan and why. No markdown.`;
 
 const schema = {
@@ -55,8 +56,14 @@ const schema = {
 
 interface CoachRequest {
   goal: string;
+  age: number;
+  heightCm: number;
+  weightKg: number;
+  lifestyle: string;
+  diet: string;
   daysPerWeek: number;
   notes: string;
+  request: string;
   today: string;
   currentPlan: string;
   history: string;
@@ -89,8 +96,13 @@ Deno.serve(async (req) => {
   const prompt = [
     `Today: ${clip(input.today, 10)}`,
     `Goal: ${clip(input.goal, 500)}`,
+    `Age: ${clip(input.age, 3)}, height: ${clip(input.heightCm, 5)} cm, weight: ${clip(input.weightKg, 6)} kg`,
+    `Daily life and other sport: ${clip(input.lifestyle, 500)}`,
+    `Current diet: ${clip(input.diet, 500)}`,
     `Training days per week: ${days}`,
-    `Notes (injuries, equipment, time): ${clip(input.notes, 1000) || 'none'}`,
+    `Experience, injuries, equipment, time: ${clip(input.notes, 1000) || 'none'}`,
+    '',
+    `What the person wants changed now: ${clip(input.request, 1000) || 'nothing specific, write next week with sensible progression'}`,
     '',
     'Current weekly plan:',
     clip(input.currentPlan, 4000),

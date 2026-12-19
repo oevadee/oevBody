@@ -3,17 +3,19 @@ import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { Link, router } from 'expo-router';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { CoachIntro } from '@/components/coach-intro';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, Spacing } from '@/constants/theme';
 import { userDb } from '@/db/user/client';
 import { planDay, planExercise, setLog, workoutSession } from '@/db/user/schema';
+import { useCoachProfile } from '@/features/coach/repo';
 import { formatTarget, WEEKDAYS, weekdayName, weekdayOf } from '@/features/training/plan';
 import { startWorkout } from '@/features/training/repo';
 import { useTheme } from '@/hooks/use-theme';
 import { dayKey, dayLabel } from '@/lib/date';
 
-/** Today's planned workout, the weekly plan and past workouts. */
+/** Intro chat with the coach first; then Ask coach, today's workout, the weekly plan and past workouts. */
 export default function TrainScreen() {
   const theme = useTheme();
   const today = dayKey();
@@ -61,6 +63,8 @@ export default function TrainScreen() {
       .limit(30),
   );
 
+  const profile = useCoachProfile();
+
   const todayTitle = week?.find((w) => w.weekday === weekday)?.title;
   const openId = open?.[0]?.id;
 
@@ -73,9 +77,29 @@ export default function TrainScreen() {
     }
   }
 
+  if (profile === undefined) return <ThemedView style={styles.container} />;
+  if (profile === null) {
+    return (
+      <ThemedView style={styles.container}>
+        <CoachIntro />
+      </ThemedView>
+    );
+  }
+
   return (
     <ThemedView style={styles.container}>
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
+        <Link href="/coach" asChild>
+          <Pressable style={[styles.coachButton, { backgroundColor: theme.text }]} accessibilityLabel="Ask the AI coach">
+            <ThemedText type="subtitle" style={[styles.coachTitle, { color: theme.background }]}>
+              Ask coach
+            </ThemedText>
+            <ThemedText type="small" style={{ color: theme.background }}>
+              Change your plan, or get next week’s progression
+            </ThemedText>
+          </Pressable>
+        </Link>
+
         <View style={[styles.card, { backgroundColor: theme.backgroundElement }]}>
           <ThemedText type="smallBold" themeColor="textSecondary">
             TODAY · {weekdayName(weekday).toUpperCase()}
@@ -100,16 +124,9 @@ export default function TrainScreen() {
           </Pressable>
         </View>
 
-        <View style={styles.sectionHeader}>
-          <ThemedText type="smallBold" themeColor="textSecondary" style={styles.flex}>
-            WEEKLY PLAN
-          </ThemedText>
-          <Link href="/coach" asChild>
-            <Pressable hitSlop={8} accessibilityLabel="Ask the AI coach for a plan">
-              <ThemedText type="smallBold">Ask coach</ThemedText>
-            </Pressable>
-          </Link>
-        </View>
+        <ThemedText type="smallBold" themeColor="textSecondary">
+          WEEKLY PLAN
+        </ThemedText>
         <View style={[styles.card, { backgroundColor: theme.backgroundElement }]}>
           {WEEKDAYS.map((d) => {
             const plan = week?.find((w) => w.weekday === d.weekday);
@@ -165,10 +182,11 @@ export default function TrainScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   content: { padding: Spacing.three, gap: Spacing.three, paddingBottom: BottomTabInset + Spacing.three },
+  coachButton: { borderRadius: 16, padding: Spacing.three, gap: Spacing.half },
+  coachTitle: { fontSize: 22, lineHeight: 28 },
   card: { borderRadius: 16, padding: Spacing.three, gap: Spacing.two },
   todayTitle: { fontSize: 22, lineHeight: 28, fontWeight: 700 },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingVertical: Spacing.one },
-  sectionHeader: { flexDirection: 'row', alignItems: 'center' },
   dayCol: { width: 40 },
   flex: { flex: 1 },
   button: { marginTop: Spacing.two, borderRadius: 12, paddingVertical: 12, alignItems: 'center' },
