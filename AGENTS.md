@@ -47,3 +47,4 @@ Docs: https://docs.expo.dev/eas/index.md
 - After changing `src/db/user/schema.ts`, run `npm run db:generate` and commit the new files in `drizzle/`.
 - Macros are always computed from catalogue values × amount; log rows store a snapshot.
 - Before finishing: `npm run typecheck`, `npm run lint`, `npm test`.
+- Branch names: `feature/<name>` or `bugfix/<name>` (e.g. `feature/ai-first-training`). Never `claude/…`.

@@ -1,4 +1,4 @@
-import { historyToText, parseCoachReply, planToText, validateProfile } from '../coach';
+import { asProfile, historyToText, INTRO_STEPS, parseCoachReply, parseIntroAnswer, planToText, profileLine } from '../coach';
 
 describe('historyToText', () => {
   it('groups sets by exercise, one line per workout', () => {
@@ -33,11 +33,36 @@ describe('planToText', () => {
   });
 });
 
-describe('validateProfile', () => {
-  it('needs a goal and 1–7 days', () => {
-    expect(validateProfile({ goal: ' ', daysPerWeek: 3, notes: '' })).toMatch(/goal/);
-    expect(validateProfile({ goal: 'Strength', daysPerWeek: 0, notes: '' })).toMatch(/1 to 7/);
-    expect(validateProfile({ goal: 'Strength', daysPerWeek: 4, notes: '' })).toBeNull();
+describe('parseIntroAnswer', () => {
+  it('parses numbers with a comma and rejects silly values', () => {
+    expect(parseIntroAnswer('weightKg', '82,5')).toEqual({ ok: true, value: 82.5 });
+    expect(parseIntroAnswer('heightCm', '180')).toEqual({ ok: true, value: 180 });
+    expect(parseIntroAnswer('age', 'abc').ok).toBe(false);
+    expect(parseIntroAnswer('daysPerWeek', '8').ok).toBe(false);
+  });
+
+  it('needs some text for free answers', () => {
+    expect(parseIntroAnswer('goal', '  Get strong ')).toEqual({ ok: true, value: 'Get strong' });
+    expect(parseIntroAnswer('diet', ' ').ok).toBe(false);
+  });
+});
+
+describe('asProfile', () => {
+  const full = { goal: 'Strength', age: 30, heightCm: 180, weightKg: 80, lifestyle: 'Desk', diet: 'Normal', daysPerWeek: 3, notes: 'none' };
+
+  it('accepts a full profile and formats it', () => {
+    const p = asProfile(full);
+    expect(p).toEqual(full);
+    expect(profileLine(p!)).toBe('30 y · 180 cm · 80 kg · 3 days/week');
+  });
+
+  it('treats an older profile without body stats as missing', () => {
+    expect(asProfile({ goal: 'Strength', daysPerWeek: 3, notes: '' })).toBeNull();
+    expect(asProfile(undefined)).toBeNull();
+  });
+
+  it('asks a question for every profile field', () => {
+    expect(INTRO_STEPS.map((s) => s.key).sort()).toEqual(Object.keys(full).sort());
   });
 });
 
