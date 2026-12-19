@@ -41,6 +41,32 @@ and keeps one record per barcode. It writes `assets/db/foods.db` and bumps `src/
 Open Food Facts data is © Open Food Facts contributors, under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
 That is fine for a private app; if the app is ever published, credit Open Food Facts and share the derived food table under ODbL.
 
+## AI coach
+
+Train tab → **Ask coach**. The app sends your goal, the current weekly plan and the last 4 weeks of logged sets to a Supabase Edge Function (`supabase/functions/coach`), which asks Claude Haiku 5.5 for next week's plan. You review it, then **Use this plan** replaces the weekly plan (logged workouts are kept). The Anthropic API key stays on Supabase, never in the app.
+
+One-time setup (on the Mac):
+
+1. Create a free Supabase project at supabase.com and note its URL (`https://<ref>.supabase.co`).
+2. Create an Anthropic API key at platform.claude.com (Settings → API keys) and add a few dollars of credit. A plan costs well under a cent with Haiku.
+3. Install the CLI and deploy:
+   ```bash
+   brew install supabase/tap/supabase
+   supabase login
+   supabase link --project-ref <ref>
+   openssl rand -hex 24             # prints your COACH_TOKEN; keep it for step 4
+   supabase secrets set ANTHROPIC_API_KEY=sk-ant-... COACH_TOKEN=<that token>
+   supabase functions deploy coach
+   ```
+4. Create `.env.local` in the repo root (git-ignored):
+   ```
+   EXPO_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co
+   EXPO_PUBLIC_COACH_TOKEN=<the same COACH_TOKEN>
+   ```
+5. Rebuild the app (`npm run ios:device`), since `EXPO_PUBLIC_` values are baked in at build time.
+
+The token only keeps strangers from spending your Anthropic credit; it is inside the app build, so don't share the build. Proper sign-in can replace it later.
+
 ## Scripts
 
 | Script | What it does |
