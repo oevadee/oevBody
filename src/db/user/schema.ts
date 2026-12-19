@@ -107,10 +107,39 @@ export const program = sqliteTable('program', {
   createdAt: createdAt(),
 });
 
+/** Adi's own weekly plan: one row per weekday that has a workout. */
+export const planDay = sqliteTable('plan_day', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  /** 1 = Monday … 7 = Sunday. */
+  weekday: integer('weekday').notNull().unique(),
+  /** e.g. "Push" or "Legs". */
+  title: text('title').notNull(),
+});
+
+export const planExercise = sqliteTable(
+  'plan_exercise',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    planDayId: integer('plan_day_id')
+      .notNull()
+      .references(() => planDay.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull(),
+    name: text('name').notNull(),
+    sets: integer('sets').notNull(),
+    reps: integer('reps').notNull(),
+    /** Target weight; null for bodyweight. */
+    weightKg: real('weight_kg'),
+  },
+  (t) => [index('plan_exercise_day_idx').on(t.planDayId)],
+);
+
 export const workoutSession = sqliteTable('workout_session', {
   id: integer('id').primaryKey({ autoIncrement: true }),
+  /** Local calendar day, YYYY-MM-DD. */
+  date: text('date').notNull().default(''),
+  title: text('title').notNull().default('Workout'),
   programId: integer('program_id').references(() => program.id, { onDelete: 'set null' }),
-  /** Which planned session this was, e.g. "w2-d1". */
+  /** Which planned session this was: "day:<weekday>" for the weekly plan. */
   plannedSessionRef: text('planned_session_ref'),
   startedAt: integer('started_at', { mode: 'timestamp' }).notNull(),
   finishedAt: integer('finished_at', { mode: 'timestamp' }),
@@ -124,7 +153,7 @@ export const setLog = sqliteTable(
     sessionId: integer('session_id')
       .notNull()
       .references(() => workoutSession.id, { onDelete: 'cascade' }),
-    /** free-exercise-db id. */
+    /** Exercise name as written in the plan (a free-exercise-db id may come later). */
     exerciseId: text('exercise_id').notNull(),
     setIndex: integer('set_index').notNull(),
     type: text('type', { enum: ['warmup', 'working'] }).notNull().default('working'),
