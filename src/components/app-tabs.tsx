@@ -21,6 +21,11 @@ export default function AppTabs() {
         <NativeTabs.Trigger.Label>Foods</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="magnifyingglass" />
       </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="train">
+        <NativeTabs.Trigger.Label>Train</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="dumbbell.fill" />
+      </NativeTabs.Trigger>
     </NativeTabs>
   );
 }

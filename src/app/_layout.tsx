@@ -38,6 +38,7 @@ export default function RootLayout() {
           <Stack.Screen name="food-new" options={{ presentation: 'modal', title: 'New food' }} />
           <Stack.Screen name="recipe-edit" options={{ presentation: 'modal', title: 'Recipe' }} />
           <Stack.Screen name="targets" options={{ presentation: 'modal', title: 'Daily targets' }} />
+          <Stack.Screen name="plan-day-edit" options={{ presentation: 'modal', title: 'Plan' }} />
         </Stack>
       </FoodsDbProvider>
     </ThemeProvider>
