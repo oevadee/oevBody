@@ -1,0 +1,6 @@
+# Only the parts of Supabase config this app uses. See README → AI coach.
+
+[functions.coach]
+# The app sends a shared secret (x-coach-token) instead of a Supabase user JWT,
+# because there is no sign-in yet. The function checks it itself.
+verify_jwt = false

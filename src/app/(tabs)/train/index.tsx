@@ -100,9 +100,16 @@ export default function TrainScreen() {
           </Pressable>
         </View>
 
-        <ThemedText type="smallBold" themeColor="textSecondary">
-          WEEKLY PLAN
-        </ThemedText>
+        <View style={styles.sectionHeader}>
+          <ThemedText type="smallBold" themeColor="textSecondary" style={styles.flex}>
+            WEEKLY PLAN
+          </ThemedText>
+          <Link href="/coach" asChild>
+            <Pressable hitSlop={8} accessibilityLabel="Ask the AI coach for a plan">
+              <ThemedText type="smallBold">Ask coach</ThemedText>
+            </Pressable>
+          </Link>
+        </View>
         <View style={[styles.card, { backgroundColor: theme.backgroundElement }]}>
           {WEEKDAYS.map((d) => {
             const plan = week?.find((w) => w.weekday === d.weekday);
@@ -161,6 +168,7 @@ const styles = StyleSheet.create({
   card: { borderRadius: 16, padding: Spacing.three, gap: Spacing.two },
   todayTitle: { fontSize: 22, lineHeight: 28, fontWeight: 700 },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingVertical: Spacing.one },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center' },
   dayCol: { width: 40 },
   flex: { flex: 1 },
   button: { marginTop: Spacing.two, borderRadius: 12, paddingVertical: 12, alignItems: 'center' },

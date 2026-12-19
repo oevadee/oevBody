@@ -5,6 +5,6 @@ const expoConfig = require('eslint-config-expo/flat');
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['drizzle/*', 'dist/*'],
+    ignores: ['drizzle/*', 'dist/*', 'supabase/functions/*'],
   },
 ]);
