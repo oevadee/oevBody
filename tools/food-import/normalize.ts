@@ -34,6 +34,7 @@ export interface OffProduct {
   generic_name_pl?: string;
   brands?: string;
   countries_tags?: string[];
+  categories_tags?: string[];
   quantity?: string;
   serving_size?: string;
   serving_quantity?: number | string;
@@ -83,10 +84,37 @@ function round(n: number, digits = 1): number {
   return Math.round(n * f) / f;
 }
 
-/** "500 ml", "1 l", "0,5L" → ml; anything else → g. */
-export function detectBasis(quantity: string | undefined): Basis {
-  if (!quantity) return 'g';
-  return /\d\s*(ml|cl|dl|l)\b/i.test(quantity) ? 'ml' : 'g';
+const LIQUID_UNIT = /\d\s*(ml|cl|dl|l)\b/i;
+const SOLID_UNIT = /\d\s*(g|kg|mg)\b/i;
+/** Beverage categories that are not liquids people log by volume. */
+const NOT_POURED = ['en:coffees', 'en:teas', 'en:instant-beverages', 'en:beverage-preparations'];
+
+/**
+ * "500 ml", "1 l", "0,5L" → ml. A product with no unit in its quantity is still ml when
+ * OFF files it under beverages (cola, beer, juice), unless it is ground coffee, tea or a powder.
+ */
+export function detectBasis(quantity: string | undefined, categoriesTags: string[] = []): Basis {
+  if (quantity && LIQUID_UNIT.test(quantity)) return 'ml';
+  if (quantity && SOLID_UNIT.test(quantity)) return 'g';
+  const isBeverage = categoriesTags.includes('en:beverages');
+  const notPoured = categoriesTags.some((c) => NOT_POURED.includes(c));
+  return isBeverage && !notPoured ? 'ml' : 'g';
+}
+
+const ENTITIES: Record<string, string> = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ' };
+
+/** OFF names sometimes carry HTML entities ("&quot;Tyskie&quot;"); decode them and tidy spaces. */
+export function cleanText(text: string): string {
+  return text
+    .replace(/&(#\d+|#x[\da-f]+|[a-z]+);/gi, (match, code: string) => {
+      if (code[0] === '#') {
+        const n = code[1].toLowerCase() === 'x' ? parseInt(code.slice(2), 16) : Number(code.slice(1));
+        return Number.isFinite(n) && n > 0 ? String.fromCodePoint(n) : match;
+      }
+      return ENTITIES[code.toLowerCase()] ?? match;
+    })
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 export function isPolish(product: OffProduct): boolean {
@@ -102,7 +130,7 @@ export function fromOffProduct(product: OffProduct): FoodRow | null {
   const barcode = normalizeBarcode(product.code);
   if (!barcode) return null;
 
-  const name = (product.product_name_pl || product.product_name || product.generic_name_pl || '').trim();
+  const name = cleanText(product.product_name_pl || product.product_name || product.generic_name_pl || '');
   if (!name) return null;
 
   const n = product.nutriments ?? {};
@@ -130,7 +158,7 @@ export function fromOffProduct(product: OffProduct): FoodRow | null {
     flags.push('kcal_mismatch');
   }
 
-  const brand = product.brands?.split(',')[0]?.trim() || null;
+  const brand = cleanText(product.brands?.split(',')[0] ?? '') || null;
   const servingGrams = num(product.serving_quantity);
   const serving =
     servingGrams && servingGrams > 0 && servingGrams < 5000
@@ -143,7 +171,7 @@ export function fromOffProduct(product: OffProduct): FoodRow | null {
     barcode,
     name,
     brand,
-    basis: detectBasis(product.quantity),
+    basis: detectBasis(product.quantity, product.categories_tags),
     kcal: round(kcal),
     proteinG: round(proteinG),
     carbsG: round(carbsG),

@@ -324,5 +324,187 @@
       "label": "1 łyżeczka",
       "grams": 5
     }
+  },
+  {
+    "id": "piwo-jasne",
+    "name": "Piwo jasne pełne (lager)",
+    "basis": "ml",
+    "kcal": 43,
+    "proteinG": 0.5,
+    "carbsG": 3.6,
+    "fatG": 0,
+    "serving": {
+      "label": "butelka 500 ml",
+      "grams": 500
+    }
+  },
+  {
+    "id": "piwo-bezalkoholowe",
+    "name": "Piwo bezalkoholowe",
+    "basis": "ml",
+    "kcal": 25,
+    "proteinG": 0.3,
+    "carbsG": 5.5,
+    "fatG": 0,
+    "serving": {
+      "label": "butelka 500 ml",
+      "grams": 500
+    }
+  },
+  {
+    "id": "cola",
+    "name": "Napój cola (Coca-Cola, Pepsi)",
+    "basis": "ml",
+    "kcal": 42,
+    "proteinG": 0,
+    "carbsG": 10.6,
+    "fatG": 0,
+    "serving": {
+      "label": "puszka 330 ml",
+      "grams": 330
+    }
+  },
+  {
+    "id": "cola-zero",
+    "name": "Napój cola zero / light",
+    "basis": "ml",
+    "kcal": 0.3,
+    "proteinG": 0,
+    "carbsG": 0,
+    "fatG": 0,
+    "serving": {
+      "label": "puszka 330 ml",
+      "grams": 330
+    }
+  },
+  {
+    "id": "napoj-gazowany",
+    "name": "Napój gazowany słodzony (oranżada, Sprite, Fanta)",
+    "basis": "ml",
+    "kcal": 38,
+    "proteinG": 0,
+    "carbsG": 9.3,
+    "fatG": 0,
+    "serving": {
+      "label": "puszka 330 ml",
+      "grams": 330
+    }
+  },
+  {
+    "id": "napoj-energetyczny",
+    "name": "Napój energetyczny",
+    "basis": "ml",
+    "kcal": 45,
+    "proteinG": 0,
+    "carbsG": 11,
+    "fatG": 0,
+    "serving": {
+      "label": "puszka 250 ml",
+      "grams": 250
+    }
+  },
+  {
+    "id": "napoj-izotoniczny",
+    "name": "Napój izotoniczny",
+    "basis": "ml",
+    "kcal": 25,
+    "proteinG": 0,
+    "carbsG": 6,
+    "fatG": 0,
+    "serving": {
+      "label": "butelka 500 ml",
+      "grams": 500
+    }
+  },
+  {
+    "id": "sok-pomaranczowy",
+    "name": "Sok pomarańczowy 100%",
+    "basis": "ml",
+    "kcal": 45,
+    "proteinG": 0.7,
+    "carbsG": 10.0,
+    "fatG": 0.2,
+    "serving": {
+      "label": "szklanka 250 ml",
+      "grams": 250
+    }
+  },
+  {
+    "id": "sok-jablkowy",
+    "name": "Sok jabłkowy 100%",
+    "basis": "ml",
+    "kcal": 46,
+    "proteinG": 0.1,
+    "carbsG": 11.0,
+    "fatG": 0.1,
+    "serving": {
+      "label": "szklanka 250 ml",
+      "grams": 250
+    }
+  },
+  {
+    "id": "wino-czerwone",
+    "name": "Wino czerwone wytrawne",
+    "basis": "ml",
+    "kcal": 85,
+    "proteinG": 0.1,
+    "carbsG": 2.6,
+    "fatG": 0,
+    "serving": {
+      "label": "kieliszek 150 ml",
+      "grams": 150
+    }
+  },
+  {
+    "id": "wodka",
+    "name": "Wódka 40%",
+    "basis": "ml",
+    "kcal": 231,
+    "proteinG": 0,
+    "carbsG": 0,
+    "fatG": 0,
+    "serving": {
+      "label": "kieliszek 50 ml",
+      "grams": 50
+    }
+  },
+  {
+    "id": "kawa-czarna",
+    "name": "Kawa czarna bez cukru",
+    "basis": "ml",
+    "kcal": 2,
+    "proteinG": 0.1,
+    "carbsG": 0,
+    "fatG": 0,
+    "serving": {
+      "label": "kubek 250 ml",
+      "grams": 250
+    }
+  },
+  {
+    "id": "herbata",
+    "name": "Herbata bez cukru",
+    "basis": "ml",
+    "kcal": 1,
+    "proteinG": 0,
+    "carbsG": 0.2,
+    "fatG": 0,
+    "serving": {
+      "label": "kubek 250 ml",
+      "grams": 250
+    }
+  },
+  {
+    "id": "woda",
+    "name": "Woda mineralna",
+    "basis": "ml",
+    "kcal": 0,
+    "proteinG": 0,
+    "carbsG": 0,
+    "fatG": 0,
+    "serving": {
+      "label": "butelka 500 ml",
+      "grams": 500
+    }
   }
 ]
