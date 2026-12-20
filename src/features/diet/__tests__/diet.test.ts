@@ -1,6 +1,6 @@
 import { addDays, dayLabel, isDayKey, parseDayKey } from '@/lib/date';
 
-import { defaultMeal, groupByMeal, isMeal } from '../meals';
+import { defaultMeal, groupByMeal, isMeal, mealSummary } from '../meals';
 
 describe('dates', () => {
   it('adds days across month and year ends', () => {
@@ -48,5 +48,13 @@ describe('meals', () => {
   it('validates meal names', () => {
     expect(isMeal('lunch')).toBe(true);
     expect(isMeal('brunch')).toBe(false);
+  });
+});
+
+describe('meal tiles', () => {
+  it('summarises a meal for its tile', () => {
+    expect(mealSummary([])).toEqual({ count: 'Nothing yet', names: 'No food logged' });
+    expect(mealSummary([{ name: 'Banana' }])).toEqual({ count: '1 item', names: 'Banana' });
+    expect(mealSummary([{ name: 'Oats' }, { name: 'Skyr' }])).toEqual({ count: '2 items', names: 'Oats, Skyr' });
   });
 });
