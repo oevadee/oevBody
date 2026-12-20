@@ -41,7 +41,6 @@ describe('parseFoodKey', () => {
 });
 
 describe('kcalFromMacrosHint', () => {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { kcalFromMacrosHint } = require('../kcal-hint') as typeof import('../kcal-hint');
 
   it('stays quiet when calories match or fields are missing', () => {

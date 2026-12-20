@@ -7,4 +7,9 @@ module.exports = defineConfig([
   {
     ignores: ['drizzle/*', 'dist/*', 'supabase/functions/*'],
   },
+  {
+    // jest.mock factories are hoisted above imports, so they have to require() what they use.
+    files: ['**/__tests__/**'],
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
 ]);
