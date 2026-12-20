@@ -90,18 +90,18 @@ export default function TrainScreen() {
     <ThemedView style={styles.container}>
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
         <Link href="/coach" asChild>
-          <Pressable style={[styles.coachButton, { backgroundColor: theme.text }]} accessibilityLabel="Ask the AI coach">
-            <ThemedText type="subtitle" style={[styles.coachTitle, { color: theme.background }]}>
+          <Pressable style={[styles.coachButton, { backgroundColor: theme.accent }]} accessibilityLabel="Ask the AI coach">
+            <ThemedText type="subtitle" style={[styles.coachTitle, { color: theme.onAccent }]}>
               Ask coach
             </ThemedText>
-            <ThemedText type="small" style={{ color: theme.background }}>
+            <ThemedText type="small" style={{ color: theme.onAccent }}>
               Change your plan, or get next week’s progression
             </ThemedText>
           </Pressable>
         </Link>
 
-        <View style={[styles.card, { backgroundColor: theme.backgroundElement }]}>
-          <ThemedText type="smallBold" themeColor="textSecondary">
+        <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }]}>
+          <ThemedText type="smallBold" themeColor="textMuted">
             TODAY · {weekdayName(weekday).toUpperCase()}
           </ThemedText>
           <ThemedText type="default" style={styles.todayTitle}>
@@ -112,22 +112,22 @@ export default function TrainScreen() {
               <ThemedText type="small" style={styles.flex} numberOfLines={1}>
                 {e.name}
               </ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
+              <ThemedText type="small" themeColor="textMuted">
                 {formatTarget(e)}
               </ThemedText>
             </View>
           ))}
-          <Pressable onPress={start} style={[styles.button, { backgroundColor: theme.text }]}>
-            <ThemedText type="smallBold" style={{ color: theme.background }}>
+          <Pressable onPress={start} style={[styles.button, { backgroundColor: theme.accent }]}>
+            <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
               {openId ? 'Continue workout' : todayTitle ? 'Start workout' : 'Start a workout anyway'}
             </ThemedText>
           </Pressable>
         </View>
 
-        <ThemedText type="smallBold" themeColor="textSecondary">
+        <ThemedText type="smallBold" themeColor="textMuted">
           WEEKLY PLAN
         </ThemedText>
-        <View style={[styles.card, { backgroundColor: theme.backgroundElement }]}>
+        <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }]}>
           {WEEKDAYS.map((d) => {
             const plan = week?.find((w) => w.weekday === d.weekday);
             return (
@@ -136,10 +136,10 @@ export default function TrainScreen() {
                   <ThemedText type="smallBold" style={styles.dayCol}>
                     {d.short}
                   </ThemedText>
-                  <ThemedText type="small" style={styles.flex} themeColor={plan ? 'text' : 'textSecondary'} numberOfLines={1}>
+                  <ThemedText type="small" style={styles.flex} themeColor={plan ? 'text' : 'textMuted'} numberOfLines={1}>
                     {plan ? plan.title : 'Rest'}
                   </ThemedText>
-                  <ThemedText type="small" themeColor="textSecondary">
+                  <ThemedText type="small" themeColor="textMuted">
                     {plan ? `${plan.count} ${plan.count === 1 ? 'exercise' : 'exercises'}` : 'Add'}
                   </ThemedText>
                 </Pressable>
@@ -148,11 +148,11 @@ export default function TrainScreen() {
           })}
         </View>
 
-        <ThemedText type="smallBold" themeColor="textSecondary">
+        <ThemedText type="smallBold" themeColor="textMuted">
           HISTORY
         </ThemedText>
         {(history ?? []).length === 0 ? (
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="small" themeColor="textMuted">
             No workouts yet. Plan your week above, then start today’s workout.
           </ThemedText>
         ) : (
@@ -161,12 +161,12 @@ export default function TrainScreen() {
               <Pressable style={styles.historyRow}>
                 <View style={styles.flex}>
                   <ThemedText numberOfLines={1}>{h.title}</ThemedText>
-                  <ThemedText type="small" themeColor="textSecondary">
+                  <ThemedText type="small" themeColor="textMuted">
                     {dayLabel(h.date, today)}
                     {h.finishedAt ? '' : ' · in progress'}
                   </ThemedText>
                 </View>
-                <ThemedText type="small" themeColor="textSecondary">
+                <ThemedText type="small" themeColor="textMuted">
                   {h.sets} {h.sets === 1 ? 'set' : 'sets'}
                   {h.volume > 0 ? ` · ${Math.round(h.volume)} kg` : ''}
                 </ThemedText>

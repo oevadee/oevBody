@@ -3,6 +3,7 @@ import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { Link, router, useLocalSearchParams } from 'expo-router';
 import { ActionSheetIOS, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { SymbolView } from 'expo-symbols';
 
 import { DayTotals } from '@/components/day-totals';
 import { ThemedText } from '@/components/themed-text';
@@ -42,9 +43,16 @@ export default function TodayScreen() {
             <Pressable onPress={() => goTo(today)} accessibilityLabel="Go to today">
               <ThemedText type="subtitle">{dayLabel(date, today)}</ThemedText>
             </Pressable>
-            <Pressable accessibilityLabel="Next day" hitSlop={12} onPress={() => goTo(addDays(date, 1))}>
-              <ThemedText type="subtitle">›</ThemedText>
-            </Pressable>
+            <View style={styles.dayRight}>
+              <Pressable accessibilityLabel="Next day" hitSlop={12} onPress={() => goTo(addDays(date, 1))}>
+                <ThemedText type="subtitle">›</ThemedText>
+              </Pressable>
+              <Link href="/settings" asChild>
+                <Pressable accessibilityLabel="Settings" hitSlop={12}>
+                  <SymbolView name="gearshape" size={22} tintColor={theme.accentText} />
+                </Pressable>
+              </Link>
+            </View>
           </View>
 
           <DayTotals totals={totals} date={date} />
@@ -70,7 +78,7 @@ export default function TodayScreen() {
                 </View>
               </View>
               {items.map((entry) => (
-                <EntryRow key={entry.id} entry={entry} borderColor={theme.backgroundElement} />
+                <EntryRow key={entry.id} entry={entry} borderColor={theme.surface} />
               ))}
             </View>
           ))}
@@ -97,7 +105,7 @@ function EntryRow({ entry, borderColor }: { entry: Entry; borderColor: string })
     <Pressable onLongPress={openActions} delayLongPress={300} style={[styles.entry, { borderTopColor: borderColor }]}>
       <View style={styles.entryText}>
         <ThemedText numberOfLines={1}>{entry.name}</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="small" themeColor="textMuted">
           {entry.grams} {entry.unit} · P {entry.proteinG} · C {entry.carbsG} · F {entry.fatG}
         </ThemedText>
       </View>
@@ -111,6 +119,7 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1 },
   content: { padding: Spacing.three, gap: Spacing.four, paddingBottom: BottomTabInset + Spacing.three },
   dayRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  dayRight: { flexDirection: 'row', alignItems: 'center', gap: Spacing.four },
   meal: { gap: Spacing.one },
   mealHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   mealActions: { flexDirection: 'row', gap: Spacing.four },

@@ -43,14 +43,14 @@ export default function RecipeScreen() {
     <ThemedView style={styles.container}>
       <Stack.Screen options={{ title: name }} />
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
-        <ThemedView type="backgroundElement" style={styles.card}>
-          <ThemedText type="small" themeColor="textSecondary">
+        <ThemedView type="surface" style={styles.card}>
+          <ThemedText type="small" themeColor="textMuted">
             Per serving ({totals.servingGrams} g)
           </ThemedText>
           <MacroRow macros={totals.perServing} />
         </ThemedView>
-        <ThemedView type="backgroundElement" style={styles.card}>
-          <ThemedText type="small" themeColor="textSecondary">
+        <ThemedView type="surface" style={styles.card}>
+          <ThemedText type="small" themeColor="textMuted">
             Whole recipe ({servings} {servings === 1 ? 'serving' : 'servings'})
           </ThemedText>
           <MacroRow macros={totals.total} />
@@ -59,15 +59,15 @@ export default function RecipeScreen() {
           <ThemedText type="smallBold">Ingredients</ThemedText>
           {items.map((i) => (
             <View key={i.foodKey} style={styles.itemRow}>
-              <ThemedText numberOfLines={1} style={styles.itemName} themeColor={i.per100 ? 'text' : 'textSecondary'}>
+              <ThemedText numberOfLines={1} style={styles.itemName} themeColor={i.per100 ? 'text' : 'textMuted'}>
                 {i.name}
               </ThemedText>
-              <ThemedText themeColor="textSecondary">{i.grams} g</ThemedText>
+              <ThemedText themeColor="textMuted">{i.grams} g</ThemedText>
             </View>
           ))}
         </View>
         {totals.missing > 0 && (
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="small" themeColor="textMuted">
             {totals.missing} ingredient(s) are no longer in the food list and count as 0.
           </ThemedText>
         )}
@@ -78,16 +78,16 @@ export default function RecipeScreen() {
               params: { key: `recipe:${id}`, ...(meal ? { meal } : {}), ...(date ? { date } : {}) },
             })
           }
-          style={[styles.button, { backgroundColor: theme.backgroundSelected }]}>
+          style={[styles.button, { backgroundColor: theme.line }]}>
           <ThemedText type="smallBold">Log this recipe</ThemedText>
         </Pressable>
         <Pressable
           onPress={() => router.push({ pathname: '/recipe-edit', params: { id } })}
-          style={[styles.button, { backgroundColor: theme.backgroundElement }]}>
+          style={[styles.button, { backgroundColor: theme.surface }]}>
           <ThemedText type="smallBold">Edit recipe</ThemedText>
         </Pressable>
         <Pressable onPress={confirmDelete} style={styles.button}>
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="small" themeColor="textMuted">
             Delete recipe
           </ThemedText>
         </Pressable>

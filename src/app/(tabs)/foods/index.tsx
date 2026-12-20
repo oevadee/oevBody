@@ -51,7 +51,7 @@ export default function FoodSearchScreen() {
         ListHeaderComponent={
           <>
             {isMeal(meal) && (
-              <ThemedText type="small" themeColor="textSecondary">
+              <ThemedText type="small" themeColor="textMuted">
                 Adding to {MEAL_LABELS[meal]}
               </ThemedText>
             )}
@@ -59,17 +59,17 @@ export default function FoodSearchScreen() {
               value={query}
               onChangeText={setQuery}
               placeholder="Search foods, e.g. twaróg"
-              placeholderTextColor={theme.textSecondary}
+              placeholderTextColor={theme.textMuted}
               autoCorrect={false}
               autoFocus={isMeal(meal)}
               clearButtonMode="while-editing"
-              style={[styles.input, { color: theme.text, backgroundColor: theme.backgroundElement }]}
+              style={[styles.input, { color: theme.text, backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }]}
             />
           </>
         }
         ListEmptyComponent={
           query.trim() ? (
-            <ThemedText type="small" themeColor="textSecondary">
+            <ThemedText type="small" themeColor="textMuted">
               No foods match “{query.trim()}”. Add it with New food.
             </ThemedText>
           ) : undefined
@@ -78,7 +78,7 @@ export default function FoodSearchScreen() {
           <Link href={hrefFor(item, passOn)} asChild>
             <Pressable style={styles.row}>
               <ThemedText numberOfLines={1}>{item.name}</ThemedText>
-              <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
+              <ThemedText type="small" themeColor="textMuted" numberOfLines={1}>
                 {item.subtitle}
               </ThemedText>
             </Pressable>

@@ -30,7 +30,7 @@ export default function PlanDayEditScreen() {
     });
   }, [weekday]);
 
-  const inputStyle = [styles.input, { color: theme.text, backgroundColor: theme.backgroundElement }];
+  const inputStyle = [styles.input, { color: theme.text, backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }];
 
   async function save() {
     const parsed = parsePlanDay(title, rows);
@@ -90,29 +90,29 @@ export default function PlanDayEditScreen() {
               setError(null);
             }}
             placeholder="e.g. Push, Legs, Full body"
-            placeholderTextColor={theme.textSecondary}
+            placeholderTextColor={theme.textMuted}
             style={inputStyle}
           />
         </View>
 
         {rows.map((r, i) => (
-          <View key={i} style={[styles.exercise, { borderColor: theme.backgroundSelected }]}>
+          <View key={i} style={[styles.exercise, { borderColor: theme.line }]}>
             <View style={styles.rowHeader}>
               <TextInput
                 value={r.name}
                 onChangeText={(name) => update(i, { name })}
                 placeholder={`Exercise ${i + 1}, e.g. Bench press`}
-                placeholderTextColor={theme.textSecondary}
+                placeholderTextColor={theme.textMuted}
                 style={[inputStyle, styles.flex]}
               />
               <Pressable onPress={() => move(i, -1)} hitSlop={6} accessibilityLabel="Move up" disabled={i === 0}>
-                <ThemedText themeColor={i === 0 ? 'backgroundSelected' : 'textSecondary'}>↑</ThemedText>
+                <ThemedText themeColor={i === 0 ? 'line' : 'textMuted'}>↑</ThemedText>
               </Pressable>
               <Pressable onPress={() => move(i, 1)} hitSlop={6} accessibilityLabel="Move down" disabled={i === rows.length - 1}>
-                <ThemedText themeColor={i === rows.length - 1 ? 'backgroundSelected' : 'textSecondary'}>↓</ThemedText>
+                <ThemedText themeColor={i === rows.length - 1 ? 'line' : 'textMuted'}>↓</ThemedText>
               </Pressable>
               <Pressable onPress={() => setRows((prev) => prev.filter((_, j) => j !== i))} hitSlop={6} accessibilityLabel="Remove exercise">
-                <ThemedText themeColor="textSecondary">✕</ThemedText>
+                <ThemedText themeColor="textMuted">✕</ThemedText>
               </Pressable>
             </View>
             <View style={styles.numbers}>
@@ -124,7 +124,7 @@ export default function PlanDayEditScreen() {
                 ] as const
               ).map(([key, label, kb]) => (
                 <View key={key} style={key === 'weight' ? styles.flex2 : styles.flex}>
-                  <ThemedText type="small" themeColor="textSecondary">
+                  <ThemedText type="small" themeColor="textMuted">
                     {label}
                   </ThemedText>
                   <TextInput
@@ -145,14 +145,14 @@ export default function PlanDayEditScreen() {
         </Pressable>
 
         {error ? (
-          <ThemedText type="small" style={styles.error}>
+          <ThemedText type="small" themeColor="danger">
             {error}
           </ThemedText>
         ) : null}
 
         {exists && (
           <Pressable onPress={makeRestDay} style={styles.add}>
-            <ThemedText type="small" style={styles.error}>
+            <ThemedText type="small" themeColor="danger">
               Make this a rest day
             </ThemedText>
           </Pressable>
@@ -173,5 +173,4 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   flex2: { flex: 2 },
   add: { paddingVertical: Spacing.two },
-  error: { color: '#E5484D' },
 });

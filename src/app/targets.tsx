@@ -76,14 +76,14 @@ function TargetsForm({ initial }: { initial: Macros | undefined }) {
                 }}
                 keyboardType="decimal-pad"
                 placeholder="0"
-                placeholderTextColor={theme.textSecondary}
+                placeholderTextColor={theme.textMuted}
                 selectTextOnFocus
-                style={[styles.input, { color: theme.text, backgroundColor: theme.backgroundElement }]}
+                style={[styles.input, { color: theme.text, backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }]}
               />
               <ThemedText style={styles.unit}>{f.unit}</ThemedText>
             </View>
             {errors[f.key] ? (
-              <ThemedText type="small" style={styles.error}>
+              <ThemedText type="small" themeColor="danger">
                 {errors[f.key]}
               </ThemedText>
             ) : null}
@@ -91,11 +91,11 @@ function TargetsForm({ initial }: { initial: Macros | undefined }) {
         ))}
 
         {macroKcal !== null && (
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="small" themeColor="textMuted">
             Protein, carbs and fat add up to about {macroKcal} kcal.
           </ThemedText>
         )}
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="small" themeColor="textMuted">
           New targets apply from today. Earlier days keep the targets they had.
         </ThemedText>
       </ScrollView>
@@ -115,5 +115,4 @@ const styles = StyleSheet.create({
   inputRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   input: { flex: 1, borderRadius: 12, paddingHorizontal: Spacing.three, paddingVertical: 12, fontSize: 17 },
   unit: { width: 40 },
-  error: { color: '#E5484D' },
 });

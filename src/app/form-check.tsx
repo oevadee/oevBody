@@ -7,13 +7,12 @@ import { Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { paletteFor, Spacing } from '@/constants/theme';
+import { useAppearance } from '@/features/appearance/provider';
 import { FAULT_CUES, INITIAL_SQUAT, repCue, stepSquat, type SquatState } from '@/features/form-check/squat';
 import { parseSet } from '@/features/training/plan';
 import { logSet } from '@/features/training/repo';
 import { PoseCameraView, type PoseEventPayload } from '../../modules/pose-camera';
-
-const ACCENT = '#8B5CF6';
 
 function say(text: string) {
   Speech.stop();
@@ -26,6 +25,8 @@ function say(text: string) {
  */
 export default function FormCheckScreen() {
   useKeepAwake();
+  // The camera view is always dark, so use the dark version of the chosen theme.
+  const cam = paletteFor(useAppearance().theme, 'dark');
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ sessionId?: string; exercise?: string; weight?: string }>();
   const sessionId = Number(params.sessionId);
@@ -136,15 +137,15 @@ export default function FormCheckScreen() {
               selectTextOnFocus
               style={styles.input}
             />
-            <Pressable onPress={save} style={styles.log} accessibilityLabel={`Log ${squat.reps} reps of ${exercise}`}>
-              <ThemedText type="smallBold" style={styles.light}>
+            <Pressable onPress={save} style={[styles.log, { backgroundColor: cam.accent }]} accessibilityLabel={`Log ${squat.reps} reps of ${exercise}`}>
+              <ThemedText type="smallBold" style={{ color: cam.onAccent }}>
                 Log {squat.reps} {squat.reps === 1 ? 'rep' : 'reps'}
               </ThemedText>
             </Pressable>
           </View>
         )}
         {error ? (
-          <ThemedText type="small" style={styles.error}>
+          <ThemedText type="small" style={{ color: cam.danger }}>
             {error}
           </ThemedText>
         ) : null}
@@ -162,7 +163,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   chip: { borderRadius: 10, paddingHorizontal: Spacing.three, paddingVertical: 10, backgroundColor: 'rgba(255,255,255,0.15)' },
   input: { flex: 1, borderRadius: 10, paddingHorizontal: Spacing.two, paddingVertical: 10, fontSize: 17, color: '#fff', backgroundColor: 'rgba(255,255,255,0.15)' },
-  log: { borderRadius: 10, paddingHorizontal: Spacing.three, paddingVertical: 12, backgroundColor: ACCENT },
+  log: { borderRadius: 10, paddingHorizontal: Spacing.three, paddingVertical: 12 },
   light: { color: '#fff', textAlign: 'center' },
-  error: { color: '#E5484D' },
 });

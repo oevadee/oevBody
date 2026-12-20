@@ -21,7 +21,7 @@ export default function RecipeListScreen() {
         data={data ?? []}
         keyExtractor={(r) => String(r.id)}
         ListEmptyComponent={
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="small" themeColor="textMuted">
             No recipes yet. Tap New to combine foods into a dish you eat often.
           </ThemedText>
         }
@@ -29,7 +29,7 @@ export default function RecipeListScreen() {
           <Link href={{ pathname: '/foods/recipes/[id]' as never, params: { id: item.id } }} asChild>
             <Pressable style={styles.row}>
               <ThemedText numberOfLines={1}>{item.name}</ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
+              <ThemedText type="small" themeColor="textMuted">
                 {item.servings} {item.servings === 1 ? 'serving' : 'servings'} · {item.totalGrams} g
               </ThemedText>
             </Pressable>

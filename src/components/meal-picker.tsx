@@ -17,8 +17,8 @@ export function MealPicker({ value, onChange }: { value: Meal; onChange: (meal: 
             accessibilityRole="radio"
             accessibilityState={{ selected }}
             onPress={() => onChange(meal)}
-            style={[styles.chip, { backgroundColor: selected ? theme.text : theme.backgroundElement }]}>
-            <ThemedText type="small" style={{ color: selected ? theme.background : theme.text }}>
+            style={[styles.chip, { backgroundColor: selected ? theme.accent : theme.surface }]}>
+            <ThemedText type="small" style={{ color: selected ? theme.onAccent : theme.text }}>
               {MEAL_LABELS[meal]}
             </ThemedText>
           </Pressable>

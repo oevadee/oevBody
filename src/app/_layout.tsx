@@ -1,18 +1,44 @@
 import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, type Theme } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
-import { StyleSheet, useColorScheme, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useMemo } from 'react';
+import { StyleSheet } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
+import { ThemedView } from '@/components/themed-view';
 import { FoodsDbProvider } from '@/db/foods/provider';
 import { userDb } from '@/db/user/client';
+import { AppearanceProvider, useAppearance } from '@/features/appearance/provider';
 import migrations from '../../drizzle/migrations';
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
+  return (
+    <AppearanceProvider>
+      <App />
+    </AppearanceProvider>
+  );
+}
+
+function App() {
+  const { mode, palette } = useAppearance();
+  const navTheme = useMemo<Theme>(() => {
+    const base = mode === 'dark' ? DarkTheme : DefaultTheme;
+    return {
+      ...base,
+      colors: {
+        ...base.colors,
+        primary: palette.accentText,
+        background: palette.background,
+        card: palette.background,
+        text: palette.text,
+        border: palette.line,
+        notification: palette.danger,
+      },
+    };
+  }, [mode, palette]);
   const { success, error } = useMigrations(userDb, migrations);
 
   useEffect(() => {
@@ -21,16 +47,17 @@ export default function RootLayout() {
 
   if (error) {
     return (
-      <View style={styles.center}>
+      <ThemedView style={styles.center}>
         <ThemedText type="smallBold">Database migration failed</ThemedText>
         <ThemedText type="small">{error.message}</ThemedText>
-      </View>
+      </ThemedView>
     );
   }
   if (!success) return null;
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={navTheme}>
+      <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
       <FoodsDbProvider>
         <Stack>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -40,6 +67,7 @@ export default function RootLayout() {
           <Stack.Screen name="targets" options={{ presentation: 'modal', title: 'Daily targets' }} />
           <Stack.Screen name="plan-day-edit" options={{ presentation: 'modal', title: 'Plan' }} />
           <Stack.Screen name="photo-log" options={{ presentation: 'modal', title: 'Log from photo' }} />
+          <Stack.Screen name="settings" options={{ presentation: 'modal', title: 'Settings' }} />
           <Stack.Screen name="coach" options={{ presentation: 'modal', title: 'AI coach' }} />
           <Stack.Screen name="form-check" options={{ presentation: 'fullScreenModal', title: 'Form check' }} />
         </Stack>

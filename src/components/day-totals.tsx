@@ -12,7 +12,7 @@ import type { Macros } from '@/features/food/macros';
  */
 export function DayTotals({ totals, date }: { totals: Macros; date: string }) {
   return (
-    <ThemedView type="backgroundElement" style={styles.card}>
+    <ThemedView type="surface" style={styles.card}>
       <MacroRow macros={totals} />
       <TargetProgress totals={totals} date={date} />
     </ThemedView>
