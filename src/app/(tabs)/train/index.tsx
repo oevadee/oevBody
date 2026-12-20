@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
-import { Link, router } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -83,6 +83,7 @@ export default function TrainScreen() {
   if (profile === null) {
     return (
       <ThemedView style={styles.container}>
+        <Stack.Screen options={{ title: 'Meet your coach', headerLargeTitle: false }} />
         <CoachIntro />
       </ThemedView>
     );
@@ -113,18 +114,19 @@ export default function TrainScreen() {
   return (
     <ThemedView style={styles.container}>
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
-        <Link href="/coach" asChild>
-          <Pressable style={[styles.coachButton, { backgroundColor: theme.accent }]} accessibilityLabel="Ask the AI coach">
-            <View style={[styles.coachIcon, { backgroundColor: `${theme.onAccent}24` }]}>
-              <SymbolView name="sparkles" size={24} tintColor={theme.onAccent} />
-            </View>
-            <View style={styles.flex}>
-              <ThemedText style={[styles.coachTitle, { color: theme.onAccent }]}>Ask coach</ThemedText>
-              <ThemedText style={[styles.coachSub, { color: theme.onAccent }]}>Change the plan or get next week’s weights</ThemedText>
-            </View>
-            <SymbolView name="chevron.right" size={16} weight="bold" tintColor={theme.onAccent} />
-          </Pressable>
-        </Link>
+        <Pressable
+          onPress={() => router.push('/coach')}
+          style={[styles.coachButton, { backgroundColor: theme.accent }]}
+          accessibilityLabel="Ask the AI coach">
+          <View style={[styles.coachIcon, { backgroundColor: `${theme.onAccent}24` }]}>
+            <SymbolView name="sparkles" size={24} tintColor={theme.onAccent} />
+          </View>
+          <View style={styles.flex}>
+            <ThemedText style={[styles.coachTitle, { color: theme.onAccent }]}>Ask coach</ThemedText>
+            <ThemedText style={[styles.coachSub, { color: theme.onAccent }]}>Change the plan or get next week’s weights</ThemedText>
+          </View>
+          <SymbolView name="chevron.right" size={16} weight="bold" tintColor={theme.onAccent} />
+        </Pressable>
 
         <View style={[styles.card, card]}>
           <ThemedText themeColor="textMuted" style={styles.label}>
@@ -177,21 +179,21 @@ export default function TrainScreen() {
             const isToday = d.weekday === weekday;
             const fg = isToday ? theme.onAccent : plan ? theme.text : theme.textMuted;
             return (
-              <Link key={d.weekday} href={{ pathname: '/plan-day-edit', params: { weekday: d.weekday } }} asChild>
-                <Pressable
-                  accessibilityLabel={`Edit ${d.long}: ${plan ? plan.title : 'rest'}`}
-                  style={[
-                    styles.day,
-                    isToday
-                      ? { backgroundColor: theme.accent }
-                      : { borderColor: theme.line, borderWidth: 1, backgroundColor: plan ? theme.surface : 'transparent' },
-                  ]}>
-                  <ThemedText style={[styles.dayShort, { color: fg }]}>{d.short.slice(0, 1)}</ThemedText>
-                  <ThemedText style={[styles.dayTag, { color: fg }]} numberOfLines={1}>
-                    {plan ? plan.title : 'Rest'}
-                  </ThemedText>
-                </Pressable>
-              </Link>
+              <Pressable
+                key={d.weekday}
+                onPress={() => router.push({ pathname: '/plan-day-edit', params: { weekday: d.weekday } })}
+                accessibilityLabel={`Edit ${d.long}: ${plan ? plan.title : 'rest'}`}
+                style={[
+                  styles.day,
+                  isToday
+                    ? { backgroundColor: theme.accent }
+                    : { borderColor: theme.line, borderWidth: 1, backgroundColor: plan ? theme.surface : 'transparent' },
+                ]}>
+                <ThemedText style={[styles.dayShort, { color: fg }]}>{d.short.slice(0, 1)}</ThemedText>
+                <ThemedText style={[styles.dayTag, { color: fg }]} numberOfLines={1}>
+                  {plan ? plan.title : 'Rest'}
+                </ThemedText>
+              </Pressable>
             );
           })}
         </View>
@@ -205,23 +207,24 @@ export default function TrainScreen() {
           </ThemedText>
         ) : (
           (history ?? []).map((h) => (
-            <Link key={h.id} href={{ pathname: '/train/[id]' as never, params: { id: h.id } }} asChild>
-              <Pressable style={[styles.history, card]}>
-                <View style={styles.flex}>
-                  <ThemedText style={styles.historyTitle} numberOfLines={1}>
-                    {h.title}
-                  </ThemedText>
-                  <ThemedText themeColor="textMuted" style={styles.historyWhen}>
-                    {dayLabel(h.date, today)}
-                    {h.finishedAt ? '' : ' · in progress'}
-                  </ThemedText>
-                </View>
-                <ThemedText style={styles.historyStats}>
-                  {h.sets} {h.sets === 1 ? 'set' : 'sets'}
-                  {h.volume > 0 ? ` · ${Math.round(h.volume).toLocaleString('en-US')} kg` : ''}
+            <Pressable
+              key={h.id}
+              onPress={() => router.push({ pathname: '/train/[id]' as never, params: { id: h.id } })}
+              style={[styles.history, card]}>
+              <View style={styles.flex}>
+                <ThemedText style={styles.historyTitle} numberOfLines={1}>
+                  {h.title}
                 </ThemedText>
-              </Pressable>
-            </Link>
+                <ThemedText themeColor="textMuted" style={styles.historyWhen}>
+                  {dayLabel(h.date, today)}
+                  {h.finishedAt ? '' : ' · in progress'}
+                </ThemedText>
+              </View>
+              <ThemedText style={styles.historyStats}>
+                {h.sets} {h.sets === 1 ? 'set' : 'sets'}
+                {h.volume > 0 ? ` · ${Math.round(h.volume).toLocaleString('en-US')} kg` : ''}
+              </ThemedText>
+            </Pressable>
           ))
         )}
       </ScrollView>
@@ -233,7 +236,14 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   content: { padding: Spacing.three, gap: 14, paddingBottom: BottomTabInset + Spacing.three },
   flex: { flex: 1 },
-  coachButton: { borderRadius: 22, paddingVertical: 14, paddingHorizontal: Spacing.three, flexDirection: 'row', alignItems: 'center', gap: 14 },
+  coachButton: {
+    borderRadius: 22,
+    paddingVertical: 14,
+    paddingHorizontal: Spacing.three,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+  },
   coachIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   coachTitle: { fontSize: 18, lineHeight: 24, fontWeight: 800 },
   coachSub: { fontSize: 13, lineHeight: 18, fontWeight: 500 },
@@ -253,7 +263,15 @@ const styles = StyleSheet.create({
   day: { flex: 1, height: 56, borderRadius: 14, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 2 },
   dayShort: { fontSize: 12, lineHeight: 16, fontWeight: 700 },
   dayTag: { fontSize: 10, lineHeight: 13, fontWeight: 600 },
-  history: { borderRadius: 16, borderWidth: 1, paddingVertical: 12, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  history: {
+    borderRadius: 16,
+    borderWidth: 1,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
   historyTitle: { fontSize: 15, lineHeight: 20, fontWeight: 600 },
   historyWhen: { fontSize: 12, lineHeight: 16 },
   historyStats: { fontSize: 13, lineHeight: 18, fontWeight: 600 },
