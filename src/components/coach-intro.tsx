@@ -13,12 +13,14 @@ import {
   type ScrollViewInstance,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useHeaderHeight } from 'expo-router/react-navigation';
 
 import { CoachPlanPreview } from '@/components/coach-plan-preview';
 import { ThemedText } from '@/components/themed-text';
 import { BottomTabInset, Spacing } from '@/constants/theme';
 import { INTRO_STEPS, parseIntroAnswer, type CoachProfile, type CoachReply } from '@/features/coach/coach';
 import { askCoach, coachConfigured } from '@/features/coach/client';
+import { chatPadding } from '@/features/coach/chat-layout';
 import { acceptCoachPlan, buildCoachRequest } from '@/features/coach/repo';
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
 import { useTheme } from '@/hooks/use-theme';
@@ -40,8 +42,10 @@ export function CoachIntro() {
   const root = useRef<HostInstance>(null);
   const insets = useSafeAreaInsets();
   const keyboard = useKeyboardHeight();
-  // How far this view's bottom sits above the screen's bottom (0 when it runs under the tab bar).
-  const [gapBelow, setGapBelow] = useState(0);
+  const headerHeight = useHeaderHeight();
+  // Where this view sits on screen. On iOS the screen can run under the header and the tab bar,
+  // so the chat pads itself by however much of each actually covers it.
+  const [frame, setFrame] = useState({ top: 0, gapBelow: 0 });
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Partial<CoachProfile>>({});
   const [bubbles, setBubbles] = useState<Bubble[]>([{ from: 'coach', text: INTRO_STEPS[0].question }]);
@@ -96,23 +100,34 @@ export function CoachIntro() {
     }
   }
 
-  // Keep the input on top of whatever covers the bottom of the screen: the keyboard when it's open,
-  // otherwise the tab bar (inside a native tab, the bottom safe-area inset includes the tab bar).
-  const covered = keyboard > 0 ? keyboard : Math.max(insets.bottom, BottomTabInset);
-  const inputPadding = Math.max(covered - gapBelow, 0) + Spacing.two;
+  const pad = chatPadding({
+    headerHeight,
+    top: frame.top,
+    gapBelow: frame.gapBelow,
+    keyboard,
+    bottomInset: insets.bottom,
+    tabBar: BottomTabInset,
+  });
+  const inputPadding = pad.bottom + Spacing.two;
+  const topPadding = pad.top + Spacing.three;
   const progress = phase === 'asking' ? step / INTRO_STEPS.length : 1;
 
   return (
     <View
       ref={root}
       style={styles.flex}
-      onLayout={() => root.current?.measureInWindow((_x, y, _w, h) => setGapBelow(Math.max(Dimensions.get('window').height - (y + h), 0)))}>
+      onLayout={() =>
+        root.current?.measureInWindow((_x, y, _w, h) =>
+          setFrame({ top: y, gapBelow: Math.max(Dimensions.get('window').height - (y + h), 0) }),
+        )
+      }>
       <ScrollView
         ref={scroll}
+        testID="coach-chat"
         style={styles.flex}
-        contentInsetAdjustmentBehavior="automatic"
+        contentInsetAdjustmentBehavior="never"
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, { paddingTop: topPadding }]}
         onLayout={() => scroll.current?.scrollToEnd({ animated: true })}
         onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}>
         {!coachConfigured() && (
