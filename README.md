@@ -14,29 +14,34 @@ Right now `foods.db` only holds 30 **sample** generic foods with approximate val
 
 ## Run it on your iPhone (Mac, free Apple ID)
 
-Needs Xcode, and Node 24 (see `.nvmrc`).
+Needs Xcode, Node 26 (see `.nvmrc`) and pnpm. One-time setup:
 
 ```bash
-npm install
-npm run ios:device      # builds a release build and installs it on the connected iPhone
+nvm install && nvm use   # Node 26 from .nvmrc
+npm install -g pnpm      # Node 26 no longer bundles corepack
+```
+
+```bash
+pnpm install
+pnpm ios:device         # builds a release build and installs it on the connected iPhone
 ```
 
 The first time, Xcode needs a signing team: open `ios/oevbody.xcworkspace`, select the `oevbody` target → Signing & Capabilities → Team → your Apple ID.
 On the iPhone, trust the developer profile under Settings → General → VPN & Device Management.
-With a free Apple ID the install expires after 7 days; just run `npm run ios:device` again.
+With a free Apple ID the install expires after 7 days; just run `pnpm ios:device` again.
 
-After changing `app.json` (app icon, splash, name, plugins), run `npm run ios:release` instead.
+After changing `app.json` (app icon, splash, name, plugins), run `pnpm ios:release` instead.
 `ios:device` reuses the existing `ios/` folder, so those changes don't show up otherwise.
 The rebuild recreates `ios/`, so set the signing team in Xcode again (step above).
 If the old icon still shows on the phone, delete the app from the home screen and run it once more.
 
-For day-to-day development: `npm run ios` (simulator or device dev build), then `npm start`.
+For day-to-day development: `pnpm ios` (simulator or device dev build), then `pnpm start`.
 
 ## Food catalogue
 
 ```bash
-npm run foods:download   # Open Food Facts CSV export (official S3 mirror), ~1.6 GB, into tools/food-import/data/ (git-ignored)
-npm run foods:build -- --off tools/food-import/data/en.openfoodfacts.org.products.csv.gz
+pnpm foods:download   # Open Food Facts CSV export (official S3 mirror), ~1.6 GB, into tools/food-import/data/ (git-ignored)
+pnpm foods:build --off tools/food-import/data/en.openfoodfacts.org.products.csv.gz
 ```
 
 The build keeps products whose `countries_tags` include Poland and that have a valid barcode plus kcal, protein, carbs and fat.
@@ -69,7 +74,7 @@ One-time setup (on the Mac):
    EXPO_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co
    EXPO_PUBLIC_COACH_TOKEN=<the same COACH_TOKEN>
    ```
-5. Rebuild the app (`npm run ios:device`), since `EXPO_PUBLIC_` values are baked in at build time.
+5. Rebuild the app (`pnpm ios:device`), since `EXPO_PUBLIC_` values are baked in at build time.
 
 The token only keeps strangers from spending your Anthropic credit; it is inside the app build, so don't share the build. Proper sign-in can replace it later.
 
@@ -85,7 +90,7 @@ On a workout, any squat exercise (e.g. "Back squat", "Przysiady") shows **Count 
 
 - Each rep is counted out loud, followed by the main thing to fix: "Go deeper" (hip not down to about knee height), "Keep your chest up" (torso leans past 55°), or "Push your knees out" (knees cave in, front view only).
 - **Log N reps** adds the set to the workout with the weight you type.
-- Native code lives in `modules/pose-camera` (local Expo module); rep and cue logic is in `src/features/form-check/squat.ts`. Rebuild the app (`npm run ios:release`) after pulling this.
+- Native code lives in `modules/pose-camera` (local Expo module); rep and cue logic is in `src/features/form-check/squat.ts`. Rebuild the app (`pnpm ios:release`) after pulling this.
 
 ## Themes and appearance
 
@@ -97,10 +102,22 @@ Colors live in `src/constants/theme.ts`; screens use them by role through `useTh
 
 | Script | What it does |
 | --- | --- |
-| `npm run typecheck` | TypeScript |
-| `npm run lint` | ESLint (expo config) |
-| `npm test` | Jest (app logic) + Node test runner (food import) |
-| `npm run db:generate` | New Drizzle migration after editing `src/db/user/schema.ts` |
+| `pnpm typecheck` | TypeScript |
+| `pnpm lint` | ESLint (expo config) |
+| `pnpm test` | Jest (app logic) + Node test runner (food import) |
+| `pnpm check` | All three above (what the pre-commit hook runs) |
+| `pnpm db:generate` | New Drizzle migration after editing `src/db/user/schema.ts` |
+
+## Git hooks and commit messages
+
+`pnpm install` sets up Husky hooks:
+
+- **pre-commit** runs `pnpm check` (typecheck, lint, tests, about 12 s). A failing check blocks the commit.
+- **commit-msg** checks the message follows [Conventional Commits](https://www.conventionalcommits.org): `type(scope): summary`,
+  e.g. `feat(diet): add photo meal logging`, `fix(train): keep sets after restart`, `chore: bump expo`.
+  Types: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `build`, `ci`, `chore`, `style`, `revert`.
+
+Skip them in an emergency with `git commit --no-verify`. CI runs the same checks on every PR.
 
 ## Layout
 

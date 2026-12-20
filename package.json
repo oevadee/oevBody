@@ -35,13 +35,16 @@
     "react-native-worklets": "0.13.3"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@types/jest": "^30.0.0",
-    "@types/node": "^22.20.8",
+    "@types/node": "^26.6.12",
     "@types/react": "~19.3.0",
     "babel-plugin-inline-import": "^3.0.0",
     "drizzle-kit": "^0.31.11",
-    "eslint": "^9.0.0",
+    "eslint": "^9.39.5",
     "eslint-config-expo": "~58.0.4",
+    "husky": "^9.1.7",
     "jest": "^30.5.2",
     "jest-expo": "~58.0.17",
     "typescript": "~6.0.3"
@@ -53,11 +56,17 @@
     "ios:release": "expo prebuild --platform ios --clean && expo run:ios --configuration Release --device",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "test": "jest && npm run test:tools",
+    "test": "jest && pnpm test:tools",
     "test:tools": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tools/food-import/*.test.ts",
     "db:generate": "drizzle-kit generate",
     "foods:download": "mkdir -p tools/food-import/data && curl -L --fail -o tools/food-import/data/en.openfoodfacts.org.products.csv.gz https://openfoodfacts-ds.s3.eu-west-3.amazonaws.com/en.openfoodfacts.org.products.csv.gz",
-    "foods:build": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/food-import/cli.ts"
+    "foods:build": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/food-import/cli.ts",
+    "prepare": "husky",
+    "check": "pnpm typecheck && pnpm lint && pnpm test"
   },
-  "private": true
+  "private": true,
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=26"
+  }
 }
