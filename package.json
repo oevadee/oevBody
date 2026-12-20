@@ -65,7 +65,7 @@
     "check": "pnpm typecheck && pnpm lint && pnpm test"
   },
   "private": true,
-  "packageManager": "pnpm@12.30.1",
+  "packageManager": "pnpm@11.29.1",
   "engines": {
     "node": ">=26"
   }
