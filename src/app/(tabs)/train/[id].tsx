@@ -112,7 +112,11 @@ export default function WorkoutScreen() {
           ),
         }}
       />
-      <ScrollView contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+      <ScrollView
+        contentInsetAdjustmentBehavior="automatic"
+        automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}>
         <ThemedText type="small" themeColor="textMuted">
           {dayLabel(session.date)} · {allSets.length} {allSets.length === 1 ? 'set' : 'sets'}
           {volumeKg(allSets) > 0 ? ` · ${volumeKg(allSets)} kg total` : ''}

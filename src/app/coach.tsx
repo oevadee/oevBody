@@ -59,7 +59,11 @@ export default function CoachScreen() {
 
   return (
     <ThemedView style={styles.container}>
-      <ScrollView contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+      <ScrollView
+        contentInsetAdjustmentBehavior="automatic"
+        automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}>
         {!coachConfigured() && (
           <ThemedText type="small" themeColor="danger">
             The coach isn’t connected on this build yet. See “AI coach” in the README.

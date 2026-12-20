@@ -37,6 +37,8 @@ export interface IntroStep {
   question: string;
   placeholder: string;
   keyboard: Keyboard;
+  /** Quick answers shown as tappable chips. */
+  chips?: string[];
 }
 
 /** The intro chat: the coach asks these one at a time before the first plan. */
@@ -46,6 +48,7 @@ export const INTRO_STEPS: IntroStep[] = [
     question: 'Hi, I’m your coach. Let’s set up your training. What’s your main goal? For example build muscle, lose fat, get stronger or get fit for a sport.',
     placeholder: 'e.g. Build muscle and lose a bit of fat',
     keyboard: 'default',
+    chips: ['Build muscle', 'Lose fat', 'Get stronger', 'Get fit'],
   },
   { key: 'age', question: 'How old are you?', placeholder: 'Age', keyboard: 'number-pad' },
   { key: 'heightCm', question: 'How tall are you, in cm?', placeholder: 'e.g. 180', keyboard: 'number-pad' },
@@ -62,7 +65,7 @@ export const INTRO_STEPS: IntroStep[] = [
     placeholder: 'e.g. Normal diet, around 2500 kcal, not much protein',
     keyboard: 'default',
   },
-  { key: 'daysPerWeek', question: 'How many days a week can you train?', placeholder: '1 to 7', keyboard: 'number-pad' },
+  { key: 'daysPerWeek', question: 'How many days a week can you train?', placeholder: '1 to 7', keyboard: 'number-pad', chips: ['2', '3', '4', '5'] },
   {
     key: 'notes',
     question: 'Last one: how long have you been training, and any injuries, equipment or time limits? Say “none” if not.',

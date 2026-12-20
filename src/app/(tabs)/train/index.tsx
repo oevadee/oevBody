@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { Link, router } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { CoachIntro } from '@/components/coach-intro';
@@ -10,12 +11,13 @@ import { BottomTabInset, Spacing } from '@/constants/theme';
 import { userDb } from '@/db/user/client';
 import { planDay, planExercise, setLog, workoutSession } from '@/db/user/schema';
 import { useCoachProfile } from '@/features/coach/repo';
+import { supportsFormCheck } from '@/features/form-check/exercises';
 import { formatTarget, WEEKDAYS, weekdayName, weekdayOf } from '@/features/training/plan';
 import { startWorkout } from '@/features/training/repo';
 import { useTheme } from '@/hooks/use-theme';
 import { dayKey, dayLabel } from '@/lib/date';
 
-/** Intro chat with the coach first; then Ask coach, today's workout, the weekly plan and past workouts. */
+/** Intro chat with the coach first; then Ask coach, today's workout, the week strip and recent workouts. */
 export default function TrainScreen() {
   const theme = useTheme();
   const today = dayKey();
@@ -86,61 +88,107 @@ export default function TrainScreen() {
     );
   }
 
+  const formCheckExercise = (todayPlan ?? []).find((e) => supportsFormCheck(e.name));
+
+  async function formCheck() {
+    if (!formCheckExercise) return;
+    try {
+      const id = openId ?? (await startWorkout(today));
+      router.push({ pathname: '/train/[id]' as never, params: { id } });
+      router.push({
+        pathname: '/form-check',
+        params: {
+          sessionId: String(id),
+          exercise: formCheckExercise.name,
+          weight: formCheckExercise.weightKg == null ? '' : String(formCheckExercise.weightKg),
+        },
+      });
+    } catch (e) {
+      Alert.alert('Couldn’t start workout', e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  const card = { backgroundColor: theme.surface, borderColor: theme.line };
+
   return (
     <ThemedView style={styles.container}>
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
         <Link href="/coach" asChild>
           <Pressable style={[styles.coachButton, { backgroundColor: theme.accent }]} accessibilityLabel="Ask the AI coach">
-            <ThemedText type="subtitle" style={[styles.coachTitle, { color: theme.onAccent }]}>
-              Ask coach
-            </ThemedText>
-            <ThemedText type="small" style={{ color: theme.onAccent }}>
-              Change your plan, or get next week’s progression
-            </ThemedText>
+            <View style={[styles.coachIcon, { backgroundColor: `${theme.onAccent}24` }]}>
+              <SymbolView name="sparkles" size={24} tintColor={theme.onAccent} />
+            </View>
+            <View style={styles.flex}>
+              <ThemedText style={[styles.coachTitle, { color: theme.onAccent }]}>Ask coach</ThemedText>
+              <ThemedText style={[styles.coachSub, { color: theme.onAccent }]}>Change the plan or get next week’s weights</ThemedText>
+            </View>
+            <SymbolView name="chevron.right" size={16} weight="bold" tintColor={theme.onAccent} />
           </Pressable>
         </Link>
 
-        <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }]}>
-          <ThemedText type="smallBold" themeColor="textMuted">
+        <View style={[styles.card, card]}>
+          <ThemedText themeColor="textMuted" style={styles.label}>
             TODAY · {weekdayName(weekday).toUpperCase()}
           </ThemedText>
-          <ThemedText type="default" style={styles.todayTitle}>
-            {todayTitle ?? 'Rest day'}
-          </ThemedText>
+          <ThemedText style={styles.todayTitle}>{todayTitle ?? 'Rest day'}</ThemedText>
           {(todayPlan ?? []).map((e, i) => (
-            <View key={i} style={styles.row}>
-              <ThemedText type="small" style={styles.flex} numberOfLines={1}>
+            <View key={i} style={styles.exercise}>
+              <View style={[styles.number, { backgroundColor: theme.line }]}>
+                <ThemedText themeColor="accentText" style={styles.numberText}>
+                  {i + 1}
+                </ThemedText>
+              </View>
+              <ThemedText style={[styles.flex, styles.exerciseName]} numberOfLines={1}>
                 {e.name}
               </ThemedText>
-              <ThemedText type="small" themeColor="textMuted">
+              <ThemedText themeColor="textMuted" style={styles.exerciseTarget}>
                 {formatTarget(e)}
               </ThemedText>
             </View>
           ))}
-          <Pressable onPress={start} style={[styles.button, { backgroundColor: theme.accent }]}>
-            <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
-              {openId ? 'Continue workout' : todayTitle ? 'Start workout' : 'Start a workout anyway'}
+          {!todayTitle && (
+            <ThemedText type="small" themeColor="textMuted">
+              Nothing planned. Rest up, or start a workout anyway.
             </ThemedText>
-          </Pressable>
+          )}
+          <View style={styles.startRow}>
+            <Pressable onPress={start} style={[styles.start, { backgroundColor: theme.accent }]}>
+              <ThemedText style={[styles.startText, { color: theme.onAccent }]}>
+                {openId ? 'Continue workout' : todayTitle ? 'Start workout' : 'Start a workout anyway'}
+              </ThemedText>
+            </Pressable>
+            {formCheckExercise && (
+              <Pressable
+                onPress={formCheck}
+                accessibilityLabel={`Check your ${formCheckExercise.name} form with the camera`}
+                style={[styles.camera, { borderColor: theme.line, backgroundColor: theme.background }]}>
+                <SymbolView name="video" size={22} tintColor={theme.accentText} />
+              </Pressable>
+            )}
+          </View>
         </View>
 
-        <ThemedText type="smallBold" themeColor="textMuted">
-          WEEKLY PLAN
+        <ThemedText themeColor="textMuted" style={styles.label}>
+          THIS WEEK
         </ThemedText>
-        <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }]}>
+        <View style={styles.week}>
           {WEEKDAYS.map((d) => {
             const plan = week?.find((w) => w.weekday === d.weekday);
+            const isToday = d.weekday === weekday;
+            const fg = isToday ? theme.onAccent : plan ? theme.text : theme.textMuted;
             return (
               <Link key={d.weekday} href={{ pathname: '/plan-day-edit', params: { weekday: d.weekday } }} asChild>
-                <Pressable style={styles.row} accessibilityLabel={`Edit ${d.long}`}>
-                  <ThemedText type="smallBold" style={styles.dayCol}>
-                    {d.short}
-                  </ThemedText>
-                  <ThemedText type="small" style={styles.flex} themeColor={plan ? 'text' : 'textMuted'} numberOfLines={1}>
+                <Pressable
+                  accessibilityLabel={`Edit ${d.long}: ${plan ? plan.title : 'rest'}`}
+                  style={[
+                    styles.day,
+                    isToday
+                      ? { backgroundColor: theme.accent }
+                      : { borderColor: theme.line, borderWidth: 1, backgroundColor: plan ? theme.surface : 'transparent' },
+                  ]}>
+                  <ThemedText style={[styles.dayShort, { color: fg }]}>{d.short.slice(0, 1)}</ThemedText>
+                  <ThemedText style={[styles.dayTag, { color: fg }]} numberOfLines={1}>
                     {plan ? plan.title : 'Rest'}
-                  </ThemedText>
-                  <ThemedText type="small" themeColor="textMuted">
-                    {plan ? `${plan.count} ${plan.count === 1 ? 'exercise' : 'exercises'}` : 'Add'}
                   </ThemedText>
                 </Pressable>
               </Link>
@@ -148,27 +196,29 @@ export default function TrainScreen() {
           })}
         </View>
 
-        <ThemedText type="smallBold" themeColor="textMuted">
-          HISTORY
+        <ThemedText themeColor="textMuted" style={styles.label}>
+          RECENT
         </ThemedText>
         {(history ?? []).length === 0 ? (
           <ThemedText type="small" themeColor="textMuted">
-            No workouts yet. Plan your week above, then start today’s workout.
+            No workouts yet. Start today’s workout above.
           </ThemedText>
         ) : (
           (history ?? []).map((h) => (
             <Link key={h.id} href={{ pathname: '/train/[id]' as never, params: { id: h.id } }} asChild>
-              <Pressable style={styles.historyRow}>
+              <Pressable style={[styles.history, card]}>
                 <View style={styles.flex}>
-                  <ThemedText numberOfLines={1}>{h.title}</ThemedText>
-                  <ThemedText type="small" themeColor="textMuted">
+                  <ThemedText style={styles.historyTitle} numberOfLines={1}>
+                    {h.title}
+                  </ThemedText>
+                  <ThemedText themeColor="textMuted" style={styles.historyWhen}>
                     {dayLabel(h.date, today)}
                     {h.finishedAt ? '' : ' · in progress'}
                   </ThemedText>
                 </View>
-                <ThemedText type="small" themeColor="textMuted">
+                <ThemedText style={styles.historyStats}>
                   {h.sets} {h.sets === 1 ? 'set' : 'sets'}
-                  {h.volume > 0 ? ` · ${Math.round(h.volume)} kg` : ''}
+                  {h.volume > 0 ? ` · ${Math.round(h.volume).toLocaleString('en-US')} kg` : ''}
                 </ThemedText>
               </Pressable>
             </Link>
@@ -181,14 +231,30 @@ export default function TrainScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { padding: Spacing.three, gap: Spacing.three, paddingBottom: BottomTabInset + Spacing.three },
-  coachButton: { borderRadius: 16, padding: Spacing.three, gap: Spacing.half },
-  coachTitle: { fontSize: 22, lineHeight: 28 },
-  card: { borderRadius: 16, padding: Spacing.three, gap: Spacing.two },
-  todayTitle: { fontSize: 22, lineHeight: 28, fontWeight: 700 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingVertical: Spacing.one },
-  dayCol: { width: 40 },
+  content: { padding: Spacing.three, gap: 14, paddingBottom: BottomTabInset + Spacing.three },
   flex: { flex: 1 },
-  button: { marginTop: Spacing.two, borderRadius: 12, paddingVertical: 12, alignItems: 'center' },
-  historyRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingVertical: Spacing.one },
+  coachButton: { borderRadius: 22, paddingVertical: 14, paddingHorizontal: Spacing.three, flexDirection: 'row', alignItems: 'center', gap: 14 },
+  coachIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  coachTitle: { fontSize: 18, lineHeight: 24, fontWeight: 800 },
+  coachSub: { fontSize: 13, lineHeight: 18, fontWeight: 500 },
+  card: { borderRadius: 22, borderWidth: 1, padding: Spacing.three, gap: 12 },
+  label: { fontSize: 12, lineHeight: 16, fontWeight: 700, letterSpacing: 0.7 },
+  todayTitle: { fontSize: 24, lineHeight: 30, fontWeight: 800 },
+  exercise: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  number: { width: 24, height: 24, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  numberText: { fontSize: 12, lineHeight: 16, fontWeight: 700 },
+  exerciseName: { fontSize: 14, lineHeight: 20, fontWeight: 500 },
+  exerciseTarget: { fontSize: 13, lineHeight: 18 },
+  startRow: { flexDirection: 'row', gap: 10, marginTop: Spacing.one },
+  start: { flex: 1, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  startText: { fontSize: 16, lineHeight: 22, fontWeight: 700 },
+  camera: { width: 48, height: 48, borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  week: { flexDirection: 'row', gap: 6 },
+  day: { flex: 1, height: 56, borderRadius: 14, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 2 },
+  dayShort: { fontSize: 12, lineHeight: 16, fontWeight: 700 },
+  dayTag: { fontSize: 10, lineHeight: 13, fontWeight: 600 },
+  history: { borderRadius: 16, borderWidth: 1, paddingVertical: 12, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  historyTitle: { fontSize: 15, lineHeight: 20, fontWeight: 600 },
+  historyWhen: { fontSize: 12, lineHeight: 16 },
+  historyStats: { fontSize: 13, lineHeight: 18, fontWeight: 600 },
 });

@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
@@ -5,10 +6,16 @@ import { ThemedView } from '@/components/themed-view';
 import { paletteFor, Spacing, THEME_IDS, Themes } from '@/constants/theme';
 import { useAppearance } from '@/features/appearance/provider';
 import { APPEARANCES } from '@/features/appearance/settings';
+import { resetOnboarding } from '@/features/onboarding/store';
 
 /** Modal: Light / Dark / System and the color theme. Changes apply right away and are saved on the phone. */
 export default function SettingsScreen() {
   const { theme: current, appearance, mode, palette, update } = useAppearance();
+  const showIntro = () => {
+    resetOnboarding();
+    router.back();
+    router.push('/onboarding');
+  };
 
   return (
     <ThemedView style={styles.container}>
@@ -63,6 +70,10 @@ export default function SettingsScreen() {
             );
           })}
         </ThemedView>
+
+        <Pressable onPress={showIntro} style={styles.section} accessibilityLabel="Show the app intro again">
+          <ThemedText type="linkPrimary">Show intro again</ThemedText>
+        </Pressable>
       </ScrollView>
     </ThemedView>
   );

@@ -1,5 +1,18 @@
+import { SymbolView } from 'expo-symbols';
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  Dimensions,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+  type HostInstance,
+  type ScrollViewInstance,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CoachPlanPreview } from '@/components/coach-plan-preview';
 import { ThemedText } from '@/components/themed-text';
@@ -7,6 +20,7 @@ import { BottomTabInset, Spacing } from '@/constants/theme';
 import { INTRO_STEPS, parseIntroAnswer, type CoachProfile, type CoachReply } from '@/features/coach/coach';
 import { askCoach, coachConfigured } from '@/features/coach/client';
 import { acceptCoachPlan, buildCoachRequest } from '@/features/coach/repo';
+import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
 import { useTheme } from '@/hooks/use-theme';
 
 interface Bubble {
@@ -23,6 +37,11 @@ type Phase = 'asking' | 'planning' | 'plan' | 'failed';
 export function CoachIntro() {
   const theme = useTheme();
   const scroll = useRef<ScrollViewInstance>(null);
+  const root = useRef<HostInstance>(null);
+  const insets = useSafeAreaInsets();
+  const keyboard = useKeyboardHeight();
+  // How far this view's bottom sits above the screen's bottom (0 when it runs under the tab bar).
+  const [gapBelow, setGapBelow] = useState(0);
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Partial<CoachProfile>>({});
   const [bubbles, setBubbles] = useState<Bubble[]>([{ from: 'coach', text: INTRO_STEPS[0].question }]);
@@ -46,10 +65,10 @@ export function CoachIntro() {
     }
   }
 
-  function send() {
-    if (phase !== 'asking' || !text.trim()) return;
-    const parsed = parseIntroAnswer(current.key, text);
-    const next: Bubble[] = [{ from: 'me', text: text.trim() }];
+  function send(answer: string = text) {
+    if (phase !== 'asking' || !answer.trim()) return;
+    const parsed = parseIntroAnswer(current.key, answer);
+    const next: Bubble[] = [{ from: 'me', text: answer.trim() }];
     setText('');
     if (!parsed.ok) {
       setBubbles((b) => [...b, ...next, { from: 'coach', text: parsed.error }]);
@@ -77,13 +96,24 @@ export function CoachIntro() {
     }
   }
 
+  // Keep the input on top of whatever covers the bottom of the screen: the keyboard when it's open,
+  // otherwise the tab bar (inside a native tab, the bottom safe-area inset includes the tab bar).
+  const covered = keyboard > 0 ? keyboard : Math.max(insets.bottom, BottomTabInset);
+  const inputPadding = Math.max(covered - gapBelow, 0) + Spacing.two;
+  const progress = phase === 'asking' ? step / INTRO_STEPS.length : 1;
+
   return (
-    <KeyboardAvoidingView behavior="padding" style={styles.flex} keyboardVerticalOffset={100}>
+    <View
+      ref={root}
+      style={styles.flex}
+      onLayout={() => root.current?.measureInWindow((_x, y, _w, h) => setGapBelow(Math.max(Dimensions.get('window').height - (y + h), 0)))}>
       <ScrollView
         ref={scroll}
+        style={styles.flex}
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.content}
+        onLayout={() => scroll.current?.scrollToEnd({ animated: true })}
         onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}>
         {!coachConfigured() && (
           <ThemedText type="small" themeColor="danger">
@@ -100,6 +130,17 @@ export function CoachIntro() {
             <ThemedText style={b.from === 'me' ? { color: theme.onAccent } : undefined}>{b.text}</ThemedText>
           </View>
         ))}
+        {phase === 'asking' && current.chips && (
+          <View style={styles.chips}>
+            {current.chips.map((c) => (
+              <Pressable key={c} onPress={() => send(c)} style={[styles.chip, { backgroundColor: theme.surface, borderColor: theme.line }]}>
+                <ThemedText type="smallBold" themeColor="accentText">
+                  {c}
+                </ThemedText>
+              </Pressable>
+            ))}
+          </View>
+        )}
         {phase === 'planning' && <ActivityIndicator style={styles.coach} />}
         {phase === 'failed' && (
           <Pressable onPress={() => writePlan(answers as CoachProfile)} style={[styles.button, { backgroundColor: theme.accent }]}>
@@ -125,45 +166,122 @@ export function CoachIntro() {
         )}
       </ScrollView>
       {phase === 'asking' && (
-        <View style={[styles.inputBar, { borderColor: theme.line }]}>
-          <TextInput
-            value={text}
-            onChangeText={setText}
-            onSubmitEditing={send}
-            placeholder={current.placeholder}
-            placeholderTextColor={theme.textMuted}
-            keyboardType={current.keyboard}
-            returnKeyType="send"
-            autoFocus
-            style={[styles.input, { color: theme.text, backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }]}
-          />
-          <Pressable onPress={send} hitSlop={8} style={[styles.send, { backgroundColor: theme.accent }]} accessibilityLabel="Send">
-            <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
-              Send
+        <View
+          style={[
+            styles.inputArea,
+            {
+              borderColor: theme.line,
+              backgroundColor: theme.background,
+              paddingBottom: inputPadding,
+            },
+          ]}>
+          <View style={styles.progressRow}>
+            <View style={[styles.progressTrack, { backgroundColor: theme.line }]}>
+              <View
+                style={[
+                  styles.progressFill,
+                  {
+                    width: `${progress * 100}%`,
+                    backgroundColor: theme.accent,
+                  },
+                ]}
+              />
+            </View>
+            <ThemedText type="small" themeColor="textMuted">
+              {step + 1} of {INTRO_STEPS.length}
             </ThemedText>
-          </Pressable>
+          </View>
+          <View style={styles.inputBar}>
+            <TextInput
+              value={text}
+              onChangeText={setText}
+              onSubmitEditing={() => send()}
+              placeholder={current.placeholder}
+              placeholderTextColor={theme.textMuted}
+              keyboardType={current.keyboard}
+              returnKeyType="send"
+              autoFocus
+              style={[
+                styles.input,
+                {
+                  color: theme.text,
+                  backgroundColor: theme.surface,
+                  borderColor: theme.line,
+                  borderWidth: 1,
+                },
+              ]}
+            />
+            <Pressable
+              onPress={() => send()}
+              hitSlop={8}
+              style={[styles.send, { backgroundColor: theme.accent }]}
+              accessibilityLabel="Send">
+              <SymbolView name="arrow.up" size={18} weight="bold" tintColor={theme.onAccent} />
+            </Pressable>
+          </View>
         </View>
       )}
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { padding: Spacing.three, gap: Spacing.two, paddingBottom: Spacing.three },
-  bubble: { maxWidth: '85%', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10 },
+  content: {
+    padding: Spacing.three,
+    gap: Spacing.two,
+    paddingBottom: Spacing.three,
+  },
+  bubble: {
+    maxWidth: '85%',
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
   coach: { alignSelf: 'flex-start' },
   me: { alignSelf: 'flex-end' },
-  button: { marginTop: Spacing.two, borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
-  secondary: { alignItems: 'center', paddingVertical: Spacing.two },
-  inputBar: {
-    flexDirection: 'row',
-    gap: Spacing.two,
-    padding: Spacing.two,
-    paddingBottom: BottomTabInset + Spacing.two,
-    borderTopWidth: StyleSheet.hairlineWidth,
+  button: {
+    marginTop: Spacing.two,
+    borderRadius: 12,
+    paddingVertical: 14,
     alignItems: 'center',
   },
-  input: { flex: 1, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 10, fontSize: 16 },
-  send: { borderRadius: 20, paddingHorizontal: 16, paddingVertical: 10 },
+  secondary: { alignItems: 'center', paddingVertical: Spacing.two },
+  inputArea: {
+    paddingHorizontal: 12,
+    paddingTop: 10,
+    gap: 10,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  progressRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    paddingHorizontal: 4,
+  },
+  progressTrack: { flex: 1, height: 4, borderRadius: 2, overflow: 'hidden' },
+  progressFill: { height: '100%', borderRadius: 2 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+  chip: {
+    height: 36,
+    paddingHorizontal: 14,
+    borderRadius: 18,
+    borderWidth: 1,
+    justifyContent: 'center',
+  },
+  inputBar: { flexDirection: 'row', gap: Spacing.two, alignItems: 'center' },
+  input: {
+    flex: 1,
+    height: 44,
+    borderRadius: 22,
+    paddingHorizontal: 16,
+    fontSize: 16,
+  },
+  send: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });
