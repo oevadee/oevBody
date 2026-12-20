@@ -1,0 +1,12 @@
+# Expo / React Native expect a flat node_modules (like npm's), so don't use pnpm's symlinked layout.
+nodeLinker: hoisted
+
+# Build scripts we don't need: esbuild ships prebuilt binaries via optional deps,
+# @parcel/watcher is an optional file watcher.
+allowBuilds:
+  '@parcel/watcher': false
+  esbuild: false
+
+permissions:
+  expo-sqlite:
+    skills: false
