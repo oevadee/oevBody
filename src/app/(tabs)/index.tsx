@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
-import { Link, router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useEffect } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -33,10 +33,7 @@ export default function TodayScreen() {
     if (!hasSeenOnboarding()) router.push('/onboarding');
   }, []);
 
-  const { data: entries } = useLiveQuery(
-    userDb.select().from(mealLog).where(eq(mealLog.date, date)).orderBy(mealLog.createdAt),
-    [date],
-  );
+  const { data: entries } = useLiveQuery(userDb.select().from(mealLog).where(eq(mealLog.date, date)).orderBy(mealLog.createdAt), [date]);
   const totals = sumMacros(entries ?? []);
   const goTo = (day: string) => router.setParams({ date: day === today ? undefined : day });
 
@@ -59,11 +56,12 @@ export default function TodayScreen() {
                 <RoundButton label="Next day" onPress={() => goTo(addDays(date, 1))} icon="chevron.right" />
               </View>
             </View>
-            <Link href="/settings" asChild>
-              <Pressable accessibilityLabel="Settings" style={[styles.gear, { backgroundColor: theme.surface }]}>
-                <SymbolView name="gearshape" size={22} tintColor={theme.accentText} />
-              </Pressable>
-            </Link>
+            <Pressable
+              accessibilityLabel="Settings"
+              onPress={() => router.push('/settings')}
+              style={[styles.gear, { backgroundColor: theme.surface }]}>
+              <SymbolView name="gearshape" size={22} tintColor={theme.accentText} />
+            </Pressable>
           </View>
 
           <DayTotals totals={totals} date={date} />
@@ -88,7 +86,7 @@ function RoundButton({ label, icon, onPress }: { label: string; icon: 'chevron.l
   );
 }
 
-/** One meal as a tile: tap it for the meal's items, or add food straight away. */
+/** One meal as a tile: tap it to add food or see what's logged. */
 function MealTile({ meal, date, items }: { meal: Meal; date: string; items: Entry[] }) {
   const theme = useTheme();
   const label = MEAL_LABELS[meal];
@@ -113,20 +111,6 @@ function MealTile({ meal, date, items }: { meal: Meal; date: string; items: Entr
       <ThemedText themeColor="textMuted" style={styles.tileItems} numberOfLines={1}>
         {summary.names}
       </ThemedText>
-      <View style={styles.tileActions}>
-        <Link href={{ pathname: '/photo-log', params: { meal, date } }} asChild>
-          <Pressable
-            accessibilityLabel={`Add to ${label} from a photo`}
-            style={[styles.photoButton, { borderColor: theme.line, backgroundColor: theme.background }]}>
-            <SymbolView name="camera" size={18} tintColor={theme.accentText} />
-          </Pressable>
-        </Link>
-        <Link href={{ pathname: '/foods', params: { meal, date } }} asChild>
-          <Pressable accessibilityLabel={`Add food to ${label}`} style={[styles.addButton, { backgroundColor: theme.accent }]}>
-            <ThemedText style={[styles.addText, { color: theme.onAccent }]}>+ Add</ThemedText>
-          </Pressable>
-        </Link>
-      </View>
     </Pressable>
   );
 }
@@ -143,15 +127,11 @@ const styles = StyleSheet.create({
   round: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   gear: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  tile: { flexBasis: '47%', flexGrow: 1, minHeight: 196, borderRadius: 22, borderWidth: 1, padding: 14, gap: 6 },
+  tile: { flexBasis: '47%', flexGrow: 1, minHeight: 150, borderRadius: 22, borderWidth: 1, padding: 14, gap: 6 },
   tileTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   tileIcon: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   tileCount: { fontSize: 12, lineHeight: 16, fontWeight: 600 },
   tileName: { fontSize: 15, lineHeight: 20, fontWeight: 700, marginTop: 4 },
   tileKcal: { fontSize: 22, lineHeight: 28, fontWeight: 800 },
   tileItems: { fontSize: 12, lineHeight: 16 },
-  tileActions: { flexDirection: 'row', gap: 8, marginTop: 'auto', paddingTop: 4 },
-  photoButton: { width: 44, height: 40, borderRadius: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  addButton: { flex: 1, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  addText: { fontSize: 14, lineHeight: 20, fontWeight: 700 },
 });

@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ProgressRing } from '@/components/progress-ring';
@@ -26,51 +26,50 @@ export function DayTotals({ totals, date }: { totals: Macros; date: string }) {
   const kcalOver = !!kcal && kcal.remaining < 0;
 
   return (
-    <Link href="/targets" asChild>
-      <Pressable
-        accessibilityLabel={target ? 'Edit daily targets' : 'Set daily targets'}
-        style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line }]}>
-        <ProgressRing size={112} stroke={10} ratio={kcal?.ratio ?? 0} color={kcalOver ? theme.danger : theme.accent} track={theme.line}>
-          <ThemedText style={styles.ringValue}>{fmt(kcal ? Math.abs(kcal.remaining) : totals.kcal)}</ThemedText>
-          <ThemedText type="small" themeColor={kcalOver ? 'danger' : 'textMuted'} style={styles.ringLabel}>
-            {!kcal ? 'kcal eaten' : kcalOver ? 'kcal over' : 'kcal left'}
-          </ThemedText>
-        </ProgressRing>
+    <Pressable
+      onPress={() => router.push('/targets')}
+      accessibilityLabel={target ? 'Edit daily targets' : 'Set daily targets'}
+      style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line }]}>
+      <ProgressRing size={112} stroke={10} ratio={kcal?.ratio ?? 0} color={kcalOver ? theme.danger : theme.accent} track={theme.line}>
+        <ThemedText style={styles.ringValue}>{fmt(kcal ? Math.abs(kcal.remaining) : totals.kcal)}</ThemedText>
+        <ThemedText type="small" themeColor={kcalOver ? 'danger' : 'textMuted'} style={styles.ringLabel}>
+          {!kcal ? 'kcal eaten' : kcalOver ? 'kcal over' : 'kcal left'}
+        </ThemedText>
+      </ProgressRing>
 
-        <View style={styles.side}>
-          {kcal ? (
-            <ThemedText type="small" themeColor="textMuted">
-              <ThemedText type="smallBold">{fmt(kcal.eaten)}</ThemedText> of {fmt(kcal.target)} kcal
-            </ThemedText>
-          ) : (
-            <ThemedText type="linkPrimary" style={styles.setTargets}>
-              Set daily targets
-            </ThemedText>
-          )}
-          {MACROS.map((m) => {
-            const p = progress?.find((x) => x.key === m.key);
-            const over = !!p && p.remaining < 0;
-            return (
-              <View key={m.key} style={styles.macro}>
-                <View style={styles.macroLabels}>
-                  <ThemedText style={styles.macroName}>{m.label}</ThemedText>
-                  <ThemedText style={styles.macroValue} themeColor={over ? 'danger' : 'textMuted'}>
-                    {p ? `${fmt(p.eaten)} / ${fmt(p.target)} g` : `${fmt(totals[m.key])} g`}
-                  </ThemedText>
-                </View>
-                <View style={[styles.track, { backgroundColor: theme.line }]}>
-                  {p && (
-                    <View
-                      style={[styles.fill, { width: `${Math.min(p.ratio, 1) * 100}%`, backgroundColor: over ? theme.danger : theme.accent }]}
-                    />
-                  )}
-                </View>
+      <View style={styles.side}>
+        {kcal ? (
+          <ThemedText type="small" themeColor="textMuted">
+            <ThemedText type="smallBold">{fmt(kcal.eaten)}</ThemedText> of {fmt(kcal.target)} kcal
+          </ThemedText>
+        ) : (
+          <ThemedText type="linkPrimary" style={styles.setTargets}>
+            Set daily targets
+          </ThemedText>
+        )}
+        {MACROS.map((m) => {
+          const p = progress?.find((x) => x.key === m.key);
+          const over = !!p && p.remaining < 0;
+          return (
+            <View key={m.key} style={styles.macro}>
+              <View style={styles.macroLabels}>
+                <ThemedText style={styles.macroName}>{m.label}</ThemedText>
+                <ThemedText style={styles.macroValue} themeColor={over ? 'danger' : 'textMuted'}>
+                  {p ? `${fmt(p.eaten)} / ${fmt(p.target)} g` : `${fmt(totals[m.key])} g`}
+                </ThemedText>
               </View>
-            );
-          })}
-        </View>
-      </Pressable>
-    </Link>
+              <View style={[styles.track, { backgroundColor: theme.line }]}>
+                {p && (
+                  <View
+                    style={[styles.fill, { width: `${Math.min(p.ratio, 1) * 100}%`, backgroundColor: over ? theme.danger : theme.accent }]}
+                  />
+                )}
+              </View>
+            </View>
+          );
+        })}
+      </View>
+    </Pressable>
   );
 }
 
