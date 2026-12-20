@@ -10,15 +10,15 @@ Expo ships breaking changes every SDK release. APIs you remember are likely rena
 
 ## Commands
 
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
+This project uses **pnpm** (`pnpm-lock.yaml`, hoisted `node_modules`). Use `pnpm` for scripts and `pnpm exec`/`pnpm dlx` instead of `npx`; never commit a `package-lock.json`.
 
 ```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
+pnpm expo install <package> # ALWAYS use instead of pnpm add — resolves SDK-compatible versions
+pnpm expo start             # start the dev server
+pnpm lint                   # lint
+pnpm typecheck              # typecheck
+pnpm dlx expo-doctor        # diagnose dependency and config issues
+pnpm expo install --fix     # fix incompatible package versions
 ```
 
 Run lint and typecheck before declaring any task done.
@@ -31,20 +31,22 @@ Run lint and typecheck before declaring any task done.
 
 ## Building with EAS
 
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
+Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `pnpm dlx eas-cli@latest <command>`; substitute that for bare `eas` in docs examples.
 Docs: https://docs.expo.dev/eas/index.md
 
 ## Rules
 
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
+- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `pnpm expo run:ios` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
 
 ## This project
 
 - iPhone only (iOS 18+). Don't add Android or web code paths.
 - Two databases: `foods.db` (read-only catalogue built by `tools/food-import`, bundled as an asset) and `user.db` (Drizzle, `src/db/user/schema.ts`). Never write user data into `foods.db`.
-- After changing `src/db/user/schema.ts`, run `npm run db:generate` and commit the new files in `drizzle/`.
+- After changing `src/db/user/schema.ts`, run `pnpm db:generate` and commit the new files in `drizzle/`.
 - Macros are always computed from catalogue values × amount; log rows store a snapshot.
-- Before finishing: `npm run typecheck`, `npm run lint`, `npm test`.
+- Before finishing: `pnpm check` (typecheck, lint, tests). The Husky pre-commit hook runs it too.
+- Commit messages follow Conventional Commits (`feat(diet): …`, `fix: …`), enforced by commitlint. Keep commits small and about one thing.
+- Node 26 (`.nvmrc`). Expo SDK 58 pins React Native, React, Reanimated etc.; only bump those with an SDK upgrade. ESLint stays on 9 until eslint-plugin-react supports 10.
 - Branch names: `feature/<name>` or `bugfix/<name>` (e.g. `feature/ai-first-training`). Never `claude/…`.
