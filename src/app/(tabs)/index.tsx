@@ -2,6 +2,7 @@ import { eq } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { Link, router, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
+import { useEffect } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -13,6 +14,7 @@ import { userDb } from '@/db/user/client';
 import { mealLog } from '@/db/user/schema';
 import { groupByMeal, MEAL_ICONS, MEAL_LABELS, mealSummary, type Meal } from '@/features/diet/meals';
 import { sumMacros } from '@/features/food/macros';
+import { hasSeenOnboarding } from '@/features/onboarding/store';
 import { useTheme } from '@/hooks/use-theme';
 import { addDays, dayKey, dayLabel, isDayKey, parseDayKey } from '@/lib/date';
 
@@ -25,6 +27,11 @@ export default function TodayScreen() {
   const today = dayKey();
   const date = isDayKey(params.date) ? params.date : today;
   const theme = useTheme();
+
+  // First launch: walk through the app once.
+  useEffect(() => {
+    if (!hasSeenOnboarding()) router.push('/onboarding');
+  }, []);
 
   const { data: entries } = useLiveQuery(
     userDb.select().from(mealLog).where(eq(mealLog.date, date)).orderBy(mealLog.createdAt),
