@@ -11,7 +11,12 @@
     "ios": {
       "bundleIdentifier": "com.oevadee.oevbody",
       "supportsTablet": false,
-      "deploymentTarget": "18.0"
+      "deploymentTarget": "18.0",
+      "icon": {
+        "light": "./assets/images/icon.png",
+        "dark": "./assets/images/icon.png",
+        "tinted": "./assets/images/icon-tinted.png"
+      }
     },
     "plugins": [
       "expo-router",
