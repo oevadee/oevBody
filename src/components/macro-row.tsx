@@ -20,7 +20,7 @@ function Cell({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.cell}>
       <ThemedText type="smallBold">{value}</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="small" themeColor="textMuted">
         {label}
       </ThemedText>
     </View>

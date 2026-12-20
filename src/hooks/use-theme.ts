@@ -1,14 +1,8 @@
-/**
- * Learn more about light and dark modes:
- * https://docs.expo.dev/guides/color-schemes/
- */
+import type { Palette } from '@/constants/theme';
+import { useAppearance } from '@/features/appearance/provider';
 
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export function useTheme() {
-  const scheme = useColorScheme();
-  const theme = scheme === 'dark' ? 'dark' : 'light';
-
-  return Colors[theme];
+/** The current palette (chosen theme in the current light/dark mode). Use colors by role. */
+export function useTheme(): Palette {
+  return useAppearance().palette;
 }
+

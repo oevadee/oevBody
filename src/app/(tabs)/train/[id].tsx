@@ -113,14 +113,14 @@ export default function WorkoutScreen() {
         }}
       />
       <ScrollView contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="small" themeColor="textMuted">
           {dayLabel(session.date)} · {allSets.length} {allSets.length === 1 ? 'set' : 'sets'}
           {volumeKg(allSets) > 0 ? ` · ${volumeKg(allSets)} kg total` : ''}
           {finished ? ' · finished' : ''}
         </ThemedText>
 
         {exercises.length === 0 && (
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="small" themeColor="textMuted">
             {finished ? 'Nothing was logged in this workout.' : 'No plan for this day. Add an exercise below to start logging.'}
           </ThemedText>
         )}
@@ -144,9 +144,9 @@ export default function WorkoutScreen() {
               onChangeText={setNewName}
               onSubmitEditing={addExercise}
               placeholder="Add another exercise"
-              placeholderTextColor={theme.textSecondary}
+              placeholderTextColor={theme.textMuted}
               returnKeyType="done"
-              style={[styles.input, styles.flex, { color: theme.text, backgroundColor: theme.backgroundElement }]}
+              style={[styles.input, styles.flex, { color: theme.text, backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }]}
             />
             <Pressable onPress={addExercise} hitSlop={8}>
               <ThemedText type="linkPrimary">Add</ThemedText>
@@ -155,7 +155,7 @@ export default function WorkoutScreen() {
         )}
 
         <Pressable onPress={confirmDelete} style={styles.delete}>
-          <ThemedText type="small" style={styles.error}>
+          <ThemedText type="small" themeColor="danger">
             Delete workout
           </ThemedText>
         </Pressable>
@@ -178,7 +178,7 @@ function ExerciseCard(props: {
   const [input, setInput] = useState<{ reps: string; weight: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const shown = input ?? nextSetPrefill(sets, lastTime?.sets ?? [], planned);
-  const inputStyle = [styles.input, styles.flex, { color: theme.text, backgroundColor: theme.background }];
+  const inputStyle = [styles.input, styles.flex, { color: theme.text, backgroundColor: theme.background, borderColor: theme.line, borderWidth: 1 }];
 
   async function add() {
     const parsed = parseSet(shown.reps, shown.weight);
@@ -199,25 +199,25 @@ function ExerciseCard(props: {
   }
 
   return (
-    <View style={[styles.card, { backgroundColor: theme.backgroundElement }]}>
+    <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }]}>
       <View style={styles.inputRow}>
         <ThemedText type="smallBold" style={styles.flex} numberOfLines={1}>
           {name}
         </ThemedText>
         {planned && (
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="small" themeColor="textMuted">
             {formatTarget(planned)}
           </ThemedText>
         )}
       </View>
       {lastTime && lastTime.sets.length > 0 && (
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="small" themeColor="textMuted">
           Last time ({dayLabel(lastTime.date)}): {lastTime.sets.map(formatSet).join(', ')}
         </ThemedText>
       )}
       {sets.map((s, i) => (
         <Pressable key={s.id} onLongPress={readOnly ? undefined : () => remove(s, i)} style={styles.setRow}>
-          <ThemedText type="small" themeColor="textSecondary" style={styles.setNo}>
+          <ThemedText type="small" themeColor="textMuted" style={styles.setNo}>
             {i + 1}
           </ThemedText>
           <ThemedText type="small">{formatSet(s)}</ThemedText>
@@ -231,11 +231,11 @@ function ExerciseCard(props: {
               onChangeText={(reps) => setInput({ ...shown, reps })}
               keyboardType="number-pad"
               placeholder="reps"
-              placeholderTextColor={theme.textSecondary}
+              placeholderTextColor={theme.textMuted}
               selectTextOnFocus
               style={inputStyle}
             />
-            <ThemedText type="small" themeColor="textSecondary">
+            <ThemedText type="small" themeColor="textMuted">
               ×
             </ThemedText>
             <TextInput
@@ -243,18 +243,18 @@ function ExerciseCard(props: {
               onChangeText={(weight) => setInput({ ...shown, weight })}
               keyboardType="decimal-pad"
               placeholder="kg"
-              placeholderTextColor={theme.textSecondary}
+              placeholderTextColor={theme.textMuted}
               selectTextOnFocus
               style={inputStyle}
             />
-            <Pressable onPress={add} style={[styles.addSet, { backgroundColor: theme.text }]} accessibilityLabel={`Log set for ${name}`}>
-              <ThemedText type="smallBold" style={{ color: theme.background }}>
+            <Pressable onPress={add} style={[styles.addSet, { backgroundColor: theme.accent }]} accessibilityLabel={`Log set for ${name}`}>
+              <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
                 Log set
               </ThemedText>
             </Pressable>
           </View>
           {error ? (
-            <ThemedText type="small" style={styles.error}>
+            <ThemedText type="small" themeColor="danger">
               {error}
             </ThemedText>
           ) : null}
@@ -268,7 +268,7 @@ function ExerciseCard(props: {
             </Pressable>
           )}
           {sets.length > 0 && (
-            <ThemedText type="small" themeColor="textSecondary">
+            <ThemedText type="small" themeColor="textMuted">
               Long-press a set to delete it.
             </ThemedText>
           )}
@@ -289,5 +289,4 @@ const styles = StyleSheet.create({
   setNo: { width: 20 },
   addSet: { borderRadius: 10, paddingHorizontal: Spacing.three, paddingVertical: 10 },
   delete: { paddingVertical: Spacing.two },
-  error: { color: '#E5484D' },
 });

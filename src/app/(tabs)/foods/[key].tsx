@@ -89,14 +89,14 @@ export default function FoodScreen() {
         <View>
           <ThemedText type="smallBold">{food.name}</ThemedText>
           {food.brand || food.kind === 'custom' ? (
-            <ThemedText type="small" themeColor="textSecondary">
+            <ThemedText type="small" themeColor="textMuted">
               {[food.kind === 'custom' ? 'My food' : null, food.brand].filter(Boolean).join(' · ')}
             </ThemedText>
           ) : null}
         </View>
 
-        <ThemedView type="backgroundElement" style={styles.card}>
-          <ThemedText type="small" themeColor="textSecondary">
+        <ThemedView type="surface" style={styles.card}>
+          <ThemedText type="small" themeColor="textMuted">
             Per 100 {unit}
           </ThemedText>
           <MacroRow macros={food.per100} />
@@ -112,7 +112,7 @@ export default function FoodScreen() {
             keyboardType="decimal-pad"
             selectTextOnFocus
             accessibilityLabel={`Amount in ${unit}`}
-            style={[styles.input, { color: theme.text, backgroundColor: theme.backgroundElement }]}
+            style={[styles.input, { color: theme.text, backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }]}
           />
           <ThemedText>{unit}</ThemedText>
         </View>
@@ -123,7 +123,7 @@ export default function FoodScreen() {
               <Pressable
                 key={s.label}
                 onPress={() => setAmount(String(s.grams))}
-                style={[styles.chip, { backgroundColor: theme.backgroundSelected }]}>
+                style={[styles.chip, { backgroundColor: theme.line }]}>
                 <ThemedText type="small">
                   {s.label} ({s.grams} {unit})
                 </ThemedText>
@@ -132,8 +132,8 @@ export default function FoodScreen() {
           </View>
         )}
 
-        <ThemedView type="backgroundElement" style={styles.card}>
-          <ThemedText type="small" themeColor="textSecondary">
+        <ThemedView type="surface" style={styles.card}>
+          <ThemedText type="small" themeColor="textMuted">
             For {valid ? grams : 0} {unit}
           </ThemedText>
           <MacroRow macros={macrosForAmount(food.per100, grams)} />
@@ -145,31 +145,31 @@ export default function FoodScreen() {
           onPress={add}
           disabled={!valid}
           accessibilityRole="button"
-          style={[styles.button, { backgroundColor: theme.text, opacity: valid ? 1 : 0.4 }]}>
-          <ThemedText type="smallBold" style={{ color: theme.background }}>
+          style={[styles.button, { backgroundColor: theme.accent, opacity: valid ? 1 : 0.4 }]}>
+          <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
             Add to {MEAL_LABELS[meal]}
             {date === dayKey() ? '' : ` · ${dayLabel(date)}`}
           </ThemedText>
         </Pressable>
         {added && (
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="small" themeColor="textMuted">
             {added}
           </ThemedText>
         )}
 
         {food.qualityFlags.includes('approximate') && (
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="small" themeColor="textMuted">
             Sample entry with approximate values, for development only.
           </ThemedText>
         )}
         {food.qualityFlags.includes('kcal_mismatch') && (
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="small" themeColor="textMuted">
             The label’s calories don’t match its macros; double-check the package.
           </ThemedText>
         )}
         {food.kind === 'custom' && (
           <Pressable onPress={confirmDelete} accessibilityRole="button">
-            <ThemedText type="small" style={styles.destructive}>
+            <ThemedText type="small" themeColor="danger">
               Delete this food
             </ThemedText>
           </Pressable>
@@ -188,5 +188,4 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   chip: { borderRadius: 999, paddingHorizontal: Spacing.three, paddingVertical: Spacing.one },
   button: { borderRadius: 14, paddingVertical: 14, alignItems: 'center' },
-  destructive: { color: '#D93025' },
 });

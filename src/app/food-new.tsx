@@ -31,7 +31,7 @@ export default function NewFoodScreen() {
 
   const field = (label: string, key: keyof CustomFoodForm, keyboardType: KeyboardTypeOptions = 'default') => (
     <View style={styles.field}>
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="small" themeColor="textMuted">
         {label}
       </ThemedText>
       <TextInput
@@ -39,10 +39,10 @@ export default function NewFoodScreen() {
         onChangeText={set(key)}
         keyboardType={keyboardType}
         accessibilityLabel={label}
-        style={[styles.input, { color: theme.text, backgroundColor: theme.backgroundElement }]}
+        style={[styles.input, { color: theme.text, backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }]}
       />
       {errors[key] ? (
-        <ThemedText type="small" style={styles.error}>
+        <ThemedText type="small" themeColor="danger">
           {errors[key]}
         </ThemedText>
       ) : null}
@@ -58,7 +58,7 @@ export default function NewFoodScreen() {
         {field('Brand (optional)', 'brand')}
 
         <View style={styles.basisRow}>
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="small" themeColor="textMuted">
             Values per 100
           </ThemedText>
           {(['g', 'ml'] as const).map((b) => (
@@ -67,8 +67,8 @@ export default function NewFoodScreen() {
               onPress={() => setForm((f) => ({ ...f, basis: b }))}
               accessibilityRole="radio"
               accessibilityState={{ selected: form.basis === b }}
-              style={[styles.chip, { backgroundColor: form.basis === b ? theme.text : theme.backgroundElement }]}>
-              <ThemedText type="small" style={{ color: form.basis === b ? theme.background : theme.text }}>
+              style={[styles.chip, { backgroundColor: form.basis === b ? theme.accent : theme.surface }]}>
+              <ThemedText type="small" style={{ color: form.basis === b ? theme.onAccent : theme.text }}>
                 {b}
               </ThemedText>
             </Pressable>
@@ -80,13 +80,13 @@ export default function NewFoodScreen() {
         {field('Carbohydrates (g)', 'carbsG', 'decimal-pad')}
         {field('Fat (g)', 'fatG', 'decimal-pad')}
         {hint ? (
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="small" themeColor="textMuted">
             {hint}
           </ThemedText>
         ) : null}
 
-        <Pressable onPress={save} accessibilityRole="button" style={[styles.button, { backgroundColor: theme.text }]}>
-          <ThemedText type="smallBold" style={{ color: theme.background }}>
+        <Pressable onPress={save} accessibilityRole="button" style={[styles.button, { backgroundColor: theme.accent }]}>
+          <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
             Save food
           </ThemedText>
         </Pressable>
@@ -100,7 +100,6 @@ const styles = StyleSheet.create({
   content: { padding: Spacing.three, gap: Spacing.three },
   field: { gap: Spacing.one },
   input: { borderRadius: 12, paddingHorizontal: Spacing.three, paddingVertical: 12, fontSize: 17 },
-  error: { color: '#D93025' },
   basisRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   chip: { borderRadius: 999, paddingHorizontal: Spacing.three, paddingVertical: Spacing.one },
   button: { borderRadius: 14, paddingVertical: 14, alignItems: 'center' },

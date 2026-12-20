@@ -86,7 +86,7 @@ export function CoachIntro() {
         contentContainerStyle={styles.content}
         onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}>
         {!coachConfigured() && (
-          <ThemedText type="small" style={styles.error}>
+          <ThemedText type="small" themeColor="danger">
             The coach isn’t connected on this build yet, so it can’t write a plan. See “AI coach” in the README.
           </ThemedText>
         )}
@@ -95,15 +95,15 @@ export function CoachIntro() {
             key={i}
             style={[
               styles.bubble,
-              b.from === 'coach' ? [styles.coach, { backgroundColor: theme.backgroundElement }] : [styles.me, { backgroundColor: theme.text }],
+              b.from === 'coach' ? [styles.coach, { backgroundColor: theme.surface }] : [styles.me, { backgroundColor: theme.accent }],
             ]}>
-            <ThemedText style={b.from === 'me' ? { color: theme.background } : undefined}>{b.text}</ThemedText>
+            <ThemedText style={b.from === 'me' ? { color: theme.onAccent } : undefined}>{b.text}</ThemedText>
           </View>
         ))}
         {phase === 'planning' && <ActivityIndicator style={styles.coach} />}
         {phase === 'failed' && (
-          <Pressable onPress={() => writePlan(answers as CoachProfile)} style={[styles.button, { backgroundColor: theme.text }]}>
-            <ThemedText type="smallBold" style={{ color: theme.background }}>
+          <Pressable onPress={() => writePlan(answers as CoachProfile)} style={[styles.button, { backgroundColor: theme.accent }]}>
+            <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
               Try again
             </ThemedText>
           </Pressable>
@@ -111,13 +111,13 @@ export function CoachIntro() {
         {phase === 'plan' && reply && (
           <>
             <CoachPlanPreview reply={reply} />
-            <Pressable onPress={start} disabled={saving} style={[styles.button, { backgroundColor: theme.text }]}>
-              <ThemedText type="smallBold" style={{ color: theme.background }}>
+            <Pressable onPress={start} disabled={saving} style={[styles.button, { backgroundColor: theme.accent }]}>
+              <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
                 Start training with this plan
               </ThemedText>
             </Pressable>
             <Pressable onPress={() => writePlan(answers as CoachProfile)} disabled={saving} style={styles.secondary}>
-              <ThemedText type="small" themeColor="textSecondary">
+              <ThemedText type="small" themeColor="textMuted">
                 Write a different plan
               </ThemedText>
             </Pressable>
@@ -125,20 +125,20 @@ export function CoachIntro() {
         )}
       </ScrollView>
       {phase === 'asking' && (
-        <View style={[styles.inputBar, { borderColor: theme.backgroundSelected }]}>
+        <View style={[styles.inputBar, { borderColor: theme.line }]}>
           <TextInput
             value={text}
             onChangeText={setText}
             onSubmitEditing={send}
             placeholder={current.placeholder}
-            placeholderTextColor={theme.textSecondary}
+            placeholderTextColor={theme.textMuted}
             keyboardType={current.keyboard}
             returnKeyType="send"
             autoFocus
-            style={[styles.input, { color: theme.text, backgroundColor: theme.backgroundElement }]}
+            style={[styles.input, { color: theme.text, backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }]}
           />
-          <Pressable onPress={send} hitSlop={8} style={[styles.send, { backgroundColor: theme.text }]} accessibilityLabel="Send">
-            <ThemedText type="smallBold" style={{ color: theme.background }}>
+          <Pressable onPress={send} hitSlop={8} style={[styles.send, { backgroundColor: theme.accent }]} accessibilityLabel="Send">
+            <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
               Send
             </ThemedText>
           </Pressable>
@@ -154,7 +154,6 @@ const styles = StyleSheet.create({
   bubble: { maxWidth: '85%', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10 },
   coach: { alignSelf: 'flex-start' },
   me: { alignSelf: 'flex-end' },
-  error: { color: '#d33' },
   button: { marginTop: Spacing.two, borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
   secondary: { alignItems: 'center', paddingVertical: Spacing.two },
   inputBar: {

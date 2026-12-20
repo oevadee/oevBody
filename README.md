@@ -87,6 +87,12 @@ On a workout, any squat exercise (e.g. "Back squat", "Przysiady") shows **Count 
 - **Log N reps** adds the set to the workout with the weight you type.
 - Native code lives in `modules/pose-camera` (local Expo module); rep and cue logic is in `src/features/form-check/squat.ts`. Rebuild the app (`npm run ios:release`) after pulling this.
 
+## Themes and appearance
+
+The gear on the Today screen opens **Settings**: **System / Light / Dark** and seven color themes shared with oevFits (Ultraviolet, Hot Pink, Electric Lime, Cyber Aqua, Tangerine, Cobalt, Sunshine). Defaults match oevFits: Ultraviolet, dark. The choice is saved on the phone.
+
+Colors live in `src/constants/theme.ts`; screens use them by role through `useTheme()` (`accent` for fills with `onAccent` on top, `accentText` for links and active tabs, `danger` for errors). Never put a hex color in a screen. The app icon and splash use the oevFits logo colors, #8F5BFF on #0B0B0C.
+
 ## Scripts
 
 | Script | What it does |

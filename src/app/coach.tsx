@@ -61,13 +61,13 @@ export default function CoachScreen() {
     <ThemedView style={styles.container}>
       <ScrollView contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         {!coachConfigured() && (
-          <ThemedText type="small" style={styles.error}>
+          <ThemedText type="small" themeColor="danger">
             The coach isn’t connected on this build yet. See “AI coach” in the README.
           </ThemedText>
         )}
-        <View style={[styles.card, { backgroundColor: theme.backgroundElement }]}>
+        <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }]}>
           <ThemedText type="smallBold">{profile.goal}</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="small" themeColor="textMuted">
             {profileLine(profile)}
           </ThemedText>
           <Pressable onPress={redoIntro} hitSlop={8}>
@@ -81,26 +81,26 @@ export default function CoachScreen() {
             value={request}
             onChangeText={(t) => (setRequest(t), setError(null))}
             placeholder="e.g. More shoulders, my knee hurts on squats, only 45 min on Fridays. Leave empty for next week’s progression."
-            placeholderTextColor={theme.textSecondary}
+            placeholderTextColor={theme.textMuted}
             multiline
-            style={[styles.input, { color: theme.text, backgroundColor: theme.backgroundElement }]}
+            style={[styles.input, { color: theme.text, backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }]}
           />
         </View>
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="small" themeColor="textMuted">
           The coach also reads your current plan and the last 4 weeks of logged sets.
         </ThemedText>
 
-        <Pressable onPress={ask} disabled={busy} style={[styles.button, { backgroundColor: theme.text }]}>
+        <Pressable onPress={ask} disabled={busy} style={[styles.button, { backgroundColor: theme.accent }]}>
           {busy ? (
-            <ActivityIndicator color={theme.background} />
+            <ActivityIndicator color={theme.onAccent} />
           ) : (
-            <ThemedText type="smallBold" style={{ color: theme.background }}>
+            <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
               {reply ? 'Ask again' : 'Ask coach'}
             </ThemedText>
           )}
         </Pressable>
         {error && (
-          <ThemedText type="small" style={styles.error}>
+          <ThemedText type="small" themeColor="danger">
             {error}
           </ThemedText>
         )}
@@ -109,8 +109,8 @@ export default function CoachScreen() {
           <>
             {reply.summary ? <ThemedText>{reply.summary}</ThemedText> : null}
             <CoachPlanPreview reply={reply} />
-            <Pressable onPress={accept} style={[styles.button, { backgroundColor: theme.text }]}>
-              <ThemedText type="smallBold" style={{ color: theme.background }}>
+            <Pressable onPress={accept} style={[styles.button, { backgroundColor: theme.accent }]}>
+              <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
                 Use this plan
               </ThemedText>
             </Pressable>
@@ -128,5 +128,4 @@ const styles = StyleSheet.create({
   input: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, minHeight: 88, textAlignVertical: 'top' },
   card: { borderRadius: 16, padding: Spacing.three, gap: Spacing.one },
   button: { borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
-  error: { color: '#d33' },
 });

@@ -83,7 +83,7 @@ export default function PhotoLogScreen() {
 
   const included = drafts?.filter((d) => d.include) ?? [];
   const total = sumMacros(included.map(draftMacros));
-  const input = [styles.input, { color: theme.text, backgroundColor: theme.backgroundElement }];
+  const input = [styles.input, { color: theme.text, backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }];
 
   return (
     <ThemedView style={styles.container}>
@@ -94,7 +94,7 @@ export default function PhotoLogScreen() {
           value={note}
           onChangeText={setNote}
           placeholder="Optional note, e.g. fried in butter, 2 eggs"
-          placeholderTextColor={theme.textSecondary}
+          placeholderTextColor={theme.textMuted}
           accessibilityLabel="Note for the estimate"
           style={input}
         />
@@ -109,14 +109,14 @@ export default function PhotoLogScreen() {
         {busy ? (
           <View style={styles.row}>
             <ActivityIndicator />
-            <ThemedText type="small" themeColor="textSecondary">
+            <ThemedText type="small" themeColor="textMuted">
               Looking at your plate…
             </ThemedText>
           </View>
         ) : null}
 
         {aiNote ? (
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="small" themeColor="textMuted">
             {aiNote}
           </ThemedText>
         ) : null}
@@ -124,7 +124,7 @@ export default function PhotoLogScreen() {
         {drafts?.map((d, i) => {
           const m = draftMacros(d);
           return (
-            <View key={i} style={[styles.item, { borderTopColor: theme.backgroundElement, opacity: d.include ? 1 : 0.4 }]}>
+            <View key={i} style={[styles.item, { borderTopColor: theme.surface, opacity: d.include ? 1 : 0.4 }]}>
               <View style={styles.row}>
                 <Pressable
                   accessibilityRole="checkbox"
@@ -145,7 +145,7 @@ export default function PhotoLogScreen() {
                   style={[input, styles.amount]}
                 />
                 <ThemedText type="small">{d.unit}</ThemedText>
-                <ThemedText type="small" themeColor="textSecondary" style={styles.flex}>
+                <ThemedText type="small" themeColor="textMuted" style={styles.flex}>
                   {m.kcal} kcal · P {m.proteinG} · C {m.carbsG} · F {m.fatG}
                 </ThemedText>
               </View>
@@ -158,7 +158,7 @@ export default function PhotoLogScreen() {
             <ThemedText type="smallBold">
               Total {total.kcal} kcal · P {total.proteinG} · C {total.carbsG} · F {total.fatG}
             </ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
+            <ThemedText type="small" themeColor="textMuted">
               These are estimates. Check the amounts before logging.
             </ThemedText>
             <Button label={`Log ${included.length} ${included.length === 1 ? 'food' : 'foods'}`} onPress={save} disabled={!included.length} primary />
@@ -176,8 +176,8 @@ function Button({ label, onPress, disabled, primary }: { label: string; onPress:
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
-      style={[styles.button, { backgroundColor: primary ? theme.text : theme.backgroundElement, opacity: disabled ? 0.5 : 1 }]}>
-      <ThemedText type="smallBold" style={{ color: primary ? theme.background : theme.text }}>
+      style={[styles.button, { backgroundColor: primary ? theme.accent : theme.surface, opacity: disabled ? 0.5 : 1 }]}>
+      <ThemedText type="smallBold" style={{ color: primary ? theme.onAccent : theme.text }}>
         {label}
       </ThemedText>
     </Pressable>

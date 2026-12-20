@@ -75,7 +75,7 @@ export default function RecipeEditScreen() {
   };
 
   const totals = formTotals(form);
-  const inputStyle = [styles.input, { color: theme.text, backgroundColor: theme.backgroundElement }];
+  const inputStyle = [styles.input, { color: theme.text, backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }];
 
   return (
     <ThemedView style={styles.container}>
@@ -91,7 +91,7 @@ export default function RecipeEditScreen() {
             <View style={styles.itemName}>
               <ThemedText numberOfLines={1}>{item.name}</ThemedText>
               {!item.per100 && (
-                <ThemedText type="small" themeColor="textSecondary">
+                <ThemedText type="small" themeColor="textMuted">
                   Not in the food list any more; counts as 0
                 </ThemedText>
               )}
@@ -106,7 +106,7 @@ export default function RecipeEditScreen() {
             />
             <ThemedText>g</ThemedText>
             <Pressable onPress={() => removeItem(index)} hitSlop={8} accessibilityLabel={`Remove ${item.name}`}>
-              <ThemedText themeColor="textSecondary">✕</ThemedText>
+              <ThemedText themeColor="textMuted">✕</ThemedText>
             </Pressable>
           </View>
         ))}
@@ -114,7 +114,7 @@ export default function RecipeEditScreen() {
           value={query}
           onChangeText={setQuery}
           placeholder="Add ingredient, e.g. płatki owsiane"
-          placeholderTextColor={theme.textSecondary}
+          placeholderTextColor={theme.textMuted}
           autoCorrect={false}
           clearButtonMode="while-editing"
           style={inputStyle}
@@ -122,7 +122,7 @@ export default function RecipeEditScreen() {
         {hits.map((hit) => (
           <Pressable key={hit.key} onPress={() => pick(hit)} style={styles.hit}>
             <ThemedText numberOfLines={1}>{hit.name}</ThemedText>
-            <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
+            <ThemedText type="small" themeColor="textMuted" numberOfLines={1}>
               {hit.subtitle}
             </ThemedText>
           </Pressable>
@@ -144,32 +144,32 @@ export default function RecipeEditScreen() {
               value={form.totalGrams}
               onChangeText={(totalGrams) => setForm((f) => ({ ...f, totalGrams }))}
               placeholder={String(rawWeight(form))}
-              placeholderTextColor={theme.textSecondary}
+              placeholderTextColor={theme.textMuted}
               keyboardType="decimal-pad"
               accessibilityLabel="Finished weight in grams"
               style={inputStyle}
             />
           </Field>
         </View>
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="small" themeColor="textMuted">
           Weigh the cooked dish if it loses or gains water; leave empty to use the ingredients’ weight.
         </ThemedText>
 
-        <ThemedView type="backgroundElement" style={styles.card}>
-          <ThemedText type="small" themeColor="textSecondary">
+        <ThemedView type="surface" style={styles.card}>
+          <ThemedText type="small" themeColor="textMuted">
             Per serving ({totals.servingGrams} g)
           </ThemedText>
           <MacroRow macros={totals.perServing} />
         </ThemedView>
 
         {errors.map((e) => (
-          <ThemedText key={e} type="small" style={styles.error}>
+          <ThemedText key={e} type="small" themeColor="danger">
             {e}
           </ThemedText>
         ))}
 
-        <Pressable onPress={save} accessibilityRole="button" style={[styles.button, { backgroundColor: theme.text }]}>
-          <ThemedText type="smallBold" style={{ color: theme.background }}>
+        <Pressable onPress={save} accessibilityRole="button" style={[styles.button, { backgroundColor: theme.accent }]}>
+          <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
             Save recipe
           </ThemedText>
         </Pressable>
@@ -181,7 +181,7 @@ export default function RecipeEditScreen() {
 function Field({ label, children, style }: { label: string; children: ReactNode; style?: object }) {
   return (
     <View style={[styles.field, style]}>
-      <ThemedText type="small" themeColor="textSecondary">
+      <ThemedText type="small" themeColor="textMuted">
         {label}
       </ThemedText>
       {children}
@@ -201,6 +201,5 @@ const styles = StyleSheet.create({
   gramsInput: { width: 80, textAlign: 'right' },
   hit: { paddingVertical: Spacing.one },
   card: { borderRadius: 16, padding: Spacing.three, gap: Spacing.two },
-  error: { color: '#D93025' },
   button: { borderRadius: 14, paddingVertical: 14, alignItems: 'center' },
 });

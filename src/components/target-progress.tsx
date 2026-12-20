@@ -9,8 +9,6 @@ import { progressAgainst, type MacroKey } from '@/features/targets/targets';
 import { useTheme } from '@/hooks/use-theme';
 
 const LABELS: Record<MacroKey, string> = { kcal: 'Calories', proteinG: 'Protein', carbsG: 'Carbs', fatG: 'Fat' };
-const OVER = '#E5484D';
-const FILL: Record<MacroKey, string> = { kcal: '#3C87F7', proteinG: '#30A46C', carbsG: '#F5A524', fatG: '#8E4EC6' };
 
 /** Eaten vs. target bars for the day, or a prompt to set targets when none exist yet. */
 export function TargetProgress({ totals, date }: { totals: Macros; date: string }) {
@@ -36,17 +34,17 @@ export function TargetProgress({ totals, date }: { totals: Macros; date: string 
           <View key={p.key} style={styles.item}>
             <View style={styles.labels}>
               <ThemedText type="smallBold">{LABELS[p.key]}</ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
+              <ThemedText type="small" themeColor={over ? 'danger' : 'textMuted'}>
                 {p.eaten} / {p.target} {unit}
                 {' · '}
                 {over ? `${-p.remaining} ${unit} over` : `${p.remaining} ${unit} left`}
               </ThemedText>
             </View>
-            <View style={[styles.track, { backgroundColor: theme.backgroundSelected }]}>
+            <View style={[styles.track, { backgroundColor: theme.line }]}>
               <View
                 style={[
                   styles.fill,
-                  { width: `${Math.min(p.ratio, 1) * 100}%`, backgroundColor: over ? OVER : FILL[p.key] },
+                  { width: `${Math.min(p.ratio, 1) * 100}%`, backgroundColor: over ? theme.danger : theme.accent },
                 ]}
               />
             </View>

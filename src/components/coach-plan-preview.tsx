@@ -12,8 +12,8 @@ export function CoachPlanPreview({ reply }: { reply: CoachReply }) {
   return (
     <>
       {reply.days.map((d) => (
-        <View key={d.weekday} style={[styles.card, { backgroundColor: theme.backgroundElement }]}>
-          <ThemedText type="smallBold" themeColor="textSecondary">
+        <View key={d.weekday} style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }]}>
+          <ThemedText type="smallBold" themeColor="textMuted">
             {weekdayName(d.weekday).toUpperCase()} · {d.title}
           </ThemedText>
           {d.exercises.map((e, i) => (
@@ -21,7 +21,7 @@ export function CoachPlanPreview({ reply }: { reply: CoachReply }) {
               <ThemedText type="small" style={styles.flex} numberOfLines={1}>
                 {e.name}
               </ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
+              <ThemedText type="small" themeColor="textMuted">
                 {formatTarget(e)}
               </ThemedText>
             </View>
