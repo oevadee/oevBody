@@ -9,6 +9,7 @@ import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, Spacing } from '@/constants/theme';
 import { userDb } from '@/db/user/client';
 import { planDay, planExercise, setLog, workoutSession } from '@/db/user/schema';
+import { supportsFormCheck } from '@/features/form-check/exercises';
 import { formatSet, formatTarget, nextSetPrefill, parseSet, volumeKg, type LoggedSet, type PlannedExercise } from '@/features/training/plan';
 import {
   deleteSet,
@@ -257,6 +258,15 @@ function ExerciseCard(props: {
               {error}
             </ThemedText>
           ) : null}
+          {supportsFormCheck(name) && (
+            <Pressable
+              onPress={() =>
+                router.push({ pathname: '/form-check', params: { sessionId: String(sessionId), exercise: name, weight: shown.weight } })
+              }
+              hitSlop={8}>
+              <ThemedText type="linkPrimary">Count reps with camera</ThemedText>
+            </Pressable>
+          )}
           {sets.length > 0 && (
             <ThemedText type="small" themeColor="textSecondary">
               Long-press a set to delete it.

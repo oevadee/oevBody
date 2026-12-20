@@ -79,6 +79,14 @@ On the Today screen each meal has a **Photo** link next to **+ Add**. Take or ch
 
 It uses the same Supabase project, `ANTHROPIC_API_KEY`, `COACH_TOKEN` and `.env.local` as the AI coach, so after the coach setup you only need `supabase functions deploy food-photo`. One photo costs well under a cent. Photos are not stored anywhere.
 
+## Camera form check (squats)
+
+On a workout, any squat exercise (e.g. "Back squat", "Przysiady") shows **Count reps with camera**. Prop the phone up, ideally side-on with your whole body in view, and squat. Everything runs on the phone with Apple Vision body pose, no network and no AI cost.
+
+- Each rep is counted out loud, followed by the main thing to fix: "Go deeper" (hip not down to about knee height), "Keep your chest up" (torso leans past 55°), or "Push your knees out" (knees cave in, front view only).
+- **Log N reps** adds the set to the workout with the weight you type.
+- Native code lives in `modules/pose-camera` (local Expo module); rep and cue logic is in `src/features/form-check/squat.ts`. Rebuild the app (`npm run ios:release`) after pulling this.
+
 ## Scripts
 
 | Script | What it does |

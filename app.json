@@ -28,7 +28,7 @@
         "expo-image-picker",
         {
           "photosPermission": "oevBody uses your photos to estimate what you ate.",
-          "cameraPermission": "oevBody uses the camera to photograph your meals and estimate calories.",
+          "cameraPermission": "oevBody uses the camera to photograph your meals and to count reps and check your form during squats.",
           "microphonePermission": false
         }
       ]
