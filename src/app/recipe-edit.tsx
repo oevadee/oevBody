@@ -1,24 +1,23 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
+import { Button, IconButton, minTouch, Screen, spacing, Text } from 'oev-design-system/native';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Card } from '@/components/card';
+import { Input } from '@/components/input';
+import { Label } from '@/components/label';
 import { MacroRow } from '@/components/macro-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
 import { loadRecipeTotals, resolveFood, searchLoggable, type FoodHit } from '@/features/diet/foods';
 import { addItem, EMPTY_RECIPE_FORM, formToDraft, formTotals, rawWeight, type EditorForm } from '@/features/recipes/editor';
 import { ingredientGrams } from '@/features/recipes/macros';
 import { saveRecipe, validateRecipe } from '@/features/recipes/repo';
-import { useTheme } from '@/hooks/use-theme';
 
 /** Modal: create a recipe, or edit one when opened with ?id=. */
 export default function RecipeEditScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const recipeId = id ? Number(id) : undefined;
   const db = useSQLiteContext();
-  const theme = useTheme();
   const [form, setForm] = useState<EditorForm>(EMPTY_RECIPE_FORM);
   const [errors, setErrors] = useState<string[]>([]);
   const [query, setQuery] = useState('');
@@ -75,131 +74,113 @@ export default function RecipeEditScreen() {
   };
 
   const totals = formTotals(form);
-  const inputStyle = [styles.input, { color: theme.text, backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }];
 
   return (
-    <ThemedView style={styles.container}>
+    <Screen scroll style={styles.content}>
       <Stack.Screen options={{ title: recipeId == null ? 'New recipe' : 'Edit recipe' }} />
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-        <Field label="Name">
-          <TextInput value={form.name} onChangeText={(name) => setForm((f) => ({ ...f, name }))} accessibilityLabel="Name" style={inputStyle} />
-        </Field>
+      <Field label="Name">
+        <Input value={form.name} onChangeText={(name) => setForm((f) => ({ ...f, name }))} accessibilityLabel="Name" />
+      </Field>
 
-        <ThemedText type="smallBold">Ingredients</ThemedText>
-        {form.items.map((item, index) => (
-          <View key={item.foodKey} style={styles.itemRow}>
-            <View style={styles.itemName}>
-              <ThemedText numberOfLines={1}>{item.name}</ThemedText>
-              {!item.per100 && (
-                <ThemedText type="small" themeColor="textMuted">
-                  Not in the food list any more; counts as 0
-                </ThemedText>
-              )}
-            </View>
-            <TextInput
-              value={item.grams}
-              onChangeText={(g) => setItemGrams(index, g)}
-              keyboardType="decimal-pad"
-              selectTextOnFocus
-              accessibilityLabel={`Grams of ${item.name}`}
-              style={[inputStyle, styles.gramsInput]}
-            />
-            <ThemedText>g</ThemedText>
-            <Pressable onPress={() => removeItem(index)} hitSlop={8} accessibilityLabel={`Remove ${item.name}`}>
-              <ThemedText themeColor="textMuted">✕</ThemedText>
-            </Pressable>
+      <Label>Ingredients</Label>
+      {form.items.map((item, index) => (
+        <View key={item.foodKey} style={styles.itemRow}>
+          <View style={styles.itemName}>
+            <Text numberOfLines={1}>{item.name}</Text>
+            {!item.per100 && (
+              <Text variant="caption" color="textMuted">
+                Not in the food list any more; counts as 0
+              </Text>
+            )}
           </View>
-        ))}
-        <TextInput
-          value={query}
-          onChangeText={setQuery}
-          placeholder="Add ingredient, e.g. płatki owsiane"
-          placeholderTextColor={theme.textMuted}
-          autoCorrect={false}
-          clearButtonMode="while-editing"
-          style={inputStyle}
-        />
-        {hits.map((hit) => (
-          <Pressable key={hit.key} onPress={() => pick(hit)} style={styles.hit}>
-            <ThemedText numberOfLines={1}>{hit.name}</ThemedText>
-            <ThemedText type="small" themeColor="textMuted" numberOfLines={1}>
-              {hit.subtitle}
-            </ThemedText>
-          </Pressable>
-        ))}
-
-        <View style={styles.pair}>
-          <Field label="Servings" style={styles.flex}>
-            <TextInput
-              value={form.servings}
-              onChangeText={(servings) => setForm((f) => ({ ...f, servings }))}
-              keyboardType="decimal-pad"
-              selectTextOnFocus
-              accessibilityLabel="Servings"
-              style={inputStyle}
-            />
-          </Field>
-          <Field label="Finished weight (g)" style={styles.flex}>
-            <TextInput
-              value={form.totalGrams}
-              onChangeText={(totalGrams) => setForm((f) => ({ ...f, totalGrams }))}
-              placeholder={String(rawWeight(form))}
-              placeholderTextColor={theme.textMuted}
-              keyboardType="decimal-pad"
-              accessibilityLabel="Finished weight in grams"
-              style={inputStyle}
-            />
-          </Field>
+          <Input
+            value={item.grams}
+            onChangeText={(g) => setItemGrams(index, g)}
+            keyboardType="decimal-pad"
+            selectTextOnFocus
+            accessibilityLabel={`Grams of ${item.name}`}
+            style={styles.gramsInput}
+          />
+          <Text>g</Text>
+          <IconButton icon="xmark" label={`Remove ${item.name}`} size={minTouch} onPress={() => removeItem(index)} />
         </View>
-        <ThemedText type="small" themeColor="textMuted">
-          Weigh the cooked dish if it loses or gains water; leave empty to use the ingredients’ weight.
-        </ThemedText>
-
-        <ThemedView type="surface" style={styles.card}>
-          <ThemedText type="small" themeColor="textMuted">
-            Per serving ({totals.servingGrams} g)
-          </ThemedText>
-          <MacroRow macros={totals.perServing} />
-        </ThemedView>
-
-        {errors.map((e) => (
-          <ThemedText key={e} type="small" themeColor="danger">
-            {e}
-          </ThemedText>
-        ))}
-
-        <Pressable onPress={save} accessibilityRole="button" style={[styles.button, { backgroundColor: theme.accent }]}>
-          <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
-            Save recipe
-          </ThemedText>
+      ))}
+      <Input
+        value={query}
+        onChangeText={setQuery}
+        placeholder="Add ingredient, e.g. płatki owsiane"
+        autoCorrect={false}
+        clearButtonMode="while-editing"
+      />
+      {hits.map((hit) => (
+        <Pressable key={hit.key} onPress={() => pick(hit)} style={styles.hit}>
+          <Text numberOfLines={1}>{hit.name}</Text>
+          <Text variant="caption" color="textMuted" numberOfLines={1}>
+            {hit.subtitle}
+          </Text>
         </Pressable>
-      </ScrollView>
-    </ThemedView>
+      ))}
+
+      <View style={styles.pair}>
+        <Field label="Servings" style={styles.flex}>
+          <Input
+            value={form.servings}
+            onChangeText={(servings) => setForm((f) => ({ ...f, servings }))}
+            keyboardType="decimal-pad"
+            selectTextOnFocus
+            accessibilityLabel="Servings"
+          />
+        </Field>
+        <Field label="Finished weight (g)" style={styles.flex}>
+          <Input
+            value={form.totalGrams}
+            onChangeText={(totalGrams) => setForm((f) => ({ ...f, totalGrams }))}
+            placeholder={String(rawWeight(form))}
+            keyboardType="decimal-pad"
+            accessibilityLabel="Finished weight in grams"
+          />
+        </Field>
+      </View>
+      <Text variant="caption" color="textMuted">
+        Weigh the cooked dish if it loses or gains water; leave empty to use the ingredients’ weight.
+      </Text>
+
+      <Card>
+        <Text variant="caption" color="textMuted">
+          Per serving ({totals.servingGrams} g)
+        </Text>
+        <MacroRow macros={totals.perServing} />
+      </Card>
+
+      {errors.map((e) => (
+        <Text variant="caption" key={e} color="danger">
+          {e}
+        </Text>
+      ))}
+
+      <Button label="Save recipe" onPress={save} />
+    </Screen>
   );
 }
 
 function Field({ label, children, style }: { label: string; children: ReactNode; style?: object }) {
   return (
     <View style={[styles.field, style]}>
-      <ThemedText type="small" themeColor="textMuted">
+      <Text variant="caption" color="textMuted">
         {label}
-      </ThemedText>
+      </Text>
       {children}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  content: { padding: Spacing.three, gap: Spacing.three },
-  field: { gap: Spacing.one },
+  content: { gap: spacing.md },
+  field: { gap: spacing.xs },
   flex: { flex: 1 },
-  pair: { flexDirection: 'row', gap: Spacing.three },
-  input: { borderRadius: 12, paddingHorizontal: Spacing.three, paddingVertical: 12, fontSize: 17 },
-  itemRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  pair: { flexDirection: 'row', gap: spacing.md },
+  itemRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   itemName: { flex: 1 },
   gramsInput: { width: 80, textAlign: 'right' },
-  hit: { paddingVertical: Spacing.one },
-  card: { borderRadius: 16, padding: Spacing.three, gap: Spacing.two },
-  button: { borderRadius: 14, paddingVertical: 14, alignItems: 'center' },
+  hit: { minHeight: minTouch, justifyContent: 'center' },
 });

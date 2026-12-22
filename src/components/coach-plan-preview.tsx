@@ -1,39 +1,37 @@
+import { spacing, Text } from 'oev-design-system/native';
 import { StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Card } from '@/components/card';
+import { SectionLabel } from '@/components/label';
 import type { CoachReply } from '@/features/coach/coach';
 import { formatTarget, weekdayName } from '@/features/training/plan';
-import { useTheme } from '@/hooks/use-theme';
 
 /** The coach's proposed week, one card per training day. */
 export function CoachPlanPreview({ reply }: { reply: CoachReply }) {
-  const theme = useTheme();
   return (
     <>
       {reply.days.map((d) => (
-        <View key={d.weekday} style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }]}>
-          <ThemedText type="smallBold" themeColor="textMuted">
+        <Card key={d.weekday}>
+          <SectionLabel>
             {weekdayName(d.weekday).toUpperCase()} · {d.title}
-          </ThemedText>
+          </SectionLabel>
           {d.exercises.map((e, i) => (
             <View key={i} style={styles.row}>
-              <ThemedText type="small" style={styles.flex} numberOfLines={1}>
+              <Text variant="caption" style={styles.flex} numberOfLines={1}>
                 {e.name}
-              </ThemedText>
-              <ThemedText type="small" themeColor="textMuted">
+              </Text>
+              <Text variant="caption" color="textMuted">
                 {formatTarget(e)}
-              </ThemedText>
+              </Text>
             </View>
           ))}
-        </View>
+        </Card>
       ))}
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 16, padding: Spacing.three, gap: Spacing.one },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1 },
 });

@@ -2,19 +2,19 @@ import { Image } from 'expo-image';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
+import { Button, minTouch, radius, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-native';
 
+import { Input } from '@/components/input';
+import { Label } from '@/components/label';
 import { MealPicker } from '@/components/meal-picker';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
 import { defaultMeal, isMeal, type Meal } from '@/features/diet/meals';
 import { logEstimatedFoods } from '@/features/diet/repo';
 import { sumMacros } from '@/features/food/macros';
 import { estimateFromPhoto } from '@/features/photo/client';
 import { draftMacros, draftsToLog, toDrafts, type PhotoItemDraft } from '@/features/photo/estimate';
-import { useTheme } from '@/hooks/use-theme';
 import { dayKey, isDayKey } from '@/lib/date';
 
 /** Longest side sent to Claude. Smaller photo = fewer tokens; 1024 px is plenty to tell foods apart. */
@@ -30,7 +30,7 @@ async function toJpegBase64(asset: ImagePicker.ImagePickerAsset): Promise<string
 
 /** Modal: take or pick a meal photo, let Claude estimate it, then check amounts and log. */
 export default function PhotoLogScreen() {
-  const theme = useTheme();
+  const { colors } = useTheme();
   const params = useLocalSearchParams<{ meal?: string; date?: string }>();
   const date = isDayKey(params.date) ? params.date : dayKey();
   const [meal, setMeal] = useState<Meal>(isMeal(params.meal) ? params.meal : defaultMeal());
@@ -83,115 +83,97 @@ export default function PhotoLogScreen() {
 
   const included = drafts?.filter((d) => d.include) ?? [];
   const total = sumMacros(included.map(draftMacros));
-  const input = [styles.input, { color: theme.text, backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }];
 
   return (
-    <ThemedView style={styles.container}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-        <MealPicker value={meal} onChange={setMeal} />
+    <Screen scroll style={styles.content}>
+      <MealPicker value={meal} onChange={setMeal} />
 
-        <TextInput
-          value={note}
-          onChangeText={setNote}
-          placeholder="Optional note, e.g. fried in butter, 2 eggs"
-          placeholderTextColor={theme.textMuted}
-          accessibilityLabel="Note for the estimate"
-          style={input}
-        />
+      <Input
+        value={note}
+        onChangeText={setNote}
+        placeholder="Optional note, e.g. fried in butter, 2 eggs"
+        accessibilityLabel="Note for the estimate"
+      />
 
+      <View style={styles.row}>
+        <Button label={photoUri ? 'Retake' : 'Take photo'} onPress={() => pick('camera')} disabled={busy} style={styles.flex} />
+        <Button label="Choose photo" onPress={() => pick('library')} disabled={busy} variant="secondary" style={styles.flex} />
+      </View>
+
+      {photoUri ? <Image source={{ uri: photoUri }} style={styles.photo} contentFit="cover" /> : null}
+
+      {busy ? (
         <View style={styles.row}>
-          <Button label={photoUri ? 'Retake' : 'Take photo'} onPress={() => pick('camera')} disabled={busy} primary />
-          <Button label="Choose photo" onPress={() => pick('library')} disabled={busy} />
+          <ActivityIndicator color={colors.accentText} />
+          <Text variant="caption" color="textMuted">
+            Looking at your plate…
+          </Text>
         </View>
+      ) : null}
 
-        {photoUri ? <Image source={{ uri: photoUri }} style={styles.photo} contentFit="cover" /> : null}
+      {aiNote ? (
+        <Text variant="caption" color="textMuted">
+          {aiNote}
+        </Text>
+      ) : null}
 
-        {busy ? (
-          <View style={styles.row}>
-            <ActivityIndicator />
-            <ThemedText type="small" themeColor="textMuted">
-              Looking at your plate…
-            </ThemedText>
-          </View>
-        ) : null}
-
-        {aiNote ? (
-          <ThemedText type="small" themeColor="textMuted">
-            {aiNote}
-          </ThemedText>
-        ) : null}
-
-        {drafts?.map((d, i) => {
-          const m = draftMacros(d);
-          return (
-            <View key={i} style={[styles.item, { borderTopColor: theme.surface, opacity: d.include ? 1 : 0.4 }]}>
-              <View style={styles.row}>
-                <Pressable
-                  accessibilityRole="checkbox"
-                  accessibilityState={{ checked: d.include }}
-                  accessibilityLabel={`Include ${d.name}`}
-                  hitSlop={8}
-                  onPress={() => update(i, { include: !d.include })}>
-                  <ThemedText type="subtitle">{d.include ? '☑' : '☐'}</ThemedText>
-                </Pressable>
-                <TextInput value={d.name} onChangeText={(name) => update(i, { name })} accessibilityLabel="Food name" style={[input, styles.flex]} />
-              </View>
-              <View style={styles.row}>
-                <TextInput
-                  value={d.amount}
-                  onChangeText={(amount) => update(i, { amount })}
-                  keyboardType="decimal-pad"
-                  accessibilityLabel={`Amount of ${d.name}`}
-                  style={[input, styles.amount]}
+      {drafts?.map((d, i) => {
+        const m = draftMacros(d);
+        return (
+          <View key={i} style={[styles.item, { borderTopColor: colors.line, opacity: d.include ? 1 : 0.4 }]}>
+            <View style={styles.row}>
+              <Pressable
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: d.include }}
+                accessibilityLabel={`Include ${d.name}`}
+                onPress={() => update(i, { include: !d.include })}
+                style={styles.check}>
+                <SymbolView
+                  name={d.include ? 'checkmark.square.fill' : 'square'}
+                  size={24}
+                  tintColor={d.include ? colors.accentText : colors.textMuted}
                 />
-                <ThemedText type="small">{d.unit}</ThemedText>
-                <ThemedText type="small" themeColor="textMuted" style={styles.flex}>
-                  {m.kcal} kcal · P {m.proteinG} · C {m.carbsG} · F {m.fatG}
-                </ThemedText>
-              </View>
+              </Pressable>
+              <Input value={d.name} onChangeText={(name) => update(i, { name })} accessibilityLabel="Food name" style={styles.flex} />
             </View>
-          );
-        })}
+            <View style={styles.row}>
+              <Input
+                value={d.amount}
+                onChangeText={(amount) => update(i, { amount })}
+                keyboardType="decimal-pad"
+                accessibilityLabel={`Amount of ${d.name}`}
+                style={styles.amount}
+              />
+              <Text variant="caption">{d.unit}</Text>
+              <Text variant="caption" color="textMuted" style={styles.flex}>
+                {m.kcal} kcal · P {m.proteinG} · C {m.carbsG} · F {m.fatG}
+              </Text>
+            </View>
+          </View>
+        );
+      })}
 
-        {drafts && drafts.length > 0 ? (
-          <>
-            <ThemedText type="smallBold">
-              Total {total.kcal} kcal · P {total.proteinG} · C {total.carbsG} · F {total.fatG}
-            </ThemedText>
-            <ThemedText type="small" themeColor="textMuted">
-              These are estimates. Check the amounts before logging.
-            </ThemedText>
-            <Button label={`Log ${included.length} ${included.length === 1 ? 'food' : 'foods'}`} onPress={save} disabled={!included.length} primary />
-          </>
-        ) : null}
-      </ScrollView>
-    </ThemedView>
-  );
-}
-
-function Button({ label, onPress, disabled, primary }: { label: string; onPress: () => void; disabled?: boolean; primary?: boolean }) {
-  const theme = useTheme();
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityRole="button"
-      style={[styles.button, { backgroundColor: primary ? theme.accent : theme.surface, opacity: disabled ? 0.5 : 1 }]}>
-      <ThemedText type="smallBold" style={{ color: primary ? theme.onAccent : theme.text }}>
-        {label}
-      </ThemedText>
-    </Pressable>
+      {drafts && drafts.length > 0 ? (
+        <>
+          <Label>
+            Total {total.kcal} kcal · P {total.proteinG} · C {total.carbsG} · F {total.fatG}
+          </Label>
+          <Text variant="caption" color="textMuted">
+            These are estimates. Check the amounts before logging.
+          </Text>
+          <Button label={`Log ${included.length} ${included.length === 1 ? 'food' : 'foods'}`} onPress={save} disabled={!included.length} />
+        </>
+      ) : null}
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  content: { padding: Spacing.three, gap: Spacing.three, paddingBottom: Spacing.five },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  content: { gap: spacing.md },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1 },
-  input: { borderRadius: 12, paddingHorizontal: Spacing.three, paddingVertical: 10, fontSize: 17 },
   amount: { width: 90 },
-  photo: { width: '100%', aspectRatio: 4 / 3, borderRadius: 14 },
-  item: { gap: Spacing.two, paddingTop: Spacing.two, borderTopWidth: StyleSheet.hairlineWidth },
-  button: { flex: 1, borderRadius: 14, paddingVertical: 14, alignItems: 'center' },
+  photo: { width: '100%', aspectRatio: 4 / 3, borderRadius: radius.lg },
+  item: { gap: spacing.sm, paddingTop: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth },
+  check: { minWidth: minTouch, minHeight: minTouch, alignItems: 'center', justifyContent: 'center' },
 });

@@ -1,8 +1,9 @@
-import { render, screen, userEvent } from '@testing-library/react-native';
+import { screen, userEvent } from '@testing-library/react-native';
+import { paletteFor } from 'oev-design-system/native';
 import { StyleSheet } from 'react-native';
 
 import TodayScreen from '@/app/(tabs)/index';
-import { Themes } from '@/constants/theme';
+import { renderThemed as render } from '@/test/render';
 
 const mockRouter = { push: jest.fn(), setParams: jest.fn(), back: jest.fn(), navigate: jest.fn() };
 let mockEntries: object[] = [];
@@ -14,7 +15,6 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({}),
 }));
 jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
-jest.mock('@/hooks/use-theme', () => ({ useTheme: () => require('@/constants/theme').Themes.ultraviolet.dark }));
 jest.mock('@/db/user/client', () => ({ userDb: require('@/test/mocks').fakeDb() }));
 jest.mock('drizzle-orm/expo-sqlite', () => ({ useLiveQuery: () => ({ data: mockEntries }) }));
 jest.mock('@/features/targets/store', () => ({
@@ -69,7 +69,7 @@ describe('Today', () => {
 
   it('draws tiles, the day card and the gear as filled cards (styles not lost)', async () => {
     await render(<TodayScreen />);
-    const surface = Themes.ultraviolet.dark.surface;
+    const surface = paletteFor('ultraviolet', 'dark').surface;
     for (const label of [/^Breakfast,/, 'Edit daily targets', 'Settings']) {
       const style = StyleSheet.flatten(screen.getByLabelText(label).props.style);
       expect(style.backgroundColor).toBe(surface);

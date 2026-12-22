@@ -1,17 +1,16 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Button, IconButton, minTouch, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { Input } from '@/components/input';
+import { Label } from '@/components/label';
 import { EMPTY_EXERCISE, exerciseToForm, parsePlanDay, weekdayName, type ExerciseForm } from '@/features/training/plan';
 import { deletePlanDay, getPlanDay, savePlanDay } from '@/features/training/repo';
-import { useTheme } from '@/hooks/use-theme';
 
 /** Edit the workout for one weekday: a name plus exercises with target sets × reps @ weight. */
 export default function PlanDayEditScreen() {
-  const theme = useTheme();
+  const { colors } = useTheme();
   const weekday = Number(useLocalSearchParams<{ weekday: string }>().weekday);
   const [loaded, setLoaded] = useState(false);
   const [exists, setExists] = useState(false);
@@ -29,8 +28,6 @@ export default function PlanDayEditScreen() {
       setLoaded(true);
     });
   }, [weekday]);
-
-  const inputStyle = [styles.input, { color: theme.text, backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }];
 
   async function save() {
     const parsed = parsePlanDay(title, rows);
@@ -69,108 +66,76 @@ export default function PlanDayEditScreen() {
   }
 
   return (
-    <ThemedView style={styles.container}>
+    <Screen scroll style={styles.content}>
       <Stack.Screen
         options={{
           title: weekdayName(weekday),
-          headerRight: () => (
-            <Pressable onPress={save} hitSlop={8} disabled={!loaded}>
-              <ThemedText type="smallBold">Save</ThemedText>
-            </Pressable>
-          ),
+          headerRight: () => <Button label="Save" variant="quiet" onPress={save} disabled={!loaded} />,
         }}
       />
-      <ScrollView contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-        <View style={styles.field}>
-          <ThemedText type="smallBold">Workout name</ThemedText>
-          <TextInput
-            value={title}
-            onChangeText={(t) => {
-              setTitle(t);
-              setError(null);
-            }}
-            placeholder="e.g. Push, Legs, Full body"
-            placeholderTextColor={theme.textMuted}
-            style={inputStyle}
-          />
-        </View>
+      <View style={styles.field}>
+        <Label>Workout name</Label>
+        <Input
+          value={title}
+          onChangeText={(t) => {
+            setTitle(t);
+            setError(null);
+          }}
+          placeholder="e.g. Push, Legs, Full body"
+        />
+      </View>
 
-        {rows.map((r, i) => (
-          <View key={i} style={[styles.exercise, { borderColor: theme.line }]}>
-            <View style={styles.rowHeader}>
-              <TextInput
-                value={r.name}
-                onChangeText={(name) => update(i, { name })}
-                placeholder={`Exercise ${i + 1}, e.g. Bench press`}
-                placeholderTextColor={theme.textMuted}
-                style={[inputStyle, styles.flex]}
-              />
-              <Pressable onPress={() => move(i, -1)} hitSlop={6} accessibilityLabel="Move up" disabled={i === 0}>
-                <ThemedText themeColor={i === 0 ? 'line' : 'textMuted'}>↑</ThemedText>
-              </Pressable>
-              <Pressable onPress={() => move(i, 1)} hitSlop={6} accessibilityLabel="Move down" disabled={i === rows.length - 1}>
-                <ThemedText themeColor={i === rows.length - 1 ? 'line' : 'textMuted'}>↓</ThemedText>
-              </Pressable>
-              <Pressable onPress={() => setRows((prev) => prev.filter((_, j) => j !== i))} hitSlop={6} accessibilityLabel="Remove exercise">
-                <ThemedText themeColor="textMuted">✕</ThemedText>
-              </Pressable>
-            </View>
-            <View style={styles.numbers}>
-              {(
-                [
-                  ['sets', 'Sets', 'number-pad'],
-                  ['reps', 'Reps', 'number-pad'],
-                  ['weight', 'kg (empty = bodyweight)', 'decimal-pad'],
-                ] as const
-              ).map(([key, label, kb]) => (
-                <View key={key} style={key === 'weight' ? styles.flex2 : styles.flex}>
-                  <ThemedText type="small" themeColor="textMuted">
-                    {label}
-                  </ThemedText>
-                  <TextInput
-                    value={r[key]}
-                    onChangeText={(t) => update(i, { [key]: t })}
-                    keyboardType={kb}
-                    selectTextOnFocus
-                    style={inputStyle}
-                  />
-                </View>
-              ))}
-            </View>
+      {rows.map((r, i) => (
+        <View key={i} style={[styles.exercise, { borderColor: colors.line }]}>
+          <Input value={r.name} onChangeText={(name) => update(i, { name })} placeholder={`Exercise ${i + 1}, e.g. Bench press`} />
+          <View style={styles.tools}>
+            <IconButton icon="arrow.up" label="Move up" size={minTouch} onPress={() => move(i, -1)} disabled={i === 0} />
+            <IconButton icon="arrow.down" label="Move down" size={minTouch} onPress={() => move(i, 1)} disabled={i === rows.length - 1} />
+            <IconButton
+              icon="xmark"
+              label="Remove exercise"
+              size={minTouch}
+              onPress={() => setRows((prev) => prev.filter((_, j) => j !== i))}
+            />
           </View>
-        ))}
+          <View style={styles.numbers}>
+            {(
+              [
+                ['sets', 'Sets', 'number-pad'],
+                ['reps', 'Reps', 'number-pad'],
+                ['weight', 'kg (empty = bodyweight)', 'decimal-pad'],
+              ] as const
+            ).map(([key, label, kb]) => (
+              <View key={key} style={key === 'weight' ? styles.flex2 : styles.flex}>
+                <Text variant="caption" color="textMuted">
+                  {label}
+                </Text>
+                <Input value={r[key]} onChangeText={(t) => update(i, { [key]: t })} keyboardType={kb} selectTextOnFocus />
+              </View>
+            ))}
+          </View>
+        </View>
+      ))}
 
-        <Pressable onPress={() => setRows((prev) => [...prev, { ...EMPTY_EXERCISE }])} style={styles.add}>
-          <ThemedText type="linkPrimary">+ Add exercise</ThemedText>
-        </Pressable>
+      <Button label="Add exercise" icon="plus" variant="soft" onPress={() => setRows((prev) => [...prev, { ...EMPTY_EXERCISE }])} />
 
-        {error ? (
-          <ThemedText type="small" themeColor="danger">
-            {error}
-          </ThemedText>
-        ) : null}
+      {error ? (
+        <Text variant="caption" color="danger">
+          {error}
+        </Text>
+      ) : null}
 
-        {exists && (
-          <Pressable onPress={makeRestDay} style={styles.add}>
-            <ThemedText type="small" themeColor="danger">
-              Make this a rest day
-            </ThemedText>
-          </Pressable>
-        )}
-      </ScrollView>
-    </ThemedView>
+      {exists && <Button label="Make this a rest day" variant="danger" onPress={makeRestDay} />}
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  content: { padding: Spacing.three, gap: Spacing.three },
-  field: { gap: Spacing.one },
-  input: { borderRadius: 12, paddingHorizontal: Spacing.three, paddingVertical: 10, fontSize: 17 },
-  exercise: { gap: Spacing.two, paddingBottom: Spacing.three, borderBottomWidth: StyleSheet.hairlineWidth },
-  rowHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-  numbers: { flexDirection: 'row', gap: Spacing.two },
+  content: { gap: spacing.md },
+  field: { gap: spacing.xs },
+  exercise: { gap: spacing.sm, paddingBottom: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth },
+  tools: { flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.sm },
+  numbers: { flexDirection: 'row', gap: spacing.sm },
   flex: { flex: 1 },
   flex2: { flex: 2 },
-  add: { paddingVertical: Spacing.two },
 });

@@ -1,19 +1,18 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
+import { Button, Chip, Screen, spacing, Text } from 'oev-design-system/native';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
+import { Card } from '@/components/card';
+import { Input } from '@/components/input';
 import { MacroRow } from '@/components/macro-row';
 import { MealPicker } from '@/components/meal-picker';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
 import { parseFoodKey } from '@/features/diet/food-ref';
 import { resolveFood, type LoggableFood } from '@/features/diet/foods';
 import { defaultMeal, isMeal, MEAL_LABELS, type Meal } from '@/features/diet/meals';
 import { deleteCustomFood, logFood } from '@/features/diet/repo';
 import { macrosForAmount } from '@/features/food/macros';
-import { useTheme } from '@/hooks/use-theme';
 import { dayKey, dayLabel, isDayKey } from '@/lib/date';
 
 /**
@@ -23,7 +22,6 @@ import { dayKey, dayLabel, isDayKey } from '@/lib/date';
 export default function FoodScreen() {
   const params = useLocalSearchParams<{ key: string; meal?: string; date?: string }>();
   const db = useSQLiteContext();
-  const theme = useTheme();
   const [food, setFood] = useState<LoggableFood | null | undefined>(undefined);
   const [amount, setAmount] = useState('100');
   const [meal, setMeal] = useState<Meal>(isMeal(params.meal) ? params.meal : defaultMeal());
@@ -38,12 +36,12 @@ export default function FoodScreen() {
     });
   }, [db, params.key]);
 
-  if (food === undefined) return <ThemedView style={styles.container} />;
+  if (food === undefined) return <Screen>{null}</Screen>;
   if (food === null) {
     return (
-      <ThemedView style={[styles.container, styles.content]}>
-        <ThemedText>This food is no longer available.</ThemedText>
-      </ThemedView>
+      <Screen>
+        <Text>This food is no longer available.</Text>
+      </Screen>
     );
   }
 
@@ -80,112 +78,81 @@ export default function FoodScreen() {
   };
 
   return (
-    <ThemedView style={styles.container}>
+    <Screen scroll style={styles.content}>
       <Stack.Screen options={{ title: food.name }} />
-      <ScrollView
-        contentInsetAdjustmentBehavior="automatic"
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.content}>
-        <View>
-          <ThemedText type="smallBold">{food.name}</ThemedText>
-          {food.brand || food.kind === 'custom' ? (
-            <ThemedText type="small" themeColor="textMuted">
-              {[food.kind === 'custom' ? 'My food' : null, food.brand].filter(Boolean).join(' · ')}
-            </ThemedText>
-          ) : null}
+      <View>
+        <Text variant="heading">{food.name}</Text>
+        {food.brand || food.kind === 'custom' ? (
+          <Text variant="caption" color="textMuted">
+            {[food.kind === 'custom' ? 'My food' : null, food.brand].filter(Boolean).join(' · ')}
+          </Text>
+        ) : null}
+      </View>
+
+      <Card>
+        <Text variant="caption" color="textMuted">
+          Per 100 {unit}
+        </Text>
+        <MacroRow macros={food.per100} />
+      </Card>
+
+      <View style={styles.amountRow}>
+        <Input
+          value={amount}
+          onChangeText={(t) => {
+            setAmount(t);
+            setAdded(null);
+          }}
+          keyboardType="decimal-pad"
+          selectTextOnFocus
+          accessibilityLabel={`Amount in ${unit}`}
+          style={styles.input}
+        />
+        <Text>{unit}</Text>
+      </View>
+
+      {food.servings.length > 0 && (
+        <View style={styles.chips}>
+          {food.servings.map((s) => (
+            <Chip key={s.label} label={`${s.label} (${s.grams} ${unit})`} onPress={() => setAmount(String(s.grams))} />
+          ))}
         </View>
+      )}
 
-        <ThemedView type="surface" style={styles.card}>
-          <ThemedText type="small" themeColor="textMuted">
-            Per 100 {unit}
-          </ThemedText>
-          <MacroRow macros={food.per100} />
-        </ThemedView>
+      <Card>
+        <Text variant="caption" color="textMuted">
+          For {valid ? grams : 0} {unit}
+        </Text>
+        <MacroRow macros={macrosForAmount(food.per100, grams)} />
+      </Card>
 
-        <View style={styles.amountRow}>
-          <TextInput
-            value={amount}
-            onChangeText={(t) => {
-              setAmount(t);
-              setAdded(null);
-            }}
-            keyboardType="decimal-pad"
-            selectTextOnFocus
-            accessibilityLabel={`Amount in ${unit}`}
-            style={[styles.input, { color: theme.text, backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }]}
-          />
-          <ThemedText>{unit}</ThemedText>
-        </View>
+      <MealPicker value={meal} onChange={setMeal} />
 
-        {food.servings.length > 0 && (
-          <View style={styles.chips}>
-            {food.servings.map((s) => (
-              <Pressable
-                key={s.label}
-                onPress={() => setAmount(String(s.grams))}
-                style={[styles.chip, { backgroundColor: theme.line }]}>
-                <ThemedText type="small">
-                  {s.label} ({s.grams} {unit})
-                </ThemedText>
-              </Pressable>
-            ))}
-          </View>
-        )}
+      <Button label={`Add to ${MEAL_LABELS[meal]}${date === dayKey() ? '' : ` · ${dayLabel(date)}`}`} onPress={add} disabled={!valid} />
+      {added && (
+        <Text variant="caption" color="textMuted">
+          {added}
+        </Text>
+      )}
 
-        <ThemedView type="surface" style={styles.card}>
-          <ThemedText type="small" themeColor="textMuted">
-            For {valid ? grams : 0} {unit}
-          </ThemedText>
-          <MacroRow macros={macrosForAmount(food.per100, grams)} />
-        </ThemedView>
-
-        <MealPicker value={meal} onChange={setMeal} />
-
-        <Pressable
-          onPress={add}
-          disabled={!valid}
-          accessibilityRole="button"
-          style={[styles.button, { backgroundColor: theme.accent, opacity: valid ? 1 : 0.4 }]}>
-          <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
-            Add to {MEAL_LABELS[meal]}
-            {date === dayKey() ? '' : ` · ${dayLabel(date)}`}
-          </ThemedText>
-        </Pressable>
-        {added && (
-          <ThemedText type="small" themeColor="textMuted">
-            {added}
-          </ThemedText>
-        )}
-
-        {food.qualityFlags.includes('approximate') && (
-          <ThemedText type="small" themeColor="textMuted">
-            Sample entry with approximate values, for development only.
-          </ThemedText>
-        )}
-        {food.qualityFlags.includes('kcal_mismatch') && (
-          <ThemedText type="small" themeColor="textMuted">
-            The label’s calories don’t match its macros; double-check the package.
-          </ThemedText>
-        )}
-        {food.kind === 'custom' && (
-          <Pressable onPress={confirmDelete} accessibilityRole="button">
-            <ThemedText type="small" themeColor="danger">
-              Delete this food
-            </ThemedText>
-          </Pressable>
-        )}
-      </ScrollView>
-    </ThemedView>
+      {food.qualityFlags.includes('approximate') && (
+        <Text variant="caption" color="textMuted">
+          Sample entry with approximate values, for development only.
+        </Text>
+      )}
+      {food.qualityFlags.includes('kcal_mismatch') && (
+        <Text variant="caption" color="textMuted">
+          The label’s calories don’t match its macros; double-check the package.
+        </Text>
+      )}
+      {food.kind === 'custom' && <Button label="Delete this food" variant="danger" onPress={confirmDelete} />}
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  content: { padding: Spacing.three, gap: Spacing.three },
-  card: { borderRadius: 16, padding: Spacing.three, gap: Spacing.two },
-  amountRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-  input: { flex: 1, borderRadius: 12, paddingHorizontal: Spacing.three, paddingVertical: 12, fontSize: 17 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  chip: { borderRadius: 999, paddingHorizontal: Spacing.three, paddingVertical: Spacing.one },
-  button: { borderRadius: 14, paddingVertical: 14, alignItems: 'center' },
+  content: { gap: spacing.md },
+  amountRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  input: { flex: 1 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

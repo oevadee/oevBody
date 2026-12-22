@@ -1,44 +1,44 @@
 import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider, type Theme } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationThemeProvider, type Theme } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { Screen, spacing, Text, ThemeProvider, useTheme } from 'oev-design-system/native';
 import { useEffect, useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
+import { Label } from '@/components/label';
 import { FoodsDbProvider } from '@/db/foods/provider';
 import { userDb } from '@/db/user/client';
-import { AppearanceProvider, useAppearance } from '@/features/appearance/provider';
+import { appearanceStorage } from '@/features/appearance/storage';
 import migrations from '../../drizzle/migrations';
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   return (
-    <AppearanceProvider>
+    <ThemeProvider storage={appearanceStorage}>
       <App />
-    </AppearanceProvider>
+    </ThemeProvider>
   );
 }
 
 function App() {
-  const { mode, palette } = useAppearance();
+  const { scheme, colors } = useTheme();
   const navTheme = useMemo<Theme>(() => {
-    const base = mode === 'dark' ? DarkTheme : DefaultTheme;
+    const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
     return {
       ...base,
       colors: {
         ...base.colors,
-        primary: palette.accentText,
-        background: palette.background,
-        card: palette.background,
-        text: palette.text,
-        border: palette.line,
-        notification: palette.danger,
+        primary: colors.accentText,
+        background: colors.background,
+        card: colors.background,
+        text: colors.text,
+        border: colors.line,
+        notification: colors.danger,
       },
     };
-  }, [mode, palette]);
+  }, [scheme, colors]);
   const { success, error } = useMigrations(userDb, migrations);
 
   useEffect(() => {
@@ -47,17 +47,17 @@ function App() {
 
   if (error) {
     return (
-      <ThemedView style={styles.center}>
-        <ThemedText type="smallBold">Database migration failed</ThemedText>
-        <ThemedText type="small">{error.message}</ThemedText>
-      </ThemedView>
+      <Screen style={styles.center}>
+        <Label>Database migration failed</Label>
+        <Text variant="caption">{error.message}</Text>
+      </Screen>
     );
   }
   if (!success) return null;
 
   return (
-    <ThemeProvider value={navTheme}>
-      <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
+    <NavigationThemeProvider value={navTheme}>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <FoodsDbProvider>
         <Stack>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -74,10 +74,10 @@ function App() {
           <Stack.Screen name="form-check" options={{ presentation: 'fullScreenModal', title: 'Form check' }} />
         </Stack>
       </FoodsDbProvider>
-    </ThemeProvider>
+    </NavigationThemeProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 8 },
+  center: { alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
 });

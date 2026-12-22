@@ -1,15 +1,14 @@
 import { Link, useLocalSearchParams, type Href } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
+import { minTouch, spacing, Text, useTheme } from 'oev-design-system/native';
 import { useEffect, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, TextInput } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, Spacing } from '@/constants/theme';
+import { Input } from '@/components/input';
+import { BottomTabInset } from '@/constants/layout';
 import { parseFoodKey } from '@/features/diet/food-ref';
 import { searchLoggable, type FoodHit } from '@/features/diet/foods';
 import { MEAL_LABELS, isMeal } from '@/features/diet/meals';
-import { useTheme } from '@/hooks/use-theme';
 
 /** Where a hit opens. Recipes have their own detail screen; everything else the food page. */
 function hrefFor(hit: FoodHit, params: { meal?: string; date?: string }): Href {
@@ -20,7 +19,7 @@ function hrefFor(hit: FoodHit, params: { meal?: string; date?: string }): Href {
 
 export default function FoodSearchScreen() {
   const db = useSQLiteContext();
-  const theme = useTheme();
+  const { colors } = useTheme();
   // Set when opened from Today's "+ Add" for a meal; passed on to the food page.
   const { meal, date } = useLocalSearchParams<{ meal?: string; date?: string }>();
   const passOn = { ...(meal ? { meal } : {}), ...(date ? { date } : {}) };
@@ -41,7 +40,7 @@ export default function FoodSearchScreen() {
   }, [db, query]);
 
   return (
-    <ThemedView style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <FlatList
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
@@ -51,47 +50,44 @@ export default function FoodSearchScreen() {
         ListHeaderComponent={
           <>
             {isMeal(meal) && (
-              <ThemedText type="small" themeColor="textMuted">
+              <Text variant="caption" color="textMuted">
                 Adding to {MEAL_LABELS[meal]}
-              </ThemedText>
+              </Text>
             )}
-            <TextInput
+            <Input
               value={query}
               onChangeText={setQuery}
               placeholder="Search foods, e.g. twaróg"
-              placeholderTextColor={theme.textMuted}
               autoCorrect={false}
               autoFocus={isMeal(meal)}
               clearButtonMode="while-editing"
-              style={[styles.input, { color: theme.text, backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }]}
             />
           </>
         }
         ListEmptyComponent={
           query.trim() ? (
-            <ThemedText type="small" themeColor="textMuted">
+            <Text variant="caption" color="textMuted">
               No foods match “{query.trim()}”. Add it with New food.
-            </ThemedText>
+            </Text>
           ) : undefined
         }
         renderItem={({ item }) => (
           <Link href={hrefFor(item, passOn)} asChild>
             <Pressable style={styles.row}>
-              <ThemedText numberOfLines={1}>{item.name}</ThemedText>
-              <ThemedText type="small" themeColor="textMuted" numberOfLines={1}>
+              <Text numberOfLines={1}>{item.name}</Text>
+              <Text variant="caption" color="textMuted" numberOfLines={1}>
                 {item.subtitle}
-              </ThemedText>
+              </Text>
             </Pressable>
           </Link>
         )}
       />
-    </ThemedView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  list: { padding: Spacing.three, gap: Spacing.two, paddingBottom: BottomTabInset + Spacing.three },
-  input: { borderRadius: 12, paddingHorizontal: Spacing.three, paddingVertical: 12, fontSize: 17 },
-  row: { paddingVertical: Spacing.two },
+  list: { padding: spacing.md, gap: spacing.sm, paddingBottom: BottomTabInset + spacing.md },
+  row: { minHeight: minTouch, justifyContent: 'center', paddingVertical: spacing.sm },
 });

@@ -1,16 +1,24 @@
 import { asc, eq } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Button, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, Spacing } from '@/constants/theme';
+import { Card } from '@/components/card';
+import { Input } from '@/components/input';
 import { userDb } from '@/db/user/client';
 import { planDay, planExercise, setLog, workoutSession } from '@/db/user/schema';
 import { supportsFormCheck } from '@/features/form-check/exercises';
-import { formatSet, formatTarget, nextSetPrefill, parseSet, volumeKg, type LoggedSet, type PlannedExercise } from '@/features/training/plan';
+import {
+  formatSet,
+  formatTarget,
+  nextSetPrefill,
+  parseSet,
+  volumeKg,
+  type LoggedSet,
+  type PlannedExercise,
+} from '@/features/training/plan';
 import {
   deleteSet,
   deleteWorkout,
@@ -21,14 +29,12 @@ import {
   weekdayFromRef,
   type SetRow,
 } from '@/features/training/repo';
-import { useTheme } from '@/hooks/use-theme';
 import { dayLabel } from '@/lib/date';
 
 type LastTime = { date: string; sets: LoggedSet[] } | null;
 
 /** One workout: log sets per exercise, with the plan's target and last time's sets as a guide. */
 export default function WorkoutScreen() {
-  const theme = useTheme();
   const id = Number(useLocalSearchParams<{ id: string }>().id);
 
   const { data: sessionRows } = useLiveQuery(userDb.select().from(workoutSession).where(eq(workoutSession.id, id)), [id]);
@@ -82,7 +88,7 @@ export default function WorkoutScreen() {
     };
   }, [namesKey, id]);
 
-  if (!session) return <ThemedView style={styles.container} />;
+  if (!session) return <Screen>{null}</Screen>;
 
   const allSets = sets ?? [];
 
@@ -101,70 +107,59 @@ export default function WorkoutScreen() {
   }
 
   return (
-    <ThemedView style={styles.container}>
+    <Screen scroll style={styles.content}>
       <Stack.Screen
         options={{
           title: session.title,
           headerRight: () => (
-            <Pressable onPress={() => (finished ? reopenWorkout(id) : finishWorkout(id).then(() => router.back()))} hitSlop={8}>
-              <ThemedText type="smallBold">{finished ? 'Edit' : 'Finish'}</ThemedText>
-            </Pressable>
+            <Button
+              label={finished ? 'Edit' : 'Finish'}
+              variant="quiet"
+              onPress={() => (finished ? reopenWorkout(id) : finishWorkout(id).then(() => router.back()))}
+            />
           ),
         }}
       />
-      <ScrollView
-        contentInsetAdjustmentBehavior="automatic"
-        automaticallyAdjustKeyboardInsets
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.content}>
-        <ThemedText type="small" themeColor="textMuted">
-          {dayLabel(session.date)} · {allSets.length} {allSets.length === 1 ? 'set' : 'sets'}
-          {volumeKg(allSets) > 0 ? ` · ${volumeKg(allSets)} kg total` : ''}
-          {finished ? ' · finished' : ''}
-        </ThemedText>
+      <Text variant="caption" color="textMuted">
+        {dayLabel(session.date)} · {allSets.length} {allSets.length === 1 ? 'set' : 'sets'}
+        {volumeKg(allSets) > 0 ? ` · ${volumeKg(allSets)} kg total` : ''}
+        {finished ? ' · finished' : ''}
+      </Text>
 
-        {exercises.length === 0 && (
-          <ThemedText type="small" themeColor="textMuted">
-            {finished ? 'Nothing was logged in this workout.' : 'No plan for this day. Add an exercise below to start logging.'}
-          </ThemedText>
-        )}
+      {exercises.length === 0 && (
+        <Text variant="caption" color="textMuted">
+          {finished ? 'Nothing was logged in this workout.' : 'No plan for this day. Add an exercise below to start logging.'}
+        </Text>
+      )}
 
-        {exercises.map((e) => (
-          <ExerciseCard
-            key={e.name.toLowerCase()}
-            sessionId={id}
-            name={e.name}
-            planned={e.planned}
-            sets={allSets.filter((s) => s.exerciseId.toLowerCase() === e.name.toLowerCase())}
-            lastTime={lastTime[e.name] ?? null}
-            readOnly={finished}
+      {exercises.map((e) => (
+        <ExerciseCard
+          key={e.name.toLowerCase()}
+          sessionId={id}
+          name={e.name}
+          planned={e.planned}
+          sets={allSets.filter((s) => s.exerciseId.toLowerCase() === e.name.toLowerCase())}
+          lastTime={lastTime[e.name] ?? null}
+          readOnly={finished}
+        />
+      ))}
+
+      {!finished && (
+        <View style={styles.inputRow}>
+          <Input
+            value={newName}
+            onChangeText={setNewName}
+            onSubmitEditing={addExercise}
+            placeholder="Add another exercise"
+            returnKeyType="done"
+            style={styles.flex}
           />
-        ))}
+          <Button label="Add" variant="soft" onPress={addExercise} />
+        </View>
+      )}
 
-        {!finished && (
-          <View style={styles.inputRow}>
-            <TextInput
-              value={newName}
-              onChangeText={setNewName}
-              onSubmitEditing={addExercise}
-              placeholder="Add another exercise"
-              placeholderTextColor={theme.textMuted}
-              returnKeyType="done"
-              style={[styles.input, styles.flex, { color: theme.text, backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }]}
-            />
-            <Pressable onPress={addExercise} hitSlop={8}>
-              <ThemedText type="linkPrimary">Add</ThemedText>
-            </Pressable>
-          </View>
-        )}
-
-        <Pressable onPress={confirmDelete} style={styles.delete}>
-          <ThemedText type="small" themeColor="danger">
-            Delete workout
-          </ThemedText>
-        </Pressable>
-      </ScrollView>
-    </ThemedView>
+      <Button label="Delete workout" variant="danger" onPress={confirmDelete} />
+    </Screen>
   );
 }
 
@@ -177,12 +172,13 @@ function ExerciseCard(props: {
   readOnly: boolean;
 }) {
   const { sessionId, name, planned, sets, lastTime, readOnly } = props;
-  const theme = useTheme();
+  const { colors } = useTheme();
   // null = follow the suggestion; once Adi types, keep what he typed until the set is logged.
   const [input, setInput] = useState<{ reps: string; weight: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const shown = input ?? nextSetPrefill(sets, lastTime?.sets ?? [], planned);
-  const inputStyle = [styles.input, styles.flex, { color: theme.text, backgroundColor: theme.background, borderColor: theme.line, borderWidth: 1 }];
+  // On a card the field takes the screen's color, to stand out.
+  const inputStyle = [styles.flex, { backgroundColor: colors.background }];
 
   async function add() {
     const parsed = parseSet(shown.reps, shown.weight);
@@ -203,94 +199,85 @@ function ExerciseCard(props: {
   }
 
   return (
-    <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }]}>
+    <Card>
       <View style={styles.inputRow}>
-        <ThemedText type="smallBold" style={styles.flex} numberOfLines={1}>
+        <Text style={styles.name} numberOfLines={1}>
           {name}
-        </ThemedText>
+        </Text>
         {planned && (
-          <ThemedText type="small" themeColor="textMuted">
+          <Text variant="caption" color="textMuted">
             {formatTarget(planned)}
-          </ThemedText>
+          </Text>
         )}
       </View>
       {lastTime && lastTime.sets.length > 0 && (
-        <ThemedText type="small" themeColor="textMuted">
+        <Text variant="caption" color="textMuted">
           Last time ({dayLabel(lastTime.date)}): {lastTime.sets.map(formatSet).join(', ')}
-        </ThemedText>
+        </Text>
       )}
       {sets.map((s, i) => (
         <Pressable key={s.id} onLongPress={readOnly ? undefined : () => remove(s, i)} style={styles.setRow}>
-          <ThemedText type="small" themeColor="textMuted" style={styles.setNo}>
+          <Text variant="caption" color="textMuted" style={styles.setNo}>
             {i + 1}
-          </ThemedText>
-          <ThemedText type="small">{formatSet(s)}</ThemedText>
+          </Text>
+          <Text variant="caption">{formatSet(s)}</Text>
         </Pressable>
       ))}
       {!readOnly && (
         <>
           <View style={styles.inputRow}>
-            <TextInput
+            <Input
               value={shown.reps}
               onChangeText={(reps) => setInput({ ...shown, reps })}
               keyboardType="number-pad"
               placeholder="reps"
-              placeholderTextColor={theme.textMuted}
               selectTextOnFocus
               style={inputStyle}
             />
-            <ThemedText type="small" themeColor="textMuted">
+            <Text variant="caption" color="textMuted">
               ×
-            </ThemedText>
-            <TextInput
+            </Text>
+            <Input
               value={shown.weight}
               onChangeText={(weight) => setInput({ ...shown, weight })}
               keyboardType="decimal-pad"
               placeholder="kg"
-              placeholderTextColor={theme.textMuted}
               selectTextOnFocus
               style={inputStyle}
             />
-            <Pressable onPress={add} style={[styles.addSet, { backgroundColor: theme.accent }]} accessibilityLabel={`Log set for ${name}`}>
-              <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
-                Log set
-              </ThemedText>
-            </Pressable>
+            <Button label="Log set" accessibilityLabel={`Log set for ${name}`} onPress={add} />
           </View>
           {error ? (
-            <ThemedText type="small" themeColor="danger">
+            <Text variant="caption" color="danger">
               {error}
-            </ThemedText>
+            </Text>
           ) : null}
           {supportsFormCheck(name) && (
-            <Pressable
+            <Button
+              label="Count reps with camera"
+              icon="video"
+              variant="soft"
               onPress={() =>
                 router.push({ pathname: '/form-check', params: { sessionId: String(sessionId), exercise: name, weight: shown.weight } })
               }
-              hitSlop={8}>
-              <ThemedText type="linkPrimary">Count reps with camera</ThemedText>
-            </Pressable>
+            />
           )}
           {sets.length > 0 && (
-            <ThemedText type="small" themeColor="textMuted">
+            <Text variant="caption" color="textMuted">
               Long-press a set to delete it.
-            </ThemedText>
+            </Text>
           )}
         </>
       )}
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  content: { padding: Spacing.three, gap: Spacing.three, paddingBottom: BottomTabInset + Spacing.three },
-  card: { borderRadius: 16, padding: Spacing.three, gap: Spacing.two },
-  inputRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-  input: { borderRadius: 10, paddingHorizontal: Spacing.two, paddingVertical: 8, fontSize: 17 },
+  content: { gap: spacing.md },
+  inputRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1 },
-  setRow: { flexDirection: 'row', gap: Spacing.two, paddingVertical: Spacing.half },
+  name: { flex: 1, fontWeight: '600' },
+  setRow: { flexDirection: 'row', gap: spacing.sm, paddingVertical: spacing.xs },
   setNo: { width: 20 },
-  addSet: { borderRadius: 10, paddingHorizontal: Spacing.three, paddingVertical: 10 },
-  delete: { paddingVertical: Spacing.two },
 });

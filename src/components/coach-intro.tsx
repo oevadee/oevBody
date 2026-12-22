@@ -1,4 +1,5 @@
 import { SymbolView } from 'expo-symbols';
+import { Button, Chip, minTouch, radius, spacing, Text, useTheme } from 'oev-design-system/native';
 import { useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -7,7 +8,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   View,
   type HostInstance,
   type ScrollViewInstance,
@@ -15,15 +15,14 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 
+import { Input } from '@/components/input';
 import { CoachPlanPreview } from '@/components/coach-plan-preview';
-import { ThemedText } from '@/components/themed-text';
-import { BottomTabInset, Spacing } from '@/constants/theme';
+import { BottomTabInset } from '@/constants/layout';
 import { INTRO_STEPS, parseIntroAnswer, type CoachProfile, type CoachReply } from '@/features/coach/coach';
 import { askCoach, coachConfigured } from '@/features/coach/client';
 import { chatPadding } from '@/features/coach/chat-layout';
 import { acceptCoachPlan, buildCoachRequest } from '@/features/coach/repo';
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
-import { useTheme } from '@/hooks/use-theme';
 
 interface Bubble {
   from: 'coach' | 'me';
@@ -37,7 +36,7 @@ type Phase = 'asking' | 'planning' | 'plan' | 'failed';
  * then writes the first weekly plan. Accepting it shows the normal training view.
  */
 export function CoachIntro() {
-  const theme = useTheme();
+  const { colors } = useTheme();
   const scroll = useRef<ScrollViewInstance>(null);
   const root = useRef<HostInstance>(null);
   const insets = useSafeAreaInsets();
@@ -108,8 +107,8 @@ export function CoachIntro() {
     bottomInset: insets.bottom,
     tabBar: BottomTabInset,
   });
-  const inputPadding = pad.bottom + Spacing.two;
-  const topPadding = pad.top + Spacing.three;
+  const inputPadding = pad.bottom + spacing.sm;
+  const topPadding = pad.top + spacing.md;
   const progress = phase === 'asking' ? step / INTRO_STEPS.length : 1;
 
   return (
@@ -131,52 +130,34 @@ export function CoachIntro() {
         onLayout={() => scroll.current?.scrollToEnd({ animated: true })}
         onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}>
         {!coachConfigured() && (
-          <ThemedText type="small" themeColor="danger">
+          <Text variant="caption" color="danger">
             The coach isn’t connected on this build yet, so it can’t write a plan. See “AI coach” in the README.
-          </ThemedText>
+          </Text>
         )}
         {bubbles.map((b, i) => (
           <View
             key={i}
             style={[
               styles.bubble,
-              b.from === 'coach' ? [styles.coach, { backgroundColor: theme.surface }] : [styles.me, { backgroundColor: theme.accent }],
+              b.from === 'coach' ? [styles.coach, { backgroundColor: colors.surface }] : [styles.me, { backgroundColor: colors.accent }],
             ]}>
-            <ThemedText style={b.from === 'me' ? { color: theme.onAccent } : undefined}>{b.text}</ThemedText>
+            <Text color={b.from === 'me' ? 'onAccent' : 'text'}>{b.text}</Text>
           </View>
         ))}
         {phase === 'asking' && current.chips && (
           <View style={styles.chips}>
             {current.chips.map((c) => (
-              <Pressable key={c} onPress={() => send(c)} style={[styles.chip, { backgroundColor: theme.surface, borderColor: theme.line }]}>
-                <ThemedText type="smallBold" themeColor="accentText">
-                  {c}
-                </ThemedText>
-              </Pressable>
+              <Chip key={c} label={c} onPress={() => send(c)} />
             ))}
           </View>
         )}
-        {phase === 'planning' && <ActivityIndicator style={styles.coach} />}
-        {phase === 'failed' && (
-          <Pressable onPress={() => writePlan(answers as CoachProfile)} style={[styles.button, { backgroundColor: theme.accent }]}>
-            <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
-              Try again
-            </ThemedText>
-          </Pressable>
-        )}
+        {phase === 'planning' && <ActivityIndicator color={colors.accentText} style={styles.coach} />}
+        {phase === 'failed' && <Button label="Try again" onPress={() => writePlan(answers as CoachProfile)} />}
         {phase === 'plan' && reply && (
           <>
             <CoachPlanPreview reply={reply} />
-            <Pressable onPress={start} disabled={saving} style={[styles.button, { backgroundColor: theme.accent }]}>
-              <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
-                Start training with this plan
-              </ThemedText>
-            </Pressable>
-            <Pressable onPress={() => writePlan(answers as CoachProfile)} disabled={saving} style={styles.secondary}>
-              <ThemedText type="small" themeColor="textMuted">
-                Write a different plan
-              </ThemedText>
-            </Pressable>
+            <Button label="Start training with this plan" onPress={start} disabled={saving} />
+            <Button label="Write a different plan" variant="quiet" onPress={() => writePlan(answers as CoachProfile)} disabled={saving} />
           </>
         )}
       </ScrollView>
@@ -185,53 +166,44 @@ export function CoachIntro() {
           style={[
             styles.inputArea,
             {
-              borderColor: theme.line,
-              backgroundColor: theme.background,
+              borderColor: colors.line,
+              backgroundColor: colors.background,
               paddingBottom: inputPadding,
             },
           ]}>
           <View style={styles.progressRow}>
-            <View style={[styles.progressTrack, { backgroundColor: theme.line }]}>
+            <View style={[styles.progressTrack, { backgroundColor: colors.line }]}>
               <View
                 style={[
                   styles.progressFill,
                   {
                     width: `${progress * 100}%`,
-                    backgroundColor: theme.accent,
+                    backgroundColor: colors.accent,
                   },
                 ]}
               />
             </View>
-            <ThemedText type="small" themeColor="textMuted">
+            <Text variant="caption" color="textMuted">
               {step + 1} of {INTRO_STEPS.length}
-            </ThemedText>
+            </Text>
           </View>
           <View style={styles.inputBar}>
-            <TextInput
+            <Input
               value={text}
               onChangeText={setText}
               onSubmitEditing={() => send()}
               placeholder={current.placeholder}
-              placeholderTextColor={theme.textMuted}
               keyboardType={current.keyboard}
               returnKeyType="send"
               autoFocus
-              style={[
-                styles.input,
-                {
-                  color: theme.text,
-                  backgroundColor: theme.surface,
-                  borderColor: theme.line,
-                  borderWidth: 1,
-                },
-              ]}
+              style={styles.input}
             />
             <Pressable
               onPress={() => send()}
               hitSlop={8}
-              style={[styles.send, { backgroundColor: theme.accent }]}
+              style={[styles.send, { backgroundColor: colors.accent }]}
               accessibilityLabel="Send">
-              <SymbolView name="arrow.up" size={18} weight="bold" tintColor={theme.onAccent} />
+              <SymbolView name="arrow.up" size={18} weight="bold" tintColor={colors.onAccent} />
             </Pressable>
           </View>
         </View>
@@ -242,61 +214,16 @@ export function CoachIntro() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: {
-    padding: Spacing.three,
-    gap: Spacing.two,
-    paddingBottom: Spacing.three,
-  },
-  bubble: {
-    maxWidth: '85%',
-    borderRadius: 16,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-  },
+  content: { padding: spacing.md, gap: spacing.sm },
+  bubble: { maxWidth: '85%', borderRadius: radius.lg, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   coach: { alignSelf: 'flex-start' },
   me: { alignSelf: 'flex-end' },
-  button: {
-    marginTop: Spacing.two,
-    borderRadius: 12,
-    paddingVertical: 14,
-    alignItems: 'center',
-  },
-  secondary: { alignItems: 'center', paddingVertical: Spacing.two },
-  inputArea: {
-    paddingHorizontal: 12,
-    paddingTop: 10,
-    gap: 10,
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
-  progressRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-    paddingHorizontal: 4,
-  },
-  progressTrack: { flex: 1, height: 4, borderRadius: 2, overflow: 'hidden' },
-  progressFill: { height: '100%', borderRadius: 2 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  chip: {
-    height: 36,
-    paddingHorizontal: 14,
-    borderRadius: 18,
-    borderWidth: 1,
-    justifyContent: 'center',
-  },
-  inputBar: { flexDirection: 'row', gap: Spacing.two, alignItems: 'center' },
-  input: {
-    flex: 1,
-    height: 44,
-    borderRadius: 22,
-    paddingHorizontal: 16,
-    fontSize: 16,
-  },
-  send: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  inputArea: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, gap: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth },
+  progressRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.xs },
+  progressTrack: { flex: 1, height: 4, borderRadius: radius.full, overflow: 'hidden' },
+  progressFill: { height: '100%', borderRadius: radius.full },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  inputBar: { flexDirection: 'row', gap: spacing.sm, alignItems: 'center' },
+  input: { flex: 1, borderRadius: radius.full },
+  send: { width: minTouch, height: minTouch, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
 });

@@ -96,7 +96,7 @@ On a workout, any squat exercise (e.g. "Back squat", "Przysiady") shows **Count 
 
 The gear on the Today screen opens **Settings**: **System / Light / Dark** and seven color themes shared with oevFits (Ultraviolet, Hot Pink, Electric Lime, Cyber Aqua, Tangerine, Cobalt, Sunshine). Defaults match oevFits: Ultraviolet, dark. The choice is saved on the phone.
 
-Colors live in `src/constants/theme.ts`; screens use them by role through `useTheme()` (`accent` for fills with `onAccent` on top, `accentText` for links and active tabs, `danger` for errors). Never put a hex color in a screen. The app icon and splash use the oevFits logo colors, #8F5BFF on #0B0B0C.
+The themes, text sizes, spacing and shared components come from [oevDesignSystem](https://github.com/oevadee/oevDesignSystem), the same ones oevFits uses. Its `GUIDE.md` says which color and component to use when. The app icon and splash use the oevFits logo colors, #8F5BFF on #0B0B0C.
 
 ## Scripts
 

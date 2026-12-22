@@ -1,11 +1,12 @@
-import { render, screen, userEvent } from '@testing-library/react-native';
+import { screen, userEvent } from '@testing-library/react-native';
+import { paletteFor } from 'oev-design-system/native';
 import { StyleSheet } from 'react-native';
 
 import TrainScreen from '@/app/(tabs)/train/index';
-import { Themes } from '@/constants/theme';
 import type { FakeQuery } from '@/test/mocks';
 import { weekdayOf } from '@/features/training/plan';
 import { dayKey } from '@/lib/date';
+import { renderThemed as render } from '@/test/render';
 
 const mockRouter = { push: jest.fn() };
 const today = weekdayOf(dayKey());
@@ -18,7 +19,6 @@ jest.mock('expo-router', () => ({
   Stack: { Screen: () => null },
 }));
 jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
-jest.mock('@/hooks/use-theme', () => ({ useTheme: () => require('@/constants/theme').Themes.ultraviolet.dark }));
 jest.mock('@/db/user/client', () => ({ userDb: require('@/test/mocks').fakeDb() }));
 jest.mock('@/features/coach/repo', () => ({ useCoachProfile: () => mockProfile }));
 jest.mock('@/components/coach-intro', () => ({
@@ -91,7 +91,7 @@ describe('Train tab', () => {
 
   it('keeps card and button colors', async () => {
     await render(<TrainScreen />);
-    const t = Themes.ultraviolet.dark;
+    const t = paletteFor('ultraviolet', 'dark');
     expect(StyleSheet.flatten(screen.getByLabelText('Ask the AI coach').props.style).backgroundColor).toBe(t.accent);
     const todayPill = screen.getAllByLabelText(/^Edit /)[today - 1];
     expect(StyleSheet.flatten(todayPill.props.style).backgroundColor).toBe(t.accent);
