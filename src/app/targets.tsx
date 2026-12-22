@@ -1,11 +1,10 @@
 import { router, Stack } from 'expo-router';
-import { useTheme } from 'oev-design-system';
+import { Button, Screen, spacing, Text } from 'oev-design-system';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { Input } from '@/components/input';
+import { Label } from '@/components/label';
 import { saveDailyTarget, useDailyTarget } from '@/features/targets/store';
 import { kcalFromMacros, parseTargetForm, targetToForm, type MacroKey, type TargetForm } from '@/features/targets/targets';
 import type { Macros } from '@/features/food/macros';
@@ -25,7 +24,6 @@ export default function TargetsScreen() {
 }
 
 function TargetsForm({ initial }: { initial: Macros | undefined }) {
-  const { colors } = useTheme();
   const [form, setForm] = useState<TargetForm>(() => targetToForm(initial));
   const [errors, setErrors] = useState<Partial<Record<MacroKey, string>>>({});
 
@@ -49,57 +47,47 @@ function TargetsForm({ initial }: { initial: Macros | undefined }) {
   }
 
   return (
-    <ThemedView style={styles.container}>
+    <Screen scroll style={styles.content}>
       <Stack.Screen
         options={{
           title: 'Daily targets',
-          headerRight: () => (
-            <Pressable onPress={save} hitSlop={8}>
-              <ThemedText type="smallBold">Save</ThemedText>
-            </Pressable>
-          ),
+          headerRight: () => <Button label="Save" variant="quiet" onPress={save} />,
         }}
       />
-      <ScrollView
-        contentInsetAdjustmentBehavior="automatic"
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.content}>
-        {FIELDS.map((f) => (
-          <View key={f.key} style={styles.field}>
-            <ThemedText type="smallBold">{f.label}</ThemedText>
-            <View style={styles.inputRow}>
-              <TextInput
-                value={form[f.key]}
-                onChangeText={(text) => {
-                  setForm((prev) => ({ ...prev, [f.key]: text }));
-                  setErrors((prev) => ({ ...prev, [f.key]: undefined }));
-                }}
-                keyboardType="decimal-pad"
-                placeholder="0"
-                placeholderTextColor={colors.textMuted}
-                selectTextOnFocus
-                style={[styles.input, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1 }]}
-              />
-              <ThemedText style={styles.unit}>{f.unit}</ThemedText>
-            </View>
-            {errors[f.key] ? (
-              <ThemedText type="small" themeColor="danger">
-                {errors[f.key]}
-              </ThemedText>
-            ) : null}
+      {FIELDS.map((f) => (
+        <View key={f.key} style={styles.field}>
+          <Label>{f.label}</Label>
+          <View style={styles.inputRow}>
+            <Input
+              value={form[f.key]}
+              onChangeText={(text) => {
+                setForm((prev) => ({ ...prev, [f.key]: text }));
+                setErrors((prev) => ({ ...prev, [f.key]: undefined }));
+              }}
+              keyboardType="decimal-pad"
+              placeholder="0"
+              selectTextOnFocus
+              style={styles.input}
+            />
+            <Text style={styles.unit}>{f.unit}</Text>
           </View>
-        ))}
+          {errors[f.key] ? (
+            <Text variant="caption" color="danger">
+              {errors[f.key]}
+            </Text>
+          ) : null}
+        </View>
+      ))}
 
-        {macroKcal !== null && (
-          <ThemedText type="small" themeColor="textMuted">
-            Protein, carbs and fat add up to about {macroKcal} kcal.
-          </ThemedText>
-        )}
-        <ThemedText type="small" themeColor="textMuted">
-          New targets apply from today. Earlier days keep the targets they had.
-        </ThemedText>
-      </ScrollView>
-    </ThemedView>
+      {macroKcal !== null && (
+        <Text variant="caption" color="textMuted">
+          Protein, carbs and fat add up to about {macroKcal} kcal.
+        </Text>
+      )}
+      <Text variant="caption" color="textMuted">
+        New targets apply from today. Earlier days keep the targets they had.
+      </Text>
+    </Screen>
   );
 }
 
@@ -109,10 +97,9 @@ function parseGrams(form: TargetForm) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  content: { padding: Spacing.three, gap: Spacing.three },
-  field: { gap: Spacing.one },
-  inputRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-  input: { flex: 1, borderRadius: 12, paddingHorizontal: Spacing.three, paddingVertical: 12, fontSize: 17 },
+  content: { gap: spacing.md },
+  field: { gap: spacing.xs },
+  inputRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  input: { flex: 1 },
   unit: { width: 40 },
 });

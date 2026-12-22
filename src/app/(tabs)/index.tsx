@@ -2,15 +2,12 @@ import { eq } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { useTheme } from 'oev-design-system';
+import { IconButton, minTouch, radius, Screen, spacing, Text, useTheme } from 'oev-design-system';
 import { useEffect } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Label, SectionLabel } from '@/components/label';
 import { DayTotals } from '@/components/day-totals';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, Spacing } from '@/constants/theme';
 import { userDb } from '@/db/user/client';
 import { mealLog } from '@/db/user/schema';
 import { groupByMeal, MEAL_ICONS, MEAL_LABELS, mealSummary, type Meal } from '@/features/diet/meals';
@@ -26,7 +23,6 @@ export default function TodayScreen() {
   const params = useLocalSearchParams<{ date?: string }>();
   const today = dayKey();
   const date = isDayKey(params.date) ? params.date : today;
-  const { colors } = useTheme();
 
   // First launch: walk through the app once.
   useEffect(() => {
@@ -38,51 +34,31 @@ export default function TodayScreen() {
   const goTo = (day: string) => router.setParams({ date: day === today ? undefined : day });
 
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.container} edges={['top']}>
-        <ScrollView contentContainerStyle={styles.content}>
-          <View style={styles.header}>
-            <View style={styles.headerText}>
-              <ThemedText themeColor="textMuted" style={styles.dateLine}>
-                {DATE_FMT.format(parseDayKey(date)).toUpperCase()}
-              </ThemedText>
-              <View style={styles.dayRow}>
-                <RoundButton label="Previous day" onPress={() => goTo(addDays(date, -1))} icon="chevron.left" />
-                <Pressable onPress={() => goTo(today)} accessibilityLabel="Go to today" style={styles.dayTitleWrap}>
-                  <ThemedText style={styles.dayTitle} numberOfLines={1} adjustsFontSizeToFit>
-                    {dayLabel(date, today)}
-                  </ThemedText>
-                </Pressable>
-                <RoundButton label="Next day" onPress={() => goTo(addDays(date, 1))} icon="chevron.right" />
-              </View>
-            </View>
-            <Pressable
-              accessibilityLabel="Settings"
-              onPress={() => router.push('/settings')}
-              style={[styles.gear, { backgroundColor: colors.surface }]}>
-              <SymbolView name="gearshape" size={22} tintColor={colors.accentText} />
+    <Screen scroll style={styles.content}>
+      <View style={styles.header}>
+        <View style={styles.headerText}>
+          <SectionLabel>{DATE_FMT.format(parseDayKey(date)).toUpperCase()}</SectionLabel>
+          <View style={styles.dayRow}>
+            <IconButton icon="chevron.left" label="Previous day" size={minTouch} onPress={() => goTo(addDays(date, -1))} />
+            <Pressable onPress={() => goTo(today)} accessibilityLabel="Go to today" style={styles.dayTitleWrap}>
+              <Text variant="title" numberOfLines={1} adjustsFontSizeToFit>
+                {dayLabel(date, today)}
+              </Text>
             </Pressable>
+            <IconButton icon="chevron.right" label="Next day" size={minTouch} onPress={() => goTo(addDays(date, 1))} />
           </View>
+        </View>
+        <IconButton icon="gearshape" label="Settings" size={minTouch} onPress={() => router.push('/settings')} />
+      </View>
 
-          <DayTotals totals={totals} date={date} />
+      <DayTotals totals={totals} date={date} />
 
-          <View style={styles.grid}>
-            {groupByMeal(entries ?? []).map(({ meal, entries: items }) => (
-              <MealTile key={meal} meal={meal} date={date} items={items} />
-            ))}
-          </View>
-        </ScrollView>
-      </SafeAreaView>
-    </ThemedView>
-  );
-}
-
-function RoundButton({ label, icon, onPress }: { label: string; icon: 'chevron.left' | 'chevron.right'; onPress: () => void }) {
-  const { colors } = useTheme();
-  return (
-    <Pressable accessibilityLabel={label} hitSlop={6} onPress={onPress} style={[styles.round, { backgroundColor: colors.surface }]}>
-      <SymbolView name={icon} size={14} weight="bold" tintColor={colors.accentText} />
-    </Pressable>
+      <View style={styles.grid}>
+        {groupByMeal(entries ?? []).map(({ meal, entries: items }) => (
+          <MealTile key={meal} meal={meal} date={date} items={items} />
+        ))}
+      </View>
+    </Screen>
   );
 }
 
@@ -97,41 +73,33 @@ function MealTile({ meal, date, items }: { meal: Meal; date: string; items: Entr
     <Pressable
       onPress={() => router.push({ pathname: '/meal', params: { meal, date } })}
       accessibilityLabel={`${label}, ${items.length ? `${kcal} kcal, ${summary.count}` : 'nothing logged'}`}
-      style={({ pressed }) => [styles.tile, { backgroundColor: colors.surface, borderColor: colors.line, opacity: pressed ? 0.85 : 1 }]}>
+      style={({ pressed }) => [styles.tile, { backgroundColor: colors.surface, opacity: pressed ? 0.7 : 1 }]}>
       <View style={styles.tileTop}>
-        <View style={[styles.tileIcon, { backgroundColor: colors.line }]}>
+        <View style={[styles.tileIcon, { backgroundColor: colors.accentSoft }]}>
           <SymbolView name={MEAL_ICONS[meal]} size={20} tintColor={colors.accentText} />
         </View>
-        <ThemedText themeColor="textMuted" style={styles.tileCount}>
+        <Text variant="caption" color="textMuted">
           {summary.count}
-        </ThemedText>
+        </Text>
       </View>
-      <ThemedText style={styles.tileName}>{label}</ThemedText>
-      <ThemedText style={styles.tileKcal}>{items.length ? `${kcal} kcal` : '—'}</ThemedText>
-      <ThemedText themeColor="textMuted" style={styles.tileItems} numberOfLines={1}>
+      <Label style={styles.tileName}>{label}</Label>
+      <Text variant="heading">{items.length ? `${kcal} kcal` : '—'}</Text>
+      <Text variant="caption" color="textMuted" numberOfLines={1}>
         {summary.names}
-      </ThemedText>
+      </Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  content: { padding: Spacing.three, gap: Spacing.three, paddingBottom: BottomTabInset + Spacing.three },
-  header: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: Spacing.two },
-  headerText: { flex: 1, gap: 2 },
-  dateLine: { fontSize: 13, lineHeight: 18, fontWeight: 600, letterSpacing: 0.5 },
-  dayRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  dayTitleWrap: { flexShrink: 1 },
-  dayTitle: { fontSize: 32, lineHeight: 40, fontWeight: 800, letterSpacing: -0.5 },
-  round: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  gear: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  tile: { flexBasis: '47%', flexGrow: 1, minHeight: 150, borderRadius: 22, borderWidth: 1, padding: 14, gap: 6 },
+  content: { gap: spacing.md },
+  header: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: spacing.sm },
+  headerText: { flex: 1, gap: spacing.xs },
+  dayRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  dayTitleWrap: { flexShrink: 1, minHeight: minTouch, justifyContent: 'center' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  tile: { flexBasis: '45%', flexGrow: 1, minHeight: 150, borderRadius: radius.lg, padding: spacing.md, gap: spacing.xs },
   tileTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  tileIcon: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  tileCount: { fontSize: 12, lineHeight: 16, fontWeight: 600 },
-  tileName: { fontSize: 15, lineHeight: 20, fontWeight: 700, marginTop: 4 },
-  tileKcal: { fontSize: 22, lineHeight: 28, fontWeight: 800 },
-  tileItems: { fontSize: 12, lineHeight: 16 },
+  tileIcon: { width: 36, height: 36, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  tileName: { marginTop: spacing.xs },
 });

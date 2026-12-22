@@ -1,47 +1,45 @@
 import { desc } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { Link } from 'expo-router';
-import { FlatList, Pressable, StyleSheet } from 'react-native';
+import { EmptyState, minTouch, spacing, Text, useTheme } from 'oev-design-system';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, Spacing } from '@/constants/theme';
+import { BottomTabInset } from '@/constants/layout';
 import { userDb } from '@/db/user/client';
 import { recipe } from '@/db/user/schema';
 
 /** All saved recipes, newest first. */
 export default function RecipeListScreen() {
   const { data } = useLiveQuery(userDb.select().from(recipe).orderBy(desc(recipe.createdAt)));
+  const { colors } = useTheme();
 
   return (
-    <ThemedView style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <FlatList
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={styles.list}
         data={data ?? []}
         keyExtractor={(r) => String(r.id)}
         ListEmptyComponent={
-          <ThemedText type="small" themeColor="textMuted">
-            No recipes yet. Tap New to combine foods into a dish you eat often.
-          </ThemedText>
+          <EmptyState title="No recipes yet" body="Tap New to combine foods into a dish you eat often." />
         }
         renderItem={({ item }) => (
           <Link href={{ pathname: '/foods/recipes/[id]' as never, params: { id: item.id } }} asChild>
             <Pressable style={styles.row}>
-              <ThemedText numberOfLines={1}>{item.name}</ThemedText>
-              <ThemedText type="small" themeColor="textMuted">
+              <Text numberOfLines={1}>{item.name}</Text>
+              <Text variant="caption" color="textMuted">
                 {item.servings} {item.servings === 1 ? 'serving' : 'servings'} · {item.totalGrams} g
-              </ThemedText>
+              </Text>
             </Pressable>
           </Link>
         )}
       />
-    </ThemedView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  list: { padding: Spacing.three, gap: Spacing.two, paddingBottom: BottomTabInset + Spacing.three },
-  row: { paddingVertical: Spacing.two },
+  list: { padding: spacing.md, gap: spacing.sm, paddingBottom: BottomTabInset + spacing.md },
+  row: { minHeight: minTouch, justifyContent: 'center', paddingVertical: spacing.sm },
 });

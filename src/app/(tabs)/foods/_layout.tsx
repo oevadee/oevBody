@@ -1,7 +1,5 @@
-import { Link, Stack } from 'expo-router';
-import { Pressable } from 'react-native';
-
-import { ThemedText } from '@/components/themed-text';
+import { router, Stack } from 'expo-router';
+import { Button } from 'oev-design-system';
 
 export default function FoodsLayout() {
   return (
@@ -12,18 +10,15 @@ export default function FoodsLayout() {
           title: 'Foods',
           headerLargeTitle: true,
           headerLeft: () => (
-            <Link href={'/foods/recipes' as never} asChild>
-              <Pressable hitSlop={8} accessibilityLabel="Your recipes">
-                <ThemedText type="linkPrimary">Recipes</ThemedText>
-              </Pressable>
-            </Link>
+            <Button
+              label="Recipes"
+              accessibilityLabel="Your recipes"
+              variant="quiet"
+              onPress={() => router.navigate('/foods/recipes' as never)}
+            />
           ),
           headerRight: () => (
-            <Link href="/food-new" asChild>
-              <Pressable hitSlop={8} accessibilityLabel="Add your own food">
-                <ThemedText type="linkPrimary">New food</ThemedText>
-              </Pressable>
-            </Link>
+            <Button label="New food" accessibilityLabel="Add your own food" variant="quiet" onPress={() => router.navigate('/food-new')} />
           ),
         }}
       />
@@ -33,11 +28,7 @@ export default function FoodsLayout() {
         options={{
           title: 'Recipes',
           headerRight: () => (
-            <Link href="/recipe-edit" asChild>
-              <Pressable hitSlop={8} accessibilityLabel="New recipe">
-                <ThemedText type="linkPrimary">New</ThemedText>
-              </Pressable>
-            </Link>
+            <Button label="New" accessibilityLabel="New recipe" variant="quiet" onPress={() => router.navigate('/recipe-edit')} />
           ),
         }}
       />

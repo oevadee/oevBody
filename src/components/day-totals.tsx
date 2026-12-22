@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
-import { useTheme } from 'oev-design-system';
+import { radius, spacing, Text, useTheme } from 'oev-design-system';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Label } from '@/components/label';
 import { ProgressRing } from '@/components/progress-ring';
-import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { figures } from '@/constants/figures';
 import type { Macros } from '@/features/food/macros';
 import { useDailyTarget } from '@/features/targets/store';
 import { progressAgainst, type MacroKey } from '@/features/targets/targets';
@@ -29,23 +29,21 @@ export function DayTotals({ totals, date }: { totals: Macros; date: string }) {
     <Pressable
       onPress={() => router.push('/targets')}
       accessibilityLabel={target ? 'Edit daily targets' : 'Set daily targets'}
-      style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+      style={[styles.card, { backgroundColor: colors.surface }]}>
       <ProgressRing size={112} stroke={10} ratio={kcal?.ratio ?? 0} color={kcalOver ? colors.danger : colors.accent} track={colors.line}>
-        <ThemedText style={styles.ringValue}>{fmt(kcal ? Math.abs(kcal.remaining) : totals.kcal)}</ThemedText>
-        <ThemedText type="small" themeColor={kcalOver ? 'danger' : 'textMuted'} style={styles.ringLabel}>
+        <Text style={figures.ring}>{fmt(kcal ? Math.abs(kcal.remaining) : totals.kcal)}</Text>
+        <Text variant="caption" color={kcalOver ? 'danger' : 'textMuted'} style={figures.ringLabel}>
           {!kcal ? 'kcal eaten' : kcalOver ? 'kcal over' : 'kcal left'}
-        </ThemedText>
+        </Text>
       </ProgressRing>
 
       <View style={styles.side}>
         {kcal ? (
-          <ThemedText type="small" themeColor="textMuted">
-            <ThemedText type="smallBold">{fmt(kcal.eaten)}</ThemedText> of {fmt(kcal.target)} kcal
-          </ThemedText>
+          <Text variant="caption" color="textMuted">
+            <Label>{fmt(kcal.eaten)}</Label> of {fmt(kcal.target)} kcal
+          </Text>
         ) : (
-          <ThemedText type="linkPrimary" style={styles.setTargets}>
-            Set daily targets
-          </ThemedText>
+          <Text color="accent">Set daily targets</Text>
         )}
         {MACROS.map((m) => {
           const p = progress?.find((x) => x.key === m.key);
@@ -53,15 +51,18 @@ export function DayTotals({ totals, date }: { totals: Macros; date: string }) {
           return (
             <View key={m.key} style={styles.macro}>
               <View style={styles.macroLabels}>
-                <ThemedText style={styles.macroName}>{m.label}</ThemedText>
-                <ThemedText style={styles.macroValue} themeColor={over ? 'danger' : 'textMuted'}>
+                <Label>{m.label}</Label>
+                <Text variant="caption" color={over ? 'danger' : 'textMuted'}>
                   {p ? `${fmt(p.eaten)} / ${fmt(p.target)} g` : `${fmt(totals[m.key])} g`}
-                </ThemedText>
+                </Text>
               </View>
               <View style={[styles.track, { backgroundColor: colors.line }]}>
                 {p && (
                   <View
-                    style={[styles.fill, { width: `${Math.min(p.ratio, 1) * 100}%`, backgroundColor: over ? colors.danger : colors.accent }]}
+                    style={[
+                      styles.fill,
+                      { width: `${Math.min(p.ratio, 1) * 100}%`, backgroundColor: over ? colors.danger : colors.accent },
+                    ]}
                   />
                 )}
               </View>
@@ -74,15 +75,10 @@ export function DayTotals({ totals, date }: { totals: Macros; date: string }) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 22, borderWidth: 1, padding: Spacing.three, flexDirection: 'row', alignItems: 'center', gap: 18 },
-  ringValue: { fontSize: 24, lineHeight: 28, fontWeight: 800 },
-  ringLabel: { fontSize: 11, lineHeight: 14, fontWeight: 600 },
-  side: { flex: 1, gap: 10 },
-  setTargets: { lineHeight: 20 },
-  macro: { gap: 4 },
+  card: { borderRadius: radius.lg, padding: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  side: { flex: 1, gap: spacing.sm },
+  macro: { gap: spacing.xs },
   macroLabels: { flexDirection: 'row', justifyContent: 'space-between' },
-  macroName: { fontSize: 12, lineHeight: 16, fontWeight: 600 },
-  macroValue: { fontSize: 12, lineHeight: 16, fontWeight: 500 },
-  track: { height: 6, borderRadius: 3, overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: 3 },
+  track: { height: 6, borderRadius: radius.full, overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: radius.full },
 });
