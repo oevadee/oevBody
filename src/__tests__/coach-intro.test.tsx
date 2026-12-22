@@ -1,14 +1,14 @@
-import { render, screen, userEvent } from '@testing-library/react-native';
+import { screen, userEvent } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
 import { CoachIntro } from '@/components/coach-intro';
+import { renderThemed as render } from '@/test/render';
 
 let mockKeyboard = 0;
 
 jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
 jest.mock('expo-router/react-navigation', () => ({ useHeaderHeight: () => 100 }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 47, bottom: 83, left: 0, right: 0 }) }));
-jest.mock('@/hooks/use-theme', () => ({ useTheme: () => require('@/constants/theme').Themes.ultraviolet.dark }));
 jest.mock('@/hooks/use-keyboard-height', () => ({ useKeyboardHeight: () => mockKeyboard }));
 jest.mock('@/features/coach/client', () => ({ askCoach: jest.fn(), coachConfigured: () => true }));
 jest.mock('@/features/coach/repo', () => ({ acceptCoachPlan: jest.fn(), buildCoachRequest: jest.fn() }));

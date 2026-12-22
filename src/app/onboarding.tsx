@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { SymbolView, type SFSymbol } from 'expo-symbols';
+import { useTheme } from 'oev-design-system';
 import { useRef, useState } from 'react';
 import {
   Alert,
@@ -23,7 +24,6 @@ import { Spacing } from '@/constants/theme';
 import { markOnboardingSeen } from '@/features/onboarding/store';
 import { saveDailyTarget, useDailyTarget } from '@/features/targets/store';
 import { parseTargetForm, targetToForm, type MacroKey, type TargetForm } from '@/features/targets/targets';
-import { useTheme } from '@/hooks/use-theme';
 
 const PAGES = [
   { title: 'Welcome to oevBody', body: 'Track what you eat and how you train, in one simple app.' },
@@ -52,7 +52,7 @@ export default function OnboardingScreen() {
 }
 
 function Onboarding({ initial }: { initial: TargetForm }) {
-  const theme = useTheme();
+  const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const pager = useRef<ScrollViewInstance>(null);
   const [page, setPage] = useState(0);
@@ -119,17 +119,17 @@ function Onboarding({ initial }: { initial: TargetForm }) {
                   {i === 3 && (
                     <View style={styles.fields}>
                       {FIELDS.map((f) => (
-                        <View key={f.key} style={[styles.field, { backgroundColor: theme.surface, borderColor: theme.line }]}>
+                        <View key={f.key} style={[styles.field, { backgroundColor: colors.surface, borderColor: colors.line }]}>
                           <ThemedText style={styles.fieldLabel}>{f.label}</ThemedText>
                           <TextInput
                             value={form[f.key]}
                             onChangeText={(t) => setForm((prev) => ({ ...prev, [f.key]: t }))}
                             keyboardType="decimal-pad"
                             placeholder="—"
-                            placeholderTextColor={theme.textMuted}
+                            placeholderTextColor={colors.textMuted}
                             selectTextOnFocus
                             accessibilityLabel={`${f.label} in ${f.unit}`}
-                            style={[styles.fieldInput, { color: theme.text }]}
+                            style={[styles.fieldInput, { color: colors.text }]}
                           />
                           <ThemedText themeColor="textMuted" style={styles.fieldUnit}>
                             {f.unit}
@@ -150,11 +150,11 @@ function Onboarding({ initial }: { initial: TargetForm }) {
           <View style={styles.bottom}>
             <View style={styles.dots} accessibilityLabel={`Page ${page + 1} of ${PAGES.length}`}>
               {PAGES.map((p, i) => (
-                <View key={p.title} style={[styles.dot, { backgroundColor: i === page ? theme.accent : theme.line, width: i === page ? 24 : 8 }]} />
+                <View key={p.title} style={[styles.dot, { backgroundColor: i === page ? colors.accent : colors.line, width: i === page ? 24 : 8 }]} />
               ))}
             </View>
-            <Pressable onPress={last ? finish : () => goTo(page + 1)} style={[styles.cta, { backgroundColor: theme.accent }]}>
-              <ThemedText style={[styles.ctaText, { color: theme.onAccent }]}>{page === 0 ? 'Get started' : last ? 'Let’s go' : 'Next'}</ThemedText>
+            <Pressable onPress={last ? finish : () => goTo(page + 1)} style={[styles.cta, { backgroundColor: colors.accent }]}>
+              <ThemedText style={[styles.ctaText, { color: colors.onAccent }]}>{page === 0 ? 'Get started' : last ? 'Let’s go' : 'Next'}</ThemedText>
             </Pressable>
           </View>
         </KeyboardAvoidingView>
@@ -169,13 +169,13 @@ function Logo() {
 }
 
 function MiniTile({ name, kcal, fill }: { name: string; kcal: string; fill: number }) {
-  const theme = useTheme();
+  const { colors } = useTheme();
   return (
-    <View style={[styles.miniTile, { backgroundColor: theme.surface, borderColor: theme.line }]}>
+    <View style={[styles.miniTile, { backgroundColor: colors.surface, borderColor: colors.line }]}>
       <ThemedText style={styles.miniName}>{name}</ThemedText>
       <ThemedText style={styles.miniKcal}>{kcal}</ThemedText>
-      <View style={[styles.miniTrack, { backgroundColor: theme.line }]}>
-        <View style={[styles.miniFill, { width: `${fill * 100}%`, backgroundColor: theme.accent }]} />
+      <View style={[styles.miniTrack, { backgroundColor: colors.line }]}>
+        <View style={[styles.miniFill, { width: `${fill * 100}%`, backgroundColor: colors.accent }]} />
       </View>
     </View>
   );
@@ -193,10 +193,10 @@ function DietArt() {
 }
 
 function Feature({ icon, text }: { icon: SFSymbol; text: string }) {
-  const theme = useTheme();
+  const { colors } = useTheme();
   return (
-    <View style={[styles.feature, { backgroundColor: theme.surface, borderColor: theme.line }]}>
-      <SymbolView name={icon} size={22} tintColor={theme.accentText} />
+    <View style={[styles.feature, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+      <SymbolView name={icon} size={22} tintColor={colors.accentText} />
       <ThemedText style={styles.featureText}>{text}</ThemedText>
     </View>
   );

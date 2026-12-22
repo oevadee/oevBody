@@ -1,7 +1,8 @@
-import { render, screen, userEvent } from '@testing-library/react-native';
+import { screen, userEvent } from '@testing-library/react-native';
 
 import MealScreen from '@/app/meal';
 import OnboardingScreen from '@/app/onboarding';
+import { renderThemed as render } from '@/test/render';
 
 const mockRouter = { push: jest.fn(), back: jest.fn(), navigate: jest.fn() };
 const mockSeen = jest.fn();
@@ -15,7 +16,6 @@ jest.mock('expo-router', () => ({
 }));
 jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
 jest.mock('expo-image', () => ({ Image: () => null }));
-jest.mock('@/hooks/use-theme', () => ({ useTheme: () => require('@/constants/theme').Themes.ultraviolet.dark }));
 jest.mock('@/db/user/client', () => ({ userDb: require('@/test/mocks').fakeDb() }));
 jest.mock('@/features/diet/repo', () => ({ deleteLogEntry: jest.fn(), moveLogEntry: jest.fn() }));
 jest.mock('drizzle-orm/expo-sqlite', () => ({

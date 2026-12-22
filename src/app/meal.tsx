@@ -2,6 +2,7 @@ import { and, eq } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
+import { useTheme } from 'oev-design-system';
 import { ActionSheetIOS, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
@@ -12,7 +13,6 @@ import { mealLog } from '@/db/user/schema';
 import { isMeal, MEAL_ICONS, MEAL_LABELS, MEALS, type Meal } from '@/features/diet/meals';
 import { deleteLogEntry, moveLogEntry } from '@/features/diet/repo';
 import { sumMacros } from '@/features/food/macros';
-import { useTheme } from '@/hooks/use-theme';
 import { dayKey, isDayKey } from '@/lib/date';
 
 type Entry = typeof mealLog.$inferSelect;
@@ -22,7 +22,7 @@ export default function MealScreen() {
   const params = useLocalSearchParams<{ meal?: string; date?: string }>();
   const meal: Meal = isMeal(params.meal) ? params.meal : 'breakfast';
   const date = isDayKey(params.date) ? params.date : dayKey();
-  const theme = useTheme();
+  const { colors } = useTheme();
 
   const { data: entries } = useLiveQuery(
     userDb
@@ -46,8 +46,8 @@ export default function MealScreen() {
     <ThemedView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
-          <View style={[styles.icon, { backgroundColor: theme.surface }]}>
-            <SymbolView name={MEAL_ICONS[meal]} size={26} tintColor={theme.accentText} />
+          <View style={[styles.icon, { backgroundColor: colors.surface }]}>
+            <SymbolView name={MEAL_ICONS[meal]} size={26} tintColor={colors.accentText} />
           </View>
           <View style={styles.flex}>
             <ThemedText style={styles.title}>{MEAL_LABELS[meal]}</ThemedText>
@@ -55,21 +55,21 @@ export default function MealScreen() {
               {t.kcal} kcal · P {t.proteinG} · C {t.carbsG} · F {t.fatG}
             </ThemedText>
           </View>
-          <Pressable accessibilityLabel="Close" onPress={() => router.back()} style={[styles.close, { backgroundColor: theme.surface }]}>
-            <SymbolView name="xmark" size={14} weight="bold" tintColor={theme.textMuted} />
+          <Pressable accessibilityLabel="Close" onPress={() => router.back()} style={[styles.close, { backgroundColor: colors.surface }]}>
+            <SymbolView name="xmark" size={14} weight="bold" tintColor={colors.textMuted} />
           </Pressable>
         </View>
 
         <View style={styles.actions}>
-          <Pressable onPress={searchFood} style={[styles.bigButton, { backgroundColor: theme.accent }]} accessibilityLabel={`Search food for ${MEAL_LABELS[meal]}`}>
-            <SymbolView name="magnifyingglass" size={24} tintColor={theme.onAccent} />
-            <ThemedText style={[styles.bigLabel, { color: theme.onAccent }]}>Search food</ThemedText>
+          <Pressable onPress={searchFood} style={[styles.bigButton, { backgroundColor: colors.accent }]} accessibilityLabel={`Search food for ${MEAL_LABELS[meal]}`}>
+            <SymbolView name="magnifyingglass" size={24} tintColor={colors.onAccent} />
+            <ThemedText style={[styles.bigLabel, { color: colors.onAccent }]}>Search food</ThemedText>
           </Pressable>
           <Pressable
             onPress={snapPhoto}
-            style={[styles.bigButton, { backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }]}
+            style={[styles.bigButton, { backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1 }]}
             accessibilityLabel={`Add to ${MEAL_LABELS[meal]} from a photo`}>
-            <SymbolView name="camera" size={24} tintColor={theme.accentText} />
+            <SymbolView name="camera" size={24} tintColor={colors.accentText} />
             <ThemedText style={styles.bigLabel}>Snap a photo</ThemedText>
           </Pressable>
         </View>
@@ -97,7 +97,7 @@ export default function MealScreen() {
 }
 
 function EntryCard({ entry }: { entry: Entry }) {
-  const theme = useTheme();
+  const { colors } = useTheme();
   const openActions = () => {
     const otherMeals = MEALS.filter((m) => m !== entry.meal);
     const options = ['Delete', ...otherMeals.map((m) => `Move to ${MEAL_LABELS[m]}`), 'Cancel'];
@@ -114,16 +114,16 @@ function EntryCard({ entry }: { entry: Entry }) {
     <Pressable
       onPress={openActions}
       accessibilityHint="Move or delete"
-      style={[styles.entry, { backgroundColor: theme.surface, borderColor: theme.line }]}>
+      style={[styles.entry, { backgroundColor: colors.surface, borderColor: colors.line }]}>
       <View style={styles.entryText}>
         <ThemedText style={styles.entryName} numberOfLines={2}>
           {entry.name}
         </ThemedText>
         <View style={styles.chips}>
-          <ThemedText style={[styles.chip, { backgroundColor: theme.line }]}>
+          <ThemedText style={[styles.chip, { backgroundColor: colors.line }]}>
             {entry.grams} {entry.unit}
           </ThemedText>
-          <ThemedText themeColor="textMuted" style={[styles.chip, { backgroundColor: theme.line }]}>
+          <ThemedText themeColor="textMuted" style={[styles.chip, { backgroundColor: colors.line }]}>
             P {entry.proteinG} · C {entry.carbsG} · F {entry.fatG}
           </ThemedText>
         </View>

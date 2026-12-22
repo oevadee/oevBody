@@ -1,5 +1,6 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
+import { useTheme } from 'oev-design-system';
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
@@ -13,7 +14,6 @@ import { resolveFood, type LoggableFood } from '@/features/diet/foods';
 import { defaultMeal, isMeal, MEAL_LABELS, type Meal } from '@/features/diet/meals';
 import { deleteCustomFood, logFood } from '@/features/diet/repo';
 import { macrosForAmount } from '@/features/food/macros';
-import { useTheme } from '@/hooks/use-theme';
 import { dayKey, dayLabel, isDayKey } from '@/lib/date';
 
 /**
@@ -23,7 +23,7 @@ import { dayKey, dayLabel, isDayKey } from '@/lib/date';
 export default function FoodScreen() {
   const params = useLocalSearchParams<{ key: string; meal?: string; date?: string }>();
   const db = useSQLiteContext();
-  const theme = useTheme();
+  const { colors } = useTheme();
   const [food, setFood] = useState<LoggableFood | null | undefined>(undefined);
   const [amount, setAmount] = useState('100');
   const [meal, setMeal] = useState<Meal>(isMeal(params.meal) ? params.meal : defaultMeal());
@@ -112,7 +112,7 @@ export default function FoodScreen() {
             keyboardType="decimal-pad"
             selectTextOnFocus
             accessibilityLabel={`Amount in ${unit}`}
-            style={[styles.input, { color: theme.text, backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }]}
+            style={[styles.input, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1 }]}
           />
           <ThemedText>{unit}</ThemedText>
         </View>
@@ -123,7 +123,7 @@ export default function FoodScreen() {
               <Pressable
                 key={s.label}
                 onPress={() => setAmount(String(s.grams))}
-                style={[styles.chip, { backgroundColor: theme.line }]}>
+                style={[styles.chip, { backgroundColor: colors.line }]}>
                 <ThemedText type="small">
                   {s.label} ({s.grams} {unit})
                 </ThemedText>
@@ -145,8 +145,8 @@ export default function FoodScreen() {
           onPress={add}
           disabled={!valid}
           accessibilityRole="button"
-          style={[styles.button, { backgroundColor: theme.accent, opacity: valid ? 1 : 0.4 }]}>
-          <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
+          style={[styles.button, { backgroundColor: colors.accent, opacity: valid ? 1 : 0.4 }]}>
+          <ThemedText type="smallBold" style={{ color: colors.onAccent }}>
             Add to {MEAL_LABELS[meal]}
             {date === dayKey() ? '' : ` · ${dayLabel(date)}`}
           </ThemedText>

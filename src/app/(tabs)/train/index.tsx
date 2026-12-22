@@ -2,6 +2,7 @@ import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { router, Stack } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
+import { useTheme } from 'oev-design-system';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { CoachIntro } from '@/components/coach-intro';
@@ -14,12 +15,11 @@ import { useCoachProfile } from '@/features/coach/repo';
 import { supportsFormCheck } from '@/features/form-check/exercises';
 import { formatTarget, WEEKDAYS, weekdayName, weekdayOf } from '@/features/training/plan';
 import { startWorkout } from '@/features/training/repo';
-import { useTheme } from '@/hooks/use-theme';
 import { dayKey, dayLabel } from '@/lib/date';
 
 /** Intro chat with the coach first; then Ask coach, today's workout, the week strip and recent workouts. */
 export default function TrainScreen() {
-  const theme = useTheme();
+  const { colors } = useTheme();
   const today = dayKey();
   const weekday = weekdayOf(today);
 
@@ -109,23 +109,23 @@ export default function TrainScreen() {
     }
   }
 
-  const card = { backgroundColor: theme.surface, borderColor: theme.line };
+  const card = { backgroundColor: colors.surface, borderColor: colors.line };
 
   return (
     <ThemedView style={styles.container}>
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
         <Pressable
           onPress={() => router.push('/coach')}
-          style={[styles.coachButton, { backgroundColor: theme.accent }]}
+          style={[styles.coachButton, { backgroundColor: colors.accent }]}
           accessibilityLabel="Ask the AI coach">
-          <View style={[styles.coachIcon, { backgroundColor: `${theme.onAccent}24` }]}>
-            <SymbolView name="sparkles" size={24} tintColor={theme.onAccent} />
+          <View style={[styles.coachIcon, { backgroundColor: `${colors.onAccent}24` }]}>
+            <SymbolView name="sparkles" size={24} tintColor={colors.onAccent} />
           </View>
           <View style={styles.flex}>
-            <ThemedText style={[styles.coachTitle, { color: theme.onAccent }]}>Ask coach</ThemedText>
-            <ThemedText style={[styles.coachSub, { color: theme.onAccent }]}>Change the plan or get next week’s weights</ThemedText>
+            <ThemedText style={[styles.coachTitle, { color: colors.onAccent }]}>Ask coach</ThemedText>
+            <ThemedText style={[styles.coachSub, { color: colors.onAccent }]}>Change the plan or get next week’s weights</ThemedText>
           </View>
-          <SymbolView name="chevron.right" size={16} weight="bold" tintColor={theme.onAccent} />
+          <SymbolView name="chevron.right" size={16} weight="bold" tintColor={colors.onAccent} />
         </Pressable>
 
         <View style={[styles.card, card]}>
@@ -135,7 +135,7 @@ export default function TrainScreen() {
           <ThemedText style={styles.todayTitle}>{todayTitle ?? 'Rest day'}</ThemedText>
           {(todayPlan ?? []).map((e, i) => (
             <View key={i} style={styles.exercise}>
-              <View style={[styles.number, { backgroundColor: theme.line }]}>
+              <View style={[styles.number, { backgroundColor: colors.line }]}>
                 <ThemedText themeColor="accentText" style={styles.numberText}>
                   {i + 1}
                 </ThemedText>
@@ -154,8 +154,8 @@ export default function TrainScreen() {
             </ThemedText>
           )}
           <View style={styles.startRow}>
-            <Pressable onPress={start} style={[styles.start, { backgroundColor: theme.accent }]}>
-              <ThemedText style={[styles.startText, { color: theme.onAccent }]}>
+            <Pressable onPress={start} style={[styles.start, { backgroundColor: colors.accent }]}>
+              <ThemedText style={[styles.startText, { color: colors.onAccent }]}>
                 {openId ? 'Continue workout' : todayTitle ? 'Start workout' : 'Start a workout anyway'}
               </ThemedText>
             </Pressable>
@@ -163,8 +163,8 @@ export default function TrainScreen() {
               <Pressable
                 onPress={formCheck}
                 accessibilityLabel={`Check your ${formCheckExercise.name} form with the camera`}
-                style={[styles.camera, { borderColor: theme.line, backgroundColor: theme.background }]}>
-                <SymbolView name="video" size={22} tintColor={theme.accentText} />
+                style={[styles.camera, { borderColor: colors.line, backgroundColor: colors.background }]}>
+                <SymbolView name="video" size={22} tintColor={colors.accentText} />
               </Pressable>
             )}
           </View>
@@ -177,7 +177,7 @@ export default function TrainScreen() {
           {WEEKDAYS.map((d) => {
             const plan = week?.find((w) => w.weekday === d.weekday);
             const isToday = d.weekday === weekday;
-            const fg = isToday ? theme.onAccent : plan ? theme.text : theme.textMuted;
+            const fg = isToday ? colors.onAccent : plan ? colors.text : colors.textMuted;
             return (
               <Pressable
                 key={d.weekday}
@@ -186,8 +186,8 @@ export default function TrainScreen() {
                 style={[
                   styles.day,
                   isToday
-                    ? { backgroundColor: theme.accent }
-                    : { borderColor: theme.line, borderWidth: 1, backgroundColor: plan ? theme.surface : 'transparent' },
+                    ? { backgroundColor: colors.accent }
+                    : { borderColor: colors.line, borderWidth: 1, backgroundColor: plan ? colors.surface : 'transparent' },
                 ]}>
                 <ThemedText style={[styles.dayShort, { color: fg }]}>{d.short.slice(0, 1)}</ThemedText>
                 <ThemedText style={[styles.dayTag, { color: fg }]} numberOfLines={1}>

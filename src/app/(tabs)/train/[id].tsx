@@ -1,6 +1,7 @@
 import { asc, eq } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useTheme } from 'oev-design-system';
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
@@ -21,14 +22,13 @@ import {
   weekdayFromRef,
   type SetRow,
 } from '@/features/training/repo';
-import { useTheme } from '@/hooks/use-theme';
 import { dayLabel } from '@/lib/date';
 
 type LastTime = { date: string; sets: LoggedSet[] } | null;
 
 /** One workout: log sets per exercise, with the plan's target and last time's sets as a guide. */
 export default function WorkoutScreen() {
-  const theme = useTheme();
+  const { colors } = useTheme();
   const id = Number(useLocalSearchParams<{ id: string }>().id);
 
   const { data: sessionRows } = useLiveQuery(userDb.select().from(workoutSession).where(eq(workoutSession.id, id)), [id]);
@@ -148,9 +148,9 @@ export default function WorkoutScreen() {
               onChangeText={setNewName}
               onSubmitEditing={addExercise}
               placeholder="Add another exercise"
-              placeholderTextColor={theme.textMuted}
+              placeholderTextColor={colors.textMuted}
               returnKeyType="done"
-              style={[styles.input, styles.flex, { color: theme.text, backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }]}
+              style={[styles.input, styles.flex, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1 }]}
             />
             <Pressable onPress={addExercise} hitSlop={8}>
               <ThemedText type="linkPrimary">Add</ThemedText>
@@ -177,12 +177,12 @@ function ExerciseCard(props: {
   readOnly: boolean;
 }) {
   const { sessionId, name, planned, sets, lastTime, readOnly } = props;
-  const theme = useTheme();
+  const { colors } = useTheme();
   // null = follow the suggestion; once Adi types, keep what he typed until the set is logged.
   const [input, setInput] = useState<{ reps: string; weight: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const shown = input ?? nextSetPrefill(sets, lastTime?.sets ?? [], planned);
-  const inputStyle = [styles.input, styles.flex, { color: theme.text, backgroundColor: theme.background, borderColor: theme.line, borderWidth: 1 }];
+  const inputStyle = [styles.input, styles.flex, { color: colors.text, backgroundColor: colors.background, borderColor: colors.line, borderWidth: 1 }];
 
   async function add() {
     const parsed = parseSet(shown.reps, shown.weight);
@@ -203,7 +203,7 @@ function ExerciseCard(props: {
   }
 
   return (
-    <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }]}>
+    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1 }]}>
       <View style={styles.inputRow}>
         <ThemedText type="smallBold" style={styles.flex} numberOfLines={1}>
           {name}
@@ -235,7 +235,7 @@ function ExerciseCard(props: {
               onChangeText={(reps) => setInput({ ...shown, reps })}
               keyboardType="number-pad"
               placeholder="reps"
-              placeholderTextColor={theme.textMuted}
+              placeholderTextColor={colors.textMuted}
               selectTextOnFocus
               style={inputStyle}
             />
@@ -247,12 +247,12 @@ function ExerciseCard(props: {
               onChangeText={(weight) => setInput({ ...shown, weight })}
               keyboardType="decimal-pad"
               placeholder="kg"
-              placeholderTextColor={theme.textMuted}
+              placeholderTextColor={colors.textMuted}
               selectTextOnFocus
               style={inputStyle}
             />
-            <Pressable onPress={add} style={[styles.addSet, { backgroundColor: theme.accent }]} accessibilityLabel={`Log set for ${name}`}>
-              <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
+            <Pressable onPress={add} style={[styles.addSet, { backgroundColor: colors.accent }]} accessibilityLabel={`Log set for ${name}`}>
+              <ThemedText type="smallBold" style={{ color: colors.onAccent }}>
                 Log set
               </ThemedText>
             </Pressable>

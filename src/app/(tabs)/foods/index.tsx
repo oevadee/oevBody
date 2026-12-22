@@ -1,5 +1,6 @@
 import { Link, useLocalSearchParams, type Href } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
+import { useTheme } from 'oev-design-system';
 import { useEffect, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, TextInput } from 'react-native';
 
@@ -9,7 +10,6 @@ import { BottomTabInset, Spacing } from '@/constants/theme';
 import { parseFoodKey } from '@/features/diet/food-ref';
 import { searchLoggable, type FoodHit } from '@/features/diet/foods';
 import { MEAL_LABELS, isMeal } from '@/features/diet/meals';
-import { useTheme } from '@/hooks/use-theme';
 
 /** Where a hit opens. Recipes have their own detail screen; everything else the food page. */
 function hrefFor(hit: FoodHit, params: { meal?: string; date?: string }): Href {
@@ -20,7 +20,7 @@ function hrefFor(hit: FoodHit, params: { meal?: string; date?: string }): Href {
 
 export default function FoodSearchScreen() {
   const db = useSQLiteContext();
-  const theme = useTheme();
+  const { colors } = useTheme();
   // Set when opened from Today's "+ Add" for a meal; passed on to the food page.
   const { meal, date } = useLocalSearchParams<{ meal?: string; date?: string }>();
   const passOn = { ...(meal ? { meal } : {}), ...(date ? { date } : {}) };
@@ -59,11 +59,11 @@ export default function FoodSearchScreen() {
               value={query}
               onChangeText={setQuery}
               placeholder="Search foods, e.g. twaróg"
-              placeholderTextColor={theme.textMuted}
+              placeholderTextColor={colors.textMuted}
               autoCorrect={false}
               autoFocus={isMeal(meal)}
               clearButtonMode="while-editing"
-              style={[styles.input, { color: theme.text, backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }]}
+              style={[styles.input, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1 }]}
             />
           </>
         }

@@ -1,5 +1,6 @@
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
+import { useTheme } from 'oev-design-system';
 import { useCallback, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -9,14 +10,13 @@ import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { loadRecipeTotals, type LoadedRecipe } from '@/features/diet/foods';
 import { deleteRecipe } from '@/features/recipes/repo';
-import { useTheme } from '@/hooks/use-theme';
 
 /** Recipe page: per-serving macros, ingredients, Log (opens the shared food page), Edit and Delete. */
 export default function RecipeScreen() {
   // meal/date arrive when opened from Today's "+ Add"; they're passed on to the food page.
   const { id, meal, date } = useLocalSearchParams<{ id: string; meal?: string; date?: string }>();
   const db = useSQLiteContext();
-  const theme = useTheme();
+  const { colors } = useTheme();
   const [data, setData] = useState<LoadedRecipe | null>(null);
 
   // Reload on focus so changes made in the editor show up.
@@ -78,12 +78,12 @@ export default function RecipeScreen() {
               params: { key: `recipe:${id}`, ...(meal ? { meal } : {}), ...(date ? { date } : {}) },
             })
           }
-          style={[styles.button, { backgroundColor: theme.line }]}>
+          style={[styles.button, { backgroundColor: colors.line }]}>
           <ThemedText type="smallBold">Log this recipe</ThemedText>
         </Pressable>
         <Pressable
           onPress={() => router.push({ pathname: '/recipe-edit', params: { id } })}
-          style={[styles.button, { backgroundColor: theme.surface }]}>
+          style={[styles.button, { backgroundColor: colors.surface }]}>
           <ThemedText type="smallBold">Edit recipe</ThemedText>
         </Pressable>
         <Pressable onPress={confirmDelete} style={styles.button}>

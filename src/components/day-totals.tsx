@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useTheme } from 'oev-design-system';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ProgressRing } from '@/components/progress-ring';
@@ -7,7 +8,6 @@ import { Spacing } from '@/constants/theme';
 import type { Macros } from '@/features/food/macros';
 import { useDailyTarget } from '@/features/targets/store';
 import { progressAgainst, type MacroKey } from '@/features/targets/targets';
-import { useTheme } from '@/hooks/use-theme';
 
 const MACROS: { key: Exclude<MacroKey, 'kcal'>; label: string }[] = [
   { key: 'proteinG', label: 'Protein' },
@@ -20,7 +20,7 @@ const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
 /** The day's card on Today: a kcal ring and protein / carbs / fat bars. Tap it to edit targets. */
 export function DayTotals({ totals, date }: { totals: Macros; date: string }) {
   const target = useDailyTarget(date);
-  const theme = useTheme();
+  const { colors } = useTheme();
   const progress = target ? progressAgainst(totals, target) : null;
   const kcal = progress?.find((p) => p.key === 'kcal');
   const kcalOver = !!kcal && kcal.remaining < 0;
@@ -29,8 +29,8 @@ export function DayTotals({ totals, date }: { totals: Macros; date: string }) {
     <Pressable
       onPress={() => router.push('/targets')}
       accessibilityLabel={target ? 'Edit daily targets' : 'Set daily targets'}
-      style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line }]}>
-      <ProgressRing size={112} stroke={10} ratio={kcal?.ratio ?? 0} color={kcalOver ? theme.danger : theme.accent} track={theme.line}>
+      style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+      <ProgressRing size={112} stroke={10} ratio={kcal?.ratio ?? 0} color={kcalOver ? colors.danger : colors.accent} track={colors.line}>
         <ThemedText style={styles.ringValue}>{fmt(kcal ? Math.abs(kcal.remaining) : totals.kcal)}</ThemedText>
         <ThemedText type="small" themeColor={kcalOver ? 'danger' : 'textMuted'} style={styles.ringLabel}>
           {!kcal ? 'kcal eaten' : kcalOver ? 'kcal over' : 'kcal left'}
@@ -58,10 +58,10 @@ export function DayTotals({ totals, date }: { totals: Macros; date: string }) {
                   {p ? `${fmt(p.eaten)} / ${fmt(p.target)} g` : `${fmt(totals[m.key])} g`}
                 </ThemedText>
               </View>
-              <View style={[styles.track, { backgroundColor: theme.line }]}>
+              <View style={[styles.track, { backgroundColor: colors.line }]}>
                 {p && (
                   <View
-                    style={[styles.fill, { width: `${Math.min(p.ratio, 1) * 100}%`, backgroundColor: over ? theme.danger : theme.accent }]}
+                    style={[styles.fill, { width: `${Math.min(p.ratio, 1) * 100}%`, backgroundColor: over ? colors.danger : colors.accent }]}
                   />
                 )}
               </View>

@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
+import { useTheme } from 'oev-design-system';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
@@ -14,7 +15,6 @@ import { logEstimatedFoods } from '@/features/diet/repo';
 import { sumMacros } from '@/features/food/macros';
 import { estimateFromPhoto } from '@/features/photo/client';
 import { draftMacros, draftsToLog, toDrafts, type PhotoItemDraft } from '@/features/photo/estimate';
-import { useTheme } from '@/hooks/use-theme';
 import { dayKey, isDayKey } from '@/lib/date';
 
 /** Longest side sent to Claude. Smaller photo = fewer tokens; 1024 px is plenty to tell foods apart. */
@@ -30,7 +30,7 @@ async function toJpegBase64(asset: ImagePicker.ImagePickerAsset): Promise<string
 
 /** Modal: take or pick a meal photo, let Claude estimate it, then check amounts and log. */
 export default function PhotoLogScreen() {
-  const theme = useTheme();
+  const { colors } = useTheme();
   const params = useLocalSearchParams<{ meal?: string; date?: string }>();
   const date = isDayKey(params.date) ? params.date : dayKey();
   const [meal, setMeal] = useState<Meal>(isMeal(params.meal) ? params.meal : defaultMeal());
@@ -83,7 +83,7 @@ export default function PhotoLogScreen() {
 
   const included = drafts?.filter((d) => d.include) ?? [];
   const total = sumMacros(included.map(draftMacros));
-  const input = [styles.input, { color: theme.text, backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }];
+  const input = [styles.input, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1 }];
 
   return (
     <ThemedView style={styles.container}>
@@ -94,7 +94,7 @@ export default function PhotoLogScreen() {
           value={note}
           onChangeText={setNote}
           placeholder="Optional note, e.g. fried in butter, 2 eggs"
-          placeholderTextColor={theme.textMuted}
+          placeholderTextColor={colors.textMuted}
           accessibilityLabel="Note for the estimate"
           style={input}
         />
@@ -124,7 +124,7 @@ export default function PhotoLogScreen() {
         {drafts?.map((d, i) => {
           const m = draftMacros(d);
           return (
-            <View key={i} style={[styles.item, { borderTopColor: theme.surface, opacity: d.include ? 1 : 0.4 }]}>
+            <View key={i} style={[styles.item, { borderTopColor: colors.surface, opacity: d.include ? 1 : 0.4 }]}>
               <View style={styles.row}>
                 <Pressable
                   accessibilityRole="checkbox"
@@ -170,14 +170,14 @@ export default function PhotoLogScreen() {
 }
 
 function Button({ label, onPress, disabled, primary }: { label: string; onPress: () => void; disabled?: boolean; primary?: boolean }) {
-  const theme = useTheme();
+  const { colors } = useTheme();
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
-      style={[styles.button, { backgroundColor: primary ? theme.accent : theme.surface, opacity: disabled ? 0.5 : 1 }]}>
-      <ThemedText type="smallBold" style={{ color: primary ? theme.onAccent : theme.text }}>
+      style={[styles.button, { backgroundColor: primary ? colors.accent : colors.surface, opacity: disabled ? 0.5 : 1 }]}>
+      <ThemedText type="smallBold" style={{ color: primary ? colors.onAccent : colors.text }}>
         {label}
       </ThemedText>
     </Pressable>

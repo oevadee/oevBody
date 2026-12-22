@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useTheme } from 'oev-design-system';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View, type KeyboardTypeOptions } from 'react-native';
 
@@ -9,11 +10,10 @@ import { EMPTY_FORM, validateCustomFood, type CustomFoodForm, type FormErrors } 
 import { customFoodKey } from '@/features/diet/food-ref';
 import { createCustomFood } from '@/features/diet/repo';
 import { kcalFromMacrosHint } from '@/features/diet/kcal-hint';
-import { useTheme } from '@/hooks/use-theme';
 
 /** Modal: add a food by hand from its label (values per 100 g or 100 ml). */
 export default function NewFoodScreen() {
-  const theme = useTheme();
+  const { colors } = useTheme();
   const [form, setForm] = useState<CustomFoodForm>(EMPTY_FORM);
   const [errors, setErrors] = useState<FormErrors>({});
   const set = (field: keyof CustomFoodForm) => (value: string) => setForm((f) => ({ ...f, [field]: value }));
@@ -39,7 +39,7 @@ export default function NewFoodScreen() {
         onChangeText={set(key)}
         keyboardType={keyboardType}
         accessibilityLabel={label}
-        style={[styles.input, { color: theme.text, backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }]}
+        style={[styles.input, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1 }]}
       />
       {errors[key] ? (
         <ThemedText type="small" themeColor="danger">
@@ -67,8 +67,8 @@ export default function NewFoodScreen() {
               onPress={() => setForm((f) => ({ ...f, basis: b }))}
               accessibilityRole="radio"
               accessibilityState={{ selected: form.basis === b }}
-              style={[styles.chip, { backgroundColor: form.basis === b ? theme.accent : theme.surface }]}>
-              <ThemedText type="small" style={{ color: form.basis === b ? theme.onAccent : theme.text }}>
+              style={[styles.chip, { backgroundColor: form.basis === b ? colors.accent : colors.surface }]}>
+              <ThemedText type="small" style={{ color: form.basis === b ? colors.onAccent : colors.text }}>
                 {b}
               </ThemedText>
             </Pressable>
@@ -85,8 +85,8 @@ export default function NewFoodScreen() {
           </ThemedText>
         ) : null}
 
-        <Pressable onPress={save} accessibilityRole="button" style={[styles.button, { backgroundColor: theme.accent }]}>
-          <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
+        <Pressable onPress={save} accessibilityRole="button" style={[styles.button, { backgroundColor: colors.accent }]}>
+          <ThemedText type="smallBold" style={{ color: colors.onAccent }}>
             Save food
           </ThemedText>
         </Pressable>

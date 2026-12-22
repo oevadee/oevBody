@@ -2,6 +2,7 @@ import { eq } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
+import { useTheme } from 'oev-design-system';
 import { useEffect } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -15,7 +16,6 @@ import { mealLog } from '@/db/user/schema';
 import { groupByMeal, MEAL_ICONS, MEAL_LABELS, mealSummary, type Meal } from '@/features/diet/meals';
 import { sumMacros } from '@/features/food/macros';
 import { hasSeenOnboarding } from '@/features/onboarding/store';
-import { useTheme } from '@/hooks/use-theme';
 import { addDays, dayKey, dayLabel, isDayKey, parseDayKey } from '@/lib/date';
 
 type Entry = typeof mealLog.$inferSelect;
@@ -26,7 +26,7 @@ export default function TodayScreen() {
   const params = useLocalSearchParams<{ date?: string }>();
   const today = dayKey();
   const date = isDayKey(params.date) ? params.date : today;
-  const theme = useTheme();
+  const { colors } = useTheme();
 
   // First launch: walk through the app once.
   useEffect(() => {
@@ -59,8 +59,8 @@ export default function TodayScreen() {
             <Pressable
               accessibilityLabel="Settings"
               onPress={() => router.push('/settings')}
-              style={[styles.gear, { backgroundColor: theme.surface }]}>
-              <SymbolView name="gearshape" size={22} tintColor={theme.accentText} />
+              style={[styles.gear, { backgroundColor: colors.surface }]}>
+              <SymbolView name="gearshape" size={22} tintColor={colors.accentText} />
             </Pressable>
           </View>
 
@@ -78,17 +78,17 @@ export default function TodayScreen() {
 }
 
 function RoundButton({ label, icon, onPress }: { label: string; icon: 'chevron.left' | 'chevron.right'; onPress: () => void }) {
-  const theme = useTheme();
+  const { colors } = useTheme();
   return (
-    <Pressable accessibilityLabel={label} hitSlop={6} onPress={onPress} style={[styles.round, { backgroundColor: theme.surface }]}>
-      <SymbolView name={icon} size={14} weight="bold" tintColor={theme.accentText} />
+    <Pressable accessibilityLabel={label} hitSlop={6} onPress={onPress} style={[styles.round, { backgroundColor: colors.surface }]}>
+      <SymbolView name={icon} size={14} weight="bold" tintColor={colors.accentText} />
     </Pressable>
   );
 }
 
 /** One meal as a tile: tap it to add food or see what's logged. */
 function MealTile({ meal, date, items }: { meal: Meal; date: string; items: Entry[] }) {
-  const theme = useTheme();
+  const { colors } = useTheme();
   const label = MEAL_LABELS[meal];
   const summary = mealSummary(items);
   const kcal = sumMacros(items).kcal;
@@ -97,10 +97,10 @@ function MealTile({ meal, date, items }: { meal: Meal; date: string; items: Entr
     <Pressable
       onPress={() => router.push({ pathname: '/meal', params: { meal, date } })}
       accessibilityLabel={`${label}, ${items.length ? `${kcal} kcal, ${summary.count}` : 'nothing logged'}`}
-      style={({ pressed }) => [styles.tile, { backgroundColor: theme.surface, borderColor: theme.line, opacity: pressed ? 0.85 : 1 }]}>
+      style={({ pressed }) => [styles.tile, { backgroundColor: colors.surface, borderColor: colors.line, opacity: pressed ? 0.85 : 1 }]}>
       <View style={styles.tileTop}>
-        <View style={[styles.tileIcon, { backgroundColor: theme.line }]}>
-          <SymbolView name={MEAL_ICONS[meal]} size={20} tintColor={theme.accentText} />
+        <View style={[styles.tileIcon, { backgroundColor: colors.line }]}>
+          <SymbolView name={MEAL_ICONS[meal]} size={20} tintColor={colors.accentText} />
         </View>
         <ThemedText themeColor="textMuted" style={styles.tileCount}>
           {summary.count}

@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useTheme } from 'oev-design-system';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
@@ -9,11 +10,10 @@ import { Spacing } from '@/constants/theme';
 import { profileLine, type CoachReply } from '@/features/coach/coach';
 import { askCoach, coachConfigured } from '@/features/coach/client';
 import { acceptCoachPlan, buildCoachRequest, resetCoachProfile, useCoachProfile } from '@/features/coach/repo';
-import { useTheme } from '@/hooks/use-theme';
 
 /** Ask the coach to adjust the plan, review its answer, then replace the weekly plan with it. */
 export default function CoachScreen() {
-  const theme = useTheme();
+  const { colors } = useTheme();
   const profile = useCoachProfile();
   const [request, setRequest] = useState('');
   const [busy, setBusy] = useState(false);
@@ -69,7 +69,7 @@ export default function CoachScreen() {
             The coach isn’t connected on this build yet. See “AI coach” in the README.
           </ThemedText>
         )}
-        <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }]}>
+        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1 }]}>
           <ThemedText type="smallBold">{profile.goal}</ThemedText>
           <ThemedText type="small" themeColor="textMuted">
             {profileLine(profile)}
@@ -85,20 +85,20 @@ export default function CoachScreen() {
             value={request}
             onChangeText={(t) => (setRequest(t), setError(null))}
             placeholder="e.g. More shoulders, my knee hurts on squats, only 45 min on Fridays. Leave empty for next week’s progression."
-            placeholderTextColor={theme.textMuted}
+            placeholderTextColor={colors.textMuted}
             multiline
-            style={[styles.input, { color: theme.text, backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }]}
+            style={[styles.input, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1 }]}
           />
         </View>
         <ThemedText type="small" themeColor="textMuted">
           The coach also reads your current plan and the last 4 weeks of logged sets.
         </ThemedText>
 
-        <Pressable onPress={ask} disabled={busy} style={[styles.button, { backgroundColor: theme.accent }]}>
+        <Pressable onPress={ask} disabled={busy} style={[styles.button, { backgroundColor: colors.accent }]}>
           {busy ? (
-            <ActivityIndicator color={theme.onAccent} />
+            <ActivityIndicator color={colors.onAccent} />
           ) : (
-            <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
+            <ThemedText type="smallBold" style={{ color: colors.onAccent }}>
               {reply ? 'Ask again' : 'Ask coach'}
             </ThemedText>
           )}
@@ -113,8 +113,8 @@ export default function CoachScreen() {
           <>
             {reply.summary ? <ThemedText>{reply.summary}</ThemedText> : null}
             <CoachPlanPreview reply={reply} />
-            <Pressable onPress={accept} style={[styles.button, { backgroundColor: theme.accent }]}>
-              <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
+            <Pressable onPress={accept} style={[styles.button, { backgroundColor: colors.accent }]}>
+              <ThemedText type="smallBold" style={{ color: colors.onAccent }}>
                 Use this plan
               </ThemedText>
             </Pressable>

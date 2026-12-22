@@ -1,4 +1,5 @@
 import { router, Stack } from 'expo-router';
+import { useTheme } from 'oev-design-system';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
@@ -8,7 +9,6 @@ import { Spacing } from '@/constants/theme';
 import { saveDailyTarget, useDailyTarget } from '@/features/targets/store';
 import { kcalFromMacros, parseTargetForm, targetToForm, type MacroKey, type TargetForm } from '@/features/targets/targets';
 import type { Macros } from '@/features/food/macros';
-import { useTheme } from '@/hooks/use-theme';
 
 const FIELDS: { key: MacroKey; label: string; unit: string }[] = [
   { key: 'kcal', label: 'Calories', unit: 'kcal' },
@@ -25,7 +25,7 @@ export default function TargetsScreen() {
 }
 
 function TargetsForm({ initial }: { initial: Macros | undefined }) {
-  const theme = useTheme();
+  const { colors } = useTheme();
   const [form, setForm] = useState<TargetForm>(() => targetToForm(initial));
   const [errors, setErrors] = useState<Partial<Record<MacroKey, string>>>({});
 
@@ -76,9 +76,9 @@ function TargetsForm({ initial }: { initial: Macros | undefined }) {
                 }}
                 keyboardType="decimal-pad"
                 placeholder="0"
-                placeholderTextColor={theme.textMuted}
+                placeholderTextColor={colors.textMuted}
                 selectTextOnFocus
-                style={[styles.input, { color: theme.text, backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }]}
+                style={[styles.input, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1 }]}
               />
               <ThemedText style={styles.unit}>{f.unit}</ThemedText>
             </View>

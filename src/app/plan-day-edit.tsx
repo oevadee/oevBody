@@ -1,4 +1,5 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useTheme } from 'oev-design-system';
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
@@ -7,11 +8,10 @@ import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { EMPTY_EXERCISE, exerciseToForm, parsePlanDay, weekdayName, type ExerciseForm } from '@/features/training/plan';
 import { deletePlanDay, getPlanDay, savePlanDay } from '@/features/training/repo';
-import { useTheme } from '@/hooks/use-theme';
 
 /** Edit the workout for one weekday: a name plus exercises with target sets × reps @ weight. */
 export default function PlanDayEditScreen() {
-  const theme = useTheme();
+  const { colors } = useTheme();
   const weekday = Number(useLocalSearchParams<{ weekday: string }>().weekday);
   const [loaded, setLoaded] = useState(false);
   const [exists, setExists] = useState(false);
@@ -30,7 +30,7 @@ export default function PlanDayEditScreen() {
     });
   }, [weekday]);
 
-  const inputStyle = [styles.input, { color: theme.text, backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }];
+  const inputStyle = [styles.input, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1 }];
 
   async function save() {
     const parsed = parsePlanDay(title, rows);
@@ -90,19 +90,19 @@ export default function PlanDayEditScreen() {
               setError(null);
             }}
             placeholder="e.g. Push, Legs, Full body"
-            placeholderTextColor={theme.textMuted}
+            placeholderTextColor={colors.textMuted}
             style={inputStyle}
           />
         </View>
 
         {rows.map((r, i) => (
-          <View key={i} style={[styles.exercise, { borderColor: theme.line }]}>
+          <View key={i} style={[styles.exercise, { borderColor: colors.line }]}>
             <View style={styles.rowHeader}>
               <TextInput
                 value={r.name}
                 onChangeText={(name) => update(i, { name })}
                 placeholder={`Exercise ${i + 1}, e.g. Bench press`}
-                placeholderTextColor={theme.textMuted}
+                placeholderTextColor={colors.textMuted}
                 style={[inputStyle, styles.flex]}
               />
               <Pressable onPress={() => move(i, -1)} hitSlop={6} accessibilityLabel="Move up" disabled={i === 0}>

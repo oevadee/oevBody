@@ -1,18 +1,18 @@
+import { useTheme } from 'oev-design-system';
 import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import type { CoachReply } from '@/features/coach/coach';
 import { formatTarget, weekdayName } from '@/features/training/plan';
-import { useTheme } from '@/hooks/use-theme';
 
 /** The coach's proposed week, one card per training day. */
 export function CoachPlanPreview({ reply }: { reply: CoachReply }) {
-  const theme = useTheme();
+  const { colors } = useTheme();
   return (
     <>
       {reply.days.map((d) => (
-        <View key={d.weekday} style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }]}>
+        <View key={d.weekday} style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1 }]}>
           <ThemedText type="smallBold" themeColor="textMuted">
             {weekdayName(d.weekday).toUpperCase()} · {d.title}
           </ThemedText>

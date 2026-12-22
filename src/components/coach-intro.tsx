@@ -1,4 +1,5 @@
 import { SymbolView } from 'expo-symbols';
+import { useTheme } from 'oev-design-system';
 import { useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -23,7 +24,6 @@ import { askCoach, coachConfigured } from '@/features/coach/client';
 import { chatPadding } from '@/features/coach/chat-layout';
 import { acceptCoachPlan, buildCoachRequest } from '@/features/coach/repo';
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
-import { useTheme } from '@/hooks/use-theme';
 
 interface Bubble {
   from: 'coach' | 'me';
@@ -37,7 +37,7 @@ type Phase = 'asking' | 'planning' | 'plan' | 'failed';
  * then writes the first weekly plan. Accepting it shows the normal training view.
  */
 export function CoachIntro() {
-  const theme = useTheme();
+  const { colors } = useTheme();
   const scroll = useRef<ScrollViewInstance>(null);
   const root = useRef<HostInstance>(null);
   const insets = useSafeAreaInsets();
@@ -140,15 +140,15 @@ export function CoachIntro() {
             key={i}
             style={[
               styles.bubble,
-              b.from === 'coach' ? [styles.coach, { backgroundColor: theme.surface }] : [styles.me, { backgroundColor: theme.accent }],
+              b.from === 'coach' ? [styles.coach, { backgroundColor: colors.surface }] : [styles.me, { backgroundColor: colors.accent }],
             ]}>
-            <ThemedText style={b.from === 'me' ? { color: theme.onAccent } : undefined}>{b.text}</ThemedText>
+            <ThemedText style={b.from === 'me' ? { color: colors.onAccent } : undefined}>{b.text}</ThemedText>
           </View>
         ))}
         {phase === 'asking' && current.chips && (
           <View style={styles.chips}>
             {current.chips.map((c) => (
-              <Pressable key={c} onPress={() => send(c)} style={[styles.chip, { backgroundColor: theme.surface, borderColor: theme.line }]}>
+              <Pressable key={c} onPress={() => send(c)} style={[styles.chip, { backgroundColor: colors.surface, borderColor: colors.line }]}>
                 <ThemedText type="smallBold" themeColor="accentText">
                   {c}
                 </ThemedText>
@@ -158,8 +158,8 @@ export function CoachIntro() {
         )}
         {phase === 'planning' && <ActivityIndicator style={styles.coach} />}
         {phase === 'failed' && (
-          <Pressable onPress={() => writePlan(answers as CoachProfile)} style={[styles.button, { backgroundColor: theme.accent }]}>
-            <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
+          <Pressable onPress={() => writePlan(answers as CoachProfile)} style={[styles.button, { backgroundColor: colors.accent }]}>
+            <ThemedText type="smallBold" style={{ color: colors.onAccent }}>
               Try again
             </ThemedText>
           </Pressable>
@@ -167,8 +167,8 @@ export function CoachIntro() {
         {phase === 'plan' && reply && (
           <>
             <CoachPlanPreview reply={reply} />
-            <Pressable onPress={start} disabled={saving} style={[styles.button, { backgroundColor: theme.accent }]}>
-              <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
+            <Pressable onPress={start} disabled={saving} style={[styles.button, { backgroundColor: colors.accent }]}>
+              <ThemedText type="smallBold" style={{ color: colors.onAccent }}>
                 Start training with this plan
               </ThemedText>
             </Pressable>
@@ -185,19 +185,19 @@ export function CoachIntro() {
           style={[
             styles.inputArea,
             {
-              borderColor: theme.line,
-              backgroundColor: theme.background,
+              borderColor: colors.line,
+              backgroundColor: colors.background,
               paddingBottom: inputPadding,
             },
           ]}>
           <View style={styles.progressRow}>
-            <View style={[styles.progressTrack, { backgroundColor: theme.line }]}>
+            <View style={[styles.progressTrack, { backgroundColor: colors.line }]}>
               <View
                 style={[
                   styles.progressFill,
                   {
                     width: `${progress * 100}%`,
-                    backgroundColor: theme.accent,
+                    backgroundColor: colors.accent,
                   },
                 ]}
               />
@@ -212,16 +212,16 @@ export function CoachIntro() {
               onChangeText={setText}
               onSubmitEditing={() => send()}
               placeholder={current.placeholder}
-              placeholderTextColor={theme.textMuted}
+              placeholderTextColor={colors.textMuted}
               keyboardType={current.keyboard}
               returnKeyType="send"
               autoFocus
               style={[
                 styles.input,
                 {
-                  color: theme.text,
-                  backgroundColor: theme.surface,
-                  borderColor: theme.line,
+                  color: colors.text,
+                  backgroundColor: colors.surface,
+                  borderColor: colors.line,
                   borderWidth: 1,
                 },
               ]}
@@ -229,9 +229,9 @@ export function CoachIntro() {
             <Pressable
               onPress={() => send()}
               hitSlop={8}
-              style={[styles.send, { backgroundColor: theme.accent }]}
+              style={[styles.send, { backgroundColor: colors.accent }]}
               accessibilityLabel="Send">
-              <SymbolView name="arrow.up" size={18} weight="bold" tintColor={theme.onAccent} />
+              <SymbolView name="arrow.up" size={18} weight="bold" tintColor={colors.onAccent} />
             </Pressable>
           </View>
         </View>

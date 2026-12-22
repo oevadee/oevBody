@@ -2,13 +2,13 @@ import * as ImagePicker from 'expo-image-picker';
 import { useKeepAwake } from 'expo-keep-awake';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as Speech from 'expo-speech';
+import { paletteFor, useTheme } from 'oev-design-system';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
-import { paletteFor, Spacing } from '@/constants/theme';
-import { useAppearance } from '@/features/appearance/provider';
+import { Spacing } from '@/constants/theme';
 import { FAULT_CUES, INITIAL_SQUAT, repCue, stepSquat, type SquatState } from '@/features/form-check/squat';
 import { parseSet } from '@/features/training/plan';
 import { logSet } from '@/features/training/repo';
@@ -26,7 +26,7 @@ function say(text: string) {
 export default function FormCheckScreen() {
   useKeepAwake();
   // The camera view is always dark, so use the dark version of the chosen theme.
-  const cam = paletteFor(useAppearance().theme, 'dark');
+  const cam = paletteFor(useTheme().accentTheme, 'dark');
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ sessionId?: string; exercise?: string; weight?: string }>();
   const sessionId = Number(params.sessionId);

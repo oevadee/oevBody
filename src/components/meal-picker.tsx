@@ -1,12 +1,12 @@
+import { useTheme } from 'oev-design-system';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { MEAL_LABELS, MEALS, type Meal } from '@/features/diet/meals';
-import { useTheme } from '@/hooks/use-theme';
 
 export function MealPicker({ value, onChange }: { value: Meal; onChange: (meal: Meal) => void }) {
-  const theme = useTheme();
+  const { colors } = useTheme();
   return (
     <View style={styles.row} accessibilityRole="radiogroup">
       {MEALS.map((meal) => {
@@ -17,8 +17,8 @@ export function MealPicker({ value, onChange }: { value: Meal; onChange: (meal: 
             accessibilityRole="radio"
             accessibilityState={{ selected }}
             onPress={() => onChange(meal)}
-            style={[styles.chip, { backgroundColor: selected ? theme.accent : theme.surface }]}>
-            <ThemedText type="small" style={{ color: selected ? theme.onAccent : theme.text }}>
+            style={[styles.chip, { backgroundColor: selected ? colors.accent : colors.surface }]}>
+            <ThemedText type="small" style={{ color: selected ? colors.onAccent : colors.text }}>
               {MEAL_LABELS[meal]}
             </ThemedText>
           </Pressable>

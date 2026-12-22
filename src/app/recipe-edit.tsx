@@ -1,5 +1,6 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
+import { useTheme } from 'oev-design-system';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
@@ -11,14 +12,13 @@ import { loadRecipeTotals, resolveFood, searchLoggable, type FoodHit } from '@/f
 import { addItem, EMPTY_RECIPE_FORM, formToDraft, formTotals, rawWeight, type EditorForm } from '@/features/recipes/editor';
 import { ingredientGrams } from '@/features/recipes/macros';
 import { saveRecipe, validateRecipe } from '@/features/recipes/repo';
-import { useTheme } from '@/hooks/use-theme';
 
 /** Modal: create a recipe, or edit one when opened with ?id=. */
 export default function RecipeEditScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const recipeId = id ? Number(id) : undefined;
   const db = useSQLiteContext();
-  const theme = useTheme();
+  const { colors } = useTheme();
   const [form, setForm] = useState<EditorForm>(EMPTY_RECIPE_FORM);
   const [errors, setErrors] = useState<string[]>([]);
   const [query, setQuery] = useState('');
@@ -75,7 +75,7 @@ export default function RecipeEditScreen() {
   };
 
   const totals = formTotals(form);
-  const inputStyle = [styles.input, { color: theme.text, backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }];
+  const inputStyle = [styles.input, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: 1 }];
 
   return (
     <ThemedView style={styles.container}>
@@ -114,7 +114,7 @@ export default function RecipeEditScreen() {
           value={query}
           onChangeText={setQuery}
           placeholder="Add ingredient, e.g. płatki owsiane"
-          placeholderTextColor={theme.textMuted}
+          placeholderTextColor={colors.textMuted}
           autoCorrect={false}
           clearButtonMode="while-editing"
           style={inputStyle}
@@ -144,7 +144,7 @@ export default function RecipeEditScreen() {
               value={form.totalGrams}
               onChangeText={(totalGrams) => setForm((f) => ({ ...f, totalGrams }))}
               placeholder={String(rawWeight(form))}
-              placeholderTextColor={theme.textMuted}
+              placeholderTextColor={colors.textMuted}
               keyboardType="decimal-pad"
               accessibilityLabel="Finished weight in grams"
               style={inputStyle}
@@ -168,8 +168,8 @@ export default function RecipeEditScreen() {
           </ThemedText>
         ))}
 
-        <Pressable onPress={save} accessibilityRole="button" style={[styles.button, { backgroundColor: theme.accent }]}>
-          <ThemedText type="smallBold" style={{ color: theme.onAccent }}>
+        <Pressable onPress={save} accessibilityRole="button" style={[styles.button, { backgroundColor: colors.accent }]}>
+          <ThemedText type="smallBold" style={{ color: colors.onAccent }}>
             Save recipe
           </ThemedText>
         </Pressable>
