@@ -1,4 +1,4 @@
-import { Text, type TextProps } from 'oev-design-system';
+import { Text, type TextProps } from 'oev-design-system/native';
 import { StyleSheet } from 'react-native';
 
 /** A small bold line: the name of a field, or a value next to its caption. */

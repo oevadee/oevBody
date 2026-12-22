@@ -1,5 +1,5 @@
 import { SymbolView } from 'expo-symbols';
-import { Button, Chip, minTouch, radius, spacing, Text, useTheme } from 'oev-design-system';
+import { Button, Chip, minTouch, radius, spacing, Text, useTheme } from 'oev-design-system/native';
 import { useRef, useState } from 'react';
 import {
   ActivityIndicator,

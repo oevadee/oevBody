@@ -2,7 +2,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useKeepAwake } from 'expo-keep-awake';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as Speech from 'expo-speech';
-import { minTouch, paletteFor, palettes, radius, spacing, Text, ThemedInput, useTheme } from 'oev-design-system';
+import { minTouch, paletteFor, palettes, radius, spacing, Text, ThemedInput, useTheme } from 'oev-design-system/native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

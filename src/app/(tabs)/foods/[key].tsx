@@ -1,6 +1,6 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { Button, Chip, Screen, spacing, Text } from 'oev-design-system';
+import { Button, Chip, Screen, spacing, Text } from 'oev-design-system/native';
 import { useEffect, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 

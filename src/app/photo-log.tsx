@@ -3,7 +3,7 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { Button, minTouch, radius, Screen, spacing, Text, useTheme } from 'oev-design-system';
+import { Button, minTouch, radius, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-native';
 

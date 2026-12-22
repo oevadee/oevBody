@@ -1,4 +1,4 @@
-import { Segmented } from 'oev-design-system';
+import { Segmented } from 'oev-design-system/native';
 
 import { MEAL_LABELS, MEALS, type Meal } from '@/features/diet/meals';
 

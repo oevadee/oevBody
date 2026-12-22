@@ -2,7 +2,7 @@ import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationThemeProvider, type Theme } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { Screen, spacing, Text, ThemeProvider, useTheme } from 'oev-design-system';
+import { Screen, spacing, Text, ThemeProvider, useTheme } from 'oev-design-system/native';
 import { useEffect, useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 

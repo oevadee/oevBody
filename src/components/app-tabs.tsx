@@ -1,5 +1,5 @@
 import { NativeTabs } from 'expo-router/native-tabs';
-import { useTheme } from 'oev-design-system';
+import { useTheme } from 'oev-design-system/native';
 
 
 export default function AppTabs() {

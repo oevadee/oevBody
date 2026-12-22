@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { radius, spacing, Text, useTheme } from 'oev-design-system';
+import { radius, spacing, Text, useTheme } from 'oev-design-system/native';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Label } from '@/components/label';

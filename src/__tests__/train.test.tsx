@@ -1,5 +1,5 @@
 import { screen, userEvent } from '@testing-library/react-native';
-import { paletteFor } from 'oev-design-system';
+import { paletteFor } from 'oev-design-system/native';
 import { StyleSheet } from 'react-native';
 
 import TrainScreen from '@/app/(tabs)/train/index';

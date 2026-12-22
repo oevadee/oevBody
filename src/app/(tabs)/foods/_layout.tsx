@@ -1,5 +1,5 @@
 import { router, Stack } from 'expo-router';
-import { Button } from 'oev-design-system';
+import { Button } from 'oev-design-system/native';
 
 export default function FoodsLayout() {
   return (

@@ -1,4 +1,4 @@
-import { radius, spacing, useTheme } from 'oev-design-system';
+import { radius, spacing, useTheme } from 'oev-design-system/native';
 import { StyleSheet, View, type ViewProps } from 'react-native';
 
 /** A group of related content on the surface color. */

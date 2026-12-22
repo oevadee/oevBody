@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Button, Screen, Segmented, spacing, Text } from 'oev-design-system';
+import { Button, Screen, Segmented, spacing, Text } from 'oev-design-system/native';
 import { useState } from 'react';
 import { StyleSheet, View, type KeyboardTypeOptions } from 'react-native';
 

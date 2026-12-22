@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { SymbolView, type SFSymbol } from 'expo-symbols';
-import { Button, minTouch, radius, Screen, spacing, Text, ThemedInput, useTheme } from 'oev-design-system';
+import { Button, minTouch, radius, Screen, spacing, Text, ThemedInput, useTheme } from 'oev-design-system/native';
 import { useRef, useState } from 'react';
 import {
   Alert,

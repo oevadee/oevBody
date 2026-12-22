@@ -1,7 +1,7 @@
 import { asc, eq } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Button, Screen, spacing, Text, useTheme } from 'oev-design-system';
+import { Button, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 

@@ -1,5 +1,5 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Button, IconButton, minTouch, Screen, spacing, Text, useTheme } from 'oev-design-system';
+import { Button, IconButton, minTouch, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
 import { useEffect, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 

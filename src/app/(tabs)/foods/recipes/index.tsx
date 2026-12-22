@@ -1,7 +1,7 @@
 import { desc } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { Link } from 'expo-router';
-import { EmptyState, minTouch, spacing, Text, useTheme } from 'oev-design-system';
+import { EmptyState, minTouch, spacing, Text, useTheme } from 'oev-design-system/native';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 
 import { BottomTabInset } from '@/constants/layout';

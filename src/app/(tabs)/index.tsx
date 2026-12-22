@@ -2,7 +2,7 @@ import { eq } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { IconButton, minTouch, radius, Screen, spacing, Text, useTheme } from 'oev-design-system';
+import { IconButton, minTouch, radius, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 

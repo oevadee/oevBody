@@ -2,7 +2,7 @@ import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { router, Stack } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { Button, IconButton, minTouch, radius, Screen, spacing, Text, useTheme } from 'oev-design-system';
+import { Button, IconButton, minTouch, radius, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Label, SectionLabel } from '@/components/label';

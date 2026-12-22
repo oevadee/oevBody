@@ -1,5 +1,5 @@
 import { render, screen, userEvent } from '@testing-library/react-native';
-import { ThemeProvider } from 'oev-design-system';
+import { ThemeProvider } from 'oev-design-system/native';
 
 import SettingsScreen from '@/app/settings';
 

@@ -1,5 +1,5 @@
 import Storage from 'expo-sqlite/kv-store';
-import type { ThemeStorage } from 'oev-design-system';
+import type { ThemeStorage } from 'oev-design-system/native';
 
 import { parseSettings } from '@/features/appearance/settings';
 

@@ -1,4 +1,4 @@
-import { spacing, Text } from 'oev-design-system';
+import { spacing, Text } from 'oev-design-system/native';
 import { StyleSheet, View } from 'react-native';
 
 import { Card } from '@/components/card';

@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Button, Screen, spacing, Text } from 'oev-design-system';
+import { Button, Screen, spacing, Text } from 'oev-design-system/native';
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 

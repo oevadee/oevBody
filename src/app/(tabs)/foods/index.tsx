@@ -1,6 +1,6 @@
 import { Link, useLocalSearchParams, type Href } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { minTouch, spacing, Text, useTheme } from 'oev-design-system';
+import { minTouch, spacing, Text, useTheme } from 'oev-design-system/native';
 import { useEffect, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 

@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { AccentThemePicker, Button, Screen, Segmented, SettingsCard, spacing, Text, useTheme } from 'oev-design-system';
+import { AccentThemePicker, Button, Screen, Segmented, SettingsCard, spacing, Text, useTheme } from 'oev-design-system/native';
 import { StyleSheet } from 'react-native';
 
 import { APPEARANCES } from '@/features/appearance/settings';
