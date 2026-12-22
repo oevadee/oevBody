@@ -1,26 +1,21 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { SymbolView, type SFSymbol } from 'expo-symbols';
-import { useTheme } from 'oev-design-system';
+import { Button, minTouch, radius, Screen, spacing, Text, ThemedInput, useTheme } from 'oev-design-system';
 import { useRef, useState } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
-  Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   useWindowDimensions,
   View,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
   type ScrollViewInstance,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { Label } from '@/components/label';
 import { markOnboardingSeen } from '@/features/onboarding/store';
 import { saveDailyTarget, useDailyTarget } from '@/features/targets/store';
 import { parseTargetForm, targetToForm, type MacroKey, type TargetForm } from '@/features/targets/targets';
@@ -89,77 +84,67 @@ function Onboarding({ initial }: { initial: TargetForm }) {
   }
 
   return (
-    <ThemedView style={styles.flex}>
-      <SafeAreaView style={styles.flex}>
-        <KeyboardAvoidingView behavior="padding" style={styles.flex}>
-          <View style={styles.top}>
-            {!last && (
-              <Pressable onPress={close} hitSlop={12} accessibilityLabel="Skip the intro">
-                <ThemedText type="smallBold" themeColor="textMuted">
-                  Skip
-                </ThemedText>
-              </Pressable>
-            )}
-          </View>
+    <Screen padded={false} edges={['top', 'left', 'right', 'bottom']}>
+      <KeyboardAvoidingView behavior="padding" style={styles.flex}>
+        <View style={styles.top}>
+          {!last && <Button label="Skip" accessibilityLabel="Skip the intro" variant="quiet" onPress={close} />}
+        </View>
 
-          <ScrollView
-            ref={pager}
-            horizontal
-            pagingEnabled
-            showsHorizontalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-            onMomentumScrollEnd={onScrollEnd}
-            style={styles.flex}>
+        <ScrollView
+          ref={pager}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          onMomentumScrollEnd={onScrollEnd}
+          style={styles.flex}>
+          {PAGES.map((p, i) => (
+            <ScrollView key={p.title} style={{ width }} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
+              <View style={styles.art}>
+                {i === 0 && <Logo />}
+                {i === 1 && <DietArt />}
+                {i === 2 && <TrainArt />}
+                {i === 3 && (
+                  <View style={styles.fields}>
+                    {FIELDS.map((f) => (
+                      <View key={f.key} style={[styles.field, { backgroundColor: colors.surface }]}>
+                        <Text style={styles.fieldLabel}>{f.label}</Text>
+                        <ThemedInput
+                          value={form[f.key]}
+                          onChangeText={(t) => setForm((prev) => ({ ...prev, [f.key]: t }))}
+                          keyboardType="decimal-pad"
+                          placeholder="—"
+                          selectTextOnFocus
+                          accessibilityLabel={`${f.label} in ${f.unit}`}
+                          style={styles.fieldInput}
+                        />
+                        <Text variant="caption" color="textMuted" style={styles.fieldUnit}>
+                          {f.unit}
+                        </Text>
+                      </View>
+                    ))}
+                  </View>
+                )}
+              </View>
+              <Text variant="title">{p.title}</Text>
+              <Text color="textMuted">{p.body}</Text>
+            </ScrollView>
+          ))}
+        </ScrollView>
+
+        <View style={styles.bottom}>
+          <View style={styles.dots} accessibilityLabel={`Page ${page + 1} of ${PAGES.length}`}>
             {PAGES.map((p, i) => (
-              <ScrollView key={p.title} style={{ width }} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
-                <View style={styles.art}>
-                  {i === 0 && <Logo />}
-                  {i === 1 && <DietArt />}
-                  {i === 2 && <TrainArt />}
-                  {i === 3 && (
-                    <View style={styles.fields}>
-                      {FIELDS.map((f) => (
-                        <View key={f.key} style={[styles.field, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-                          <ThemedText style={styles.fieldLabel}>{f.label}</ThemedText>
-                          <TextInput
-                            value={form[f.key]}
-                            onChangeText={(t) => setForm((prev) => ({ ...prev, [f.key]: t }))}
-                            keyboardType="decimal-pad"
-                            placeholder="—"
-                            placeholderTextColor={colors.textMuted}
-                            selectTextOnFocus
-                            accessibilityLabel={`${f.label} in ${f.unit}`}
-                            style={[styles.fieldInput, { color: colors.text }]}
-                          />
-                          <ThemedText themeColor="textMuted" style={styles.fieldUnit}>
-                            {f.unit}
-                          </ThemedText>
-                        </View>
-                      ))}
-                    </View>
-                  )}
-                </View>
-                <ThemedText style={styles.title}>{p.title}</ThemedText>
-                <ThemedText themeColor="textMuted" style={styles.body}>
-                  {p.body}
-                </ThemedText>
-              </ScrollView>
+              <View
+                key={p.title}
+                style={[styles.dot, { backgroundColor: i === page ? colors.accent : colors.line, width: i === page ? 24 : 8 }]}
+              />
             ))}
-          </ScrollView>
-
-          <View style={styles.bottom}>
-            <View style={styles.dots} accessibilityLabel={`Page ${page + 1} of ${PAGES.length}`}>
-              {PAGES.map((p, i) => (
-                <View key={p.title} style={[styles.dot, { backgroundColor: i === page ? colors.accent : colors.line, width: i === page ? 24 : 8 }]} />
-              ))}
-            </View>
-            <Pressable onPress={last ? finish : () => goTo(page + 1)} style={[styles.cta, { backgroundColor: colors.accent }]}>
-              <ThemedText style={[styles.ctaText, { color: colors.onAccent }]}>{page === 0 ? 'Get started' : last ? 'Let’s go' : 'Next'}</ThemedText>
-            </Pressable>
           </View>
-        </KeyboardAvoidingView>
-      </SafeAreaView>
-    </ThemedView>
+          <Button label={page === 0 ? 'Get started' : last ? 'Let’s go' : 'Next'} large onPress={last ? finish : () => goTo(page + 1)} />
+        </View>
+      </KeyboardAvoidingView>
+    </Screen>
   );
 }
 
@@ -171,9 +156,9 @@ function Logo() {
 function MiniTile({ name, kcal, fill }: { name: string; kcal: string; fill: number }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.miniTile, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-      <ThemedText style={styles.miniName}>{name}</ThemedText>
-      <ThemedText style={styles.miniKcal}>{kcal}</ThemedText>
+    <View style={[styles.miniTile, { backgroundColor: colors.surface }]}>
+      <Label>{name}</Label>
+      <Text variant="heading">{kcal}</Text>
       <View style={[styles.miniTrack, { backgroundColor: colors.line }]}>
         <View style={[styles.miniFill, { width: `${fill * 100}%`, backgroundColor: colors.accent }]} />
       </View>
@@ -195,9 +180,9 @@ function DietArt() {
 function Feature({ icon, text }: { icon: SFSymbol; text: string }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.feature, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+    <View style={[styles.feature, { backgroundColor: colors.surface }]}>
       <SymbolView name={icon} size={22} tintColor={colors.accentText} />
-      <ThemedText style={styles.featureText}>{text}</ThemedText>
+      <Text style={styles.featureText}>{text}</Text>
     </View>
   );
 }
@@ -214,29 +199,31 @@ function TrainArt() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  top: { height: 44, paddingHorizontal: Spacing.four, alignItems: 'flex-end', justifyContent: 'center' },
-  page: { paddingHorizontal: Spacing.four, gap: 12, flexGrow: 1 },
+  top: { height: minTouch, paddingHorizontal: spacing.sm, alignItems: 'flex-end', justifyContent: 'center' },
+  page: { paddingHorizontal: spacing.lg, gap: spacing.sm, flexGrow: 1 },
   art: { height: 340, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 30, lineHeight: 36, fontWeight: 800, letterSpacing: -0.5 },
-  body: { fontSize: 16, lineHeight: 24 },
-  bottom: { paddingHorizontal: Spacing.four, paddingBottom: Spacing.three, paddingTop: Spacing.two, gap: 20 },
-  dots: { flexDirection: 'row', gap: 6, justifyContent: 'center' },
-  dot: { height: 8, borderRadius: 4 },
-  cta: { height: 54, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  ctaText: { fontSize: 17, lineHeight: 22, fontWeight: 700 },
+  bottom: { paddingHorizontal: spacing.lg, paddingBottom: spacing.md, paddingTop: spacing.sm, gap: spacing.md },
+  dots: { flexDirection: 'row', gap: spacing.sm, justifyContent: 'center' },
+  dot: { height: 8, borderRadius: radius.full },
+  // iOS rounds app icons by about a quarter of their size.
   logo: { width: 180, height: 180, borderRadius: 44 },
-  miniGrid: { width: 280, flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  miniTile: { width: 134, height: 120, borderRadius: 20, borderWidth: 1, padding: 14, justifyContent: 'space-between' },
-  miniName: { fontSize: 13, lineHeight: 18, fontWeight: 700 },
-  miniKcal: { fontSize: 20, lineHeight: 26, fontWeight: 800 },
-  miniTrack: { height: 6, borderRadius: 3, overflow: 'hidden' },
-  miniFill: { height: '100%', borderRadius: 3 },
-  features: { width: '100%', gap: 12 },
-  feature: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 18, borderWidth: 1, padding: Spacing.three },
-  featureText: { flex: 1, fontSize: 15, lineHeight: 20, fontWeight: 600 },
-  fields: { width: '100%', gap: 10 },
-  field: { flexDirection: 'row', alignItems: 'center', gap: 12, height: 56, borderRadius: 16, borderWidth: 1, paddingHorizontal: Spacing.three },
-  fieldLabel: { flex: 1, fontSize: 15, lineHeight: 20, fontWeight: 600 },
-  fieldInput: { minWidth: 70, textAlign: 'right', fontSize: 17, fontWeight: 800 },
-  fieldUnit: { width: 34, fontSize: 13, lineHeight: 18 },
+  miniGrid: { width: 280, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  miniTile: { width: 136, height: 120, borderRadius: radius.lg, padding: spacing.md, justifyContent: 'space-between' },
+  miniTrack: { height: 6, borderRadius: radius.full, overflow: 'hidden' },
+  miniFill: { height: '100%', borderRadius: radius.full },
+  features: { width: '100%', gap: spacing.sm },
+  feature: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderRadius: radius.lg, padding: spacing.md },
+  featureText: { flex: 1, fontWeight: '600' },
+  fields: { width: '100%', gap: spacing.sm },
+  field: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    minHeight: 56,
+    borderRadius: radius.lg,
+    paddingHorizontal: spacing.md,
+  },
+  fieldLabel: { flex: 1, fontWeight: '600' },
+  fieldInput: { minWidth: 70, minHeight: minTouch, textAlign: 'right', fontWeight: '700' },
+  fieldUnit: { width: 34 },
 });

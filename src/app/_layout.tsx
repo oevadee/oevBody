@@ -2,12 +2,11 @@ import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationThemeProvider, type Theme } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { ThemeProvider, useTheme } from 'oev-design-system';
+import { Screen, spacing, Text, ThemeProvider, useTheme } from 'oev-design-system';
 import { useEffect, useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
+import { Label } from '@/components/label';
 import { FoodsDbProvider } from '@/db/foods/provider';
 import { userDb } from '@/db/user/client';
 import { appearanceStorage } from '@/features/appearance/storage';
@@ -48,10 +47,10 @@ function App() {
 
   if (error) {
     return (
-      <ThemedView style={styles.center}>
-        <ThemedText type="smallBold">Database migration failed</ThemedText>
-        <ThemedText type="small">{error.message}</ThemedText>
-      </ThemedView>
+      <Screen style={styles.center}>
+        <Label>Database migration failed</Label>
+        <Text variant="caption">{error.message}</Text>
+      </Screen>
     );
   }
   if (!success) return null;
@@ -80,5 +79,5 @@ function App() {
 }
 
 const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 8 },
+  center: { alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
 });
