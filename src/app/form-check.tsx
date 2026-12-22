@@ -2,13 +2,13 @@ import * as ImagePicker from 'expo-image-picker';
 import { useKeepAwake } from 'expo-keep-awake';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as Speech from 'expo-speech';
-import { paletteFor, useTheme } from 'oev-design-system';
+import { minTouch, paletteFor, palettes, radius, spacing, Text, ThemedInput, useTheme } from 'oev-design-system';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Label } from '@/components/label';
+import { figures } from '@/constants/figures';
 import { FAULT_CUES, INITIAL_SQUAT, repCue, stepSquat, type SquatState } from '@/features/form-check/squat';
 import { parseSet } from '@/features/training/plan';
 import { logSet } from '@/features/training/repo';
@@ -95,59 +95,54 @@ export default function FormCheckScreen() {
         />
       ) : (
         <View style={styles.center}>
-          <ThemedText type="small" style={styles.light}>
+          <Text variant="caption" style={styles.light}>
             {allowed === false ? 'Camera access is off. Turn it on for oevBody in Settings to use form check.' : 'Starting camera…'}
-          </ThemedText>
+          </Text>
         </View>
       )}
 
       <View style={[styles.top, styles.panel]}>
-        <ThemedText type="title" style={styles.light}>
-          {squat.reps}
-        </ThemedText>
-        <ThemedText type="small" style={styles.light}>
+        <Text style={[figures.counter, styles.light]}>{squat.reps}</Text>
+        <Text variant="caption" style={styles.light}>
           {squat.reps === 0 ? 'reps' : `reps · ${squat.goodReps} clean`}
-        </ThemedText>
-        <ThemedText type="smallBold" style={styles.light}>
-          {status}
-        </ThemedText>
+        </Text>
+        <Label style={styles.light}>{status}</Label>
       </View>
 
-      <View style={[styles.bottom, styles.panel, { paddingBottom: insets.bottom + Spacing.three }]}>
+      <View style={[styles.bottom, styles.panel, { paddingBottom: insets.bottom + spacing.md }]}>
         <View style={styles.row}>
           <Pressable onPress={() => setFacing((f) => (f === 'front' ? 'back' : 'front'))} style={styles.chip} hitSlop={8}>
-            <ThemedText type="smallBold" style={styles.light}>
-              {facing === 'front' ? 'Use back camera' : 'Use front camera'}
-            </ThemedText>
+            <Label style={styles.light}>{facing === 'front' ? 'Use back camera' : 'Use front camera'}</Label>
           </Pressable>
           <Pressable onPress={reset} style={styles.chip} hitSlop={8}>
-            <ThemedText type="smallBold" style={styles.light}>
-              Reset
-            </ThemedText>
+            <Label style={styles.light}>Reset</Label>
           </Pressable>
         </View>
         {canLog && (
           <View style={styles.row}>
-            <TextInput
+            <ThemedInput
               value={weight}
               onChangeText={setWeight}
               keyboardType="decimal-pad"
               placeholder="kg"
-              placeholderTextColor="#B0B4BA"
+              placeholderTextColor={palettes.dark.textMuted}
               selectTextOnFocus
               style={styles.input}
             />
-            <Pressable onPress={save} style={[styles.log, { backgroundColor: cam.accent }]} accessibilityLabel={`Log ${squat.reps} reps of ${exercise}`}>
-              <ThemedText type="smallBold" style={{ color: cam.onAccent }}>
+            <Pressable
+              onPress={save}
+              style={[styles.chip, { backgroundColor: cam.accent }]}
+              accessibilityLabel={`Log ${squat.reps} reps of ${exercise}`}>
+              <Label style={{ color: cam.onAccent }}>
                 Log {squat.reps} {squat.reps === 1 ? 'rep' : 'reps'}
-              </ThemedText>
+              </Label>
             </Pressable>
           </View>
         )}
         {error ? (
-          <ThemedText type="small" style={{ color: cam.danger }}>
+          <Text variant="caption" style={{ color: cam.danger }}>
             {error}
-          </ThemedText>
+          </Text>
         ) : null}
       </View>
     </View>
@@ -156,13 +151,25 @@ export default function FormCheckScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#000' },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: Spacing.four },
-  panel: { position: 'absolute', left: 0, right: 0, padding: Spacing.three, gap: Spacing.one, backgroundColor: 'rgba(0,0,0,0.55)' },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
+  panel: { position: 'absolute', left: 0, right: 0, padding: spacing.md, gap: spacing.xs, backgroundColor: 'rgba(0,0,0,0.55)' },
   top: { top: 0, alignItems: 'center' },
-  bottom: { bottom: 0, gap: Spacing.two },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-  chip: { borderRadius: 10, paddingHorizontal: Spacing.three, paddingVertical: 10, backgroundColor: 'rgba(255,255,255,0.15)' },
-  input: { flex: 1, borderRadius: 10, paddingHorizontal: Spacing.two, paddingVertical: 10, fontSize: 17, color: '#fff', backgroundColor: 'rgba(255,255,255,0.15)' },
-  log: { borderRadius: 10, paddingHorizontal: Spacing.three, paddingVertical: 12 },
+  bottom: { bottom: 0, gap: spacing.sm },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  chip: {
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    minHeight: minTouch,
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.15)',
+  },
+  input: {
+    flex: 1,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.sm,
+    minHeight: minTouch,
+    color: '#fff',
+    backgroundColor: 'rgba(255,255,255,0.15)',
+  },
   light: { color: '#fff', textAlign: 'center' },
 });

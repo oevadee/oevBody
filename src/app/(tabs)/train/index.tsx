@@ -2,13 +2,14 @@ import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { router, Stack } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { useTheme } from 'oev-design-system';
+import { Button, IconButton, minTouch, radius, Screen, spacing, Text, useTheme } from 'oev-design-system';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { Label, SectionLabel } from '@/components/label';
+import { Card } from '@/components/card';
 import { CoachIntro } from '@/components/coach-intro';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, Spacing } from '@/constants/theme';
+import { BottomTabInset } from '@/constants/layout';
+import { figures } from '@/constants/figures';
 import { userDb } from '@/db/user/client';
 import { planDay, planExercise, setLog, workoutSession } from '@/db/user/schema';
 import { useCoachProfile } from '@/features/coach/repo';
@@ -79,13 +80,13 @@ export default function TrainScreen() {
     }
   }
 
-  if (profile === undefined) return <ThemedView style={styles.container} />;
+  if (profile === undefined) return <Screen>{null}</Screen>;
   if (profile === null) {
     return (
-      <ThemedView style={styles.container}>
+      <View style={[styles.container, { backgroundColor: colors.background }]}>
         <Stack.Screen options={{ title: 'Meet your coach', headerLargeTitle: false }} />
         <CoachIntro />
-      </ThemedView>
+      </View>
     );
   }
 
@@ -109,10 +110,8 @@ export default function TrainScreen() {
     }
   }
 
-  const card = { backgroundColor: colors.surface, borderColor: colors.line };
-
   return (
-    <ThemedView style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
         <Pressable
           onPress={() => router.push('/coach')}
@@ -122,57 +121,55 @@ export default function TrainScreen() {
             <SymbolView name="sparkles" size={24} tintColor={colors.onAccent} />
           </View>
           <View style={styles.flex}>
-            <ThemedText style={[styles.coachTitle, { color: colors.onAccent }]}>Ask coach</ThemedText>
-            <ThemedText style={[styles.coachSub, { color: colors.onAccent }]}>Change the plan or get next week’s weights</ThemedText>
+            <Text variant="heading" color="onAccent">
+              Ask coach
+            </Text>
+            <Text variant="caption" color="onAccent">
+              Change the plan or get next week’s weights
+            </Text>
           </View>
           <SymbolView name="chevron.right" size={16} weight="bold" tintColor={colors.onAccent} />
         </Pressable>
 
-        <View style={[styles.card, card]}>
-          <ThemedText themeColor="textMuted" style={styles.label}>
-            TODAY · {weekdayName(weekday).toUpperCase()}
-          </ThemedText>
-          <ThemedText style={styles.todayTitle}>{todayTitle ?? 'Rest day'}</ThemedText>
+        <Card>
+          <SectionLabel>TODAY · {weekdayName(weekday).toUpperCase()}</SectionLabel>
+          <Text variant="heading">{todayTitle ?? 'Rest day'}</Text>
           {(todayPlan ?? []).map((e, i) => (
             <View key={i} style={styles.exercise}>
-              <View style={[styles.number, { backgroundColor: colors.line }]}>
-                <ThemedText themeColor="accentText" style={styles.numberText}>
-                  {i + 1}
-                </ThemedText>
+              <View style={[styles.number, { backgroundColor: colors.accentSoft }]}>
+                <Label color="accent">{i + 1}</Label>
               </View>
-              <ThemedText style={[styles.flex, styles.exerciseName]} numberOfLines={1}>
+              <Text style={styles.flex} numberOfLines={1}>
                 {e.name}
-              </ThemedText>
-              <ThemedText themeColor="textMuted" style={styles.exerciseTarget}>
+              </Text>
+              <Text variant="caption" color="textMuted">
                 {formatTarget(e)}
-              </ThemedText>
+              </Text>
             </View>
           ))}
           {!todayTitle && (
-            <ThemedText type="small" themeColor="textMuted">
+            <Text variant="caption" color="textMuted">
               Nothing planned. Rest up, or start a workout anyway.
-            </ThemedText>
+            </Text>
           )}
           <View style={styles.startRow}>
-            <Pressable onPress={start} style={[styles.start, { backgroundColor: colors.accent }]}>
-              <ThemedText style={[styles.startText, { color: colors.onAccent }]}>
-                {openId ? 'Continue workout' : todayTitle ? 'Start workout' : 'Start a workout anyway'}
-              </ThemedText>
-            </Pressable>
+            <Button
+              label={openId ? 'Continue workout' : todayTitle ? 'Start workout' : 'Start a workout anyway'}
+              onPress={start}
+              style={styles.start}
+            />
             {formCheckExercise && (
-              <Pressable
+              <IconButton
+                icon="video"
+                label={`Check your ${formCheckExercise.name} form with the camera`}
+                size={minTouch}
                 onPress={formCheck}
-                accessibilityLabel={`Check your ${formCheckExercise.name} form with the camera`}
-                style={[styles.camera, { borderColor: colors.line, backgroundColor: colors.background }]}>
-                <SymbolView name="video" size={22} tintColor={colors.accentText} />
-              </Pressable>
+              />
             )}
           </View>
-        </View>
+        </Card>
 
-        <ThemedText themeColor="textMuted" style={styles.label}>
-          THIS WEEK
-        </ThemedText>
+        <SectionLabel>THIS WEEK</SectionLabel>
         <View style={styles.week}>
           {WEEKDAYS.map((d) => {
             const plan = week?.find((w) => w.weekday === d.weekday);
@@ -189,90 +186,59 @@ export default function TrainScreen() {
                     ? { backgroundColor: colors.accent }
                     : { borderColor: colors.line, borderWidth: 1, backgroundColor: plan ? colors.surface : 'transparent' },
                 ]}>
-                <ThemedText style={[styles.dayShort, { color: fg }]}>{d.short.slice(0, 1)}</ThemedText>
-                <ThemedText style={[styles.dayTag, { color: fg }]} numberOfLines={1}>
+                <Label style={{ color: fg }}>{d.short.slice(0, 1)}</Label>
+                <Text style={[figures.dayTag, { color: fg }]} numberOfLines={1}>
                   {plan ? plan.title : 'Rest'}
-                </ThemedText>
+                </Text>
               </Pressable>
             );
           })}
         </View>
 
-        <ThemedText themeColor="textMuted" style={styles.label}>
-          RECENT
-        </ThemedText>
+        <SectionLabel>RECENT</SectionLabel>
         {(history ?? []).length === 0 ? (
-          <ThemedText type="small" themeColor="textMuted">
+          <Text variant="caption" color="textMuted">
             No workouts yet. Start today’s workout above.
-          </ThemedText>
+          </Text>
         ) : (
           (history ?? []).map((h) => (
             <Pressable
               key={h.id}
               onPress={() => router.push({ pathname: '/train/[id]' as never, params: { id: h.id } })}
-              style={[styles.history, card]}>
+              style={[styles.history, { backgroundColor: colors.surface }]}>
               <View style={styles.flex}>
-                <ThemedText style={styles.historyTitle} numberOfLines={1}>
+                <Text style={styles.historyTitle} numberOfLines={1}>
                   {h.title}
-                </ThemedText>
-                <ThemedText themeColor="textMuted" style={styles.historyWhen}>
+                </Text>
+                <Text variant="caption" color="textMuted">
                   {dayLabel(h.date, today)}
                   {h.finishedAt ? '' : ' · in progress'}
-                </ThemedText>
+                </Text>
               </View>
-              <ThemedText style={styles.historyStats}>
+              <Label>
                 {h.sets} {h.sets === 1 ? 'set' : 'sets'}
                 {h.volume > 0 ? ` · ${Math.round(h.volume).toLocaleString('en-US')} kg` : ''}
-              </ThemedText>
+              </Label>
             </Pressable>
           ))
         )}
       </ScrollView>
-    </ThemedView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { padding: Spacing.three, gap: 14, paddingBottom: BottomTabInset + Spacing.three },
+  content: { padding: spacing.md, gap: spacing.md, paddingBottom: BottomTabInset + spacing.md },
   flex: { flex: 1 },
-  coachButton: {
-    borderRadius: 22,
-    paddingVertical: 14,
-    paddingHorizontal: Spacing.three,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-  },
-  coachIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  coachTitle: { fontSize: 18, lineHeight: 24, fontWeight: 800 },
-  coachSub: { fontSize: 13, lineHeight: 18, fontWeight: 500 },
-  card: { borderRadius: 22, borderWidth: 1, padding: Spacing.three, gap: 12 },
-  label: { fontSize: 12, lineHeight: 16, fontWeight: 700, letterSpacing: 0.7 },
-  todayTitle: { fontSize: 24, lineHeight: 30, fontWeight: 800 },
-  exercise: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  number: { width: 24, height: 24, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-  numberText: { fontSize: 12, lineHeight: 16, fontWeight: 700 },
-  exerciseName: { fontSize: 14, lineHeight: 20, fontWeight: 500 },
-  exerciseTarget: { fontSize: 13, lineHeight: 18 },
-  startRow: { flexDirection: 'row', gap: 10, marginTop: Spacing.one },
-  start: { flex: 1, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  startText: { fontSize: 16, lineHeight: 22, fontWeight: 700 },
-  camera: { width: 48, height: 48, borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  week: { flexDirection: 'row', gap: 6 },
-  day: { flex: 1, height: 56, borderRadius: 14, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 2 },
-  dayShort: { fontSize: 12, lineHeight: 16, fontWeight: 700 },
-  dayTag: { fontSize: 10, lineHeight: 13, fontWeight: 600 },
-  history: {
-    borderRadius: 16,
-    borderWidth: 1,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  historyTitle: { fontSize: 15, lineHeight: 20, fontWeight: 600 },
-  historyWhen: { fontSize: 12, lineHeight: 16 },
-  historyStats: { fontSize: 13, lineHeight: 18, fontWeight: 600 },
+  coachButton: { borderRadius: radius.lg, padding: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  coachIcon: { width: 44, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  exercise: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  number: { width: 24, height: 24, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
+  startRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xs },
+  start: { flex: 1 },
+  week: { flexDirection: 'row', gap: spacing.xs },
+  day: { flex: 1, height: 56, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xs / 2 },
+  history: { borderRadius: radius.lg, padding: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  historyTitle: { fontWeight: '600' },
 });
