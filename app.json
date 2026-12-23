@@ -4,7 +4,7 @@
     "slug": "oevbody",
     "version": "0.1.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/icons/ultraviolet-dark.png",
     "scheme": "oevbody",
     "userInterfaceStyle": "automatic",
     "platforms": ["ios"],
@@ -13,9 +13,9 @@
       "supportsTablet": false,
       "deploymentTarget": "18.0",
       "icon": {
-        "light": "./assets/images/icon.png",
-        "dark": "./assets/images/icon.png",
-        "tinted": "./assets/images/icon-tinted.png"
+        "light": "./assets/icons/ultraviolet-light.png",
+        "dark": "./assets/icons/ultraviolet-dark.png",
+        "tinted": "./assets/icons/tinted.png"
       }
     },
     "plugins": [
@@ -37,6 +37,17 @@
           "cameraPermission": "oevBody uses the camera to photograph your meals and to count reps and check your form during squats.",
           "microphonePermission": false
         }
+      ],
+      [
+        "expo-alternate-app-icons",
+        [
+          { "name": "HotPink", "ios": { "light": "./assets/icons/hotPink-light.png", "dark": "./assets/icons/hotPink-dark.png", "tinted": "./assets/icons/tinted.png" } },
+          { "name": "ElectricLime", "ios": { "light": "./assets/icons/electricLime-light.png", "dark": "./assets/icons/electricLime-dark.png", "tinted": "./assets/icons/tinted.png" } },
+          { "name": "CyberAqua", "ios": { "light": "./assets/icons/cyberAqua-light.png", "dark": "./assets/icons/cyberAqua-dark.png", "tinted": "./assets/icons/tinted.png" } },
+          { "name": "Tangerine", "ios": { "light": "./assets/icons/tangerine-light.png", "dark": "./assets/icons/tangerine-dark.png", "tinted": "./assets/icons/tinted.png" } },
+          { "name": "Cobalt", "ios": { "light": "./assets/icons/cobalt-light.png", "dark": "./assets/icons/cobalt-dark.png", "tinted": "./assets/icons/tinted.png" } },
+          { "name": "Sunshine", "ios": { "light": "./assets/icons/sunshine-light.png", "dark": "./assets/icons/sunshine-dark.png", "tinted": "./assets/icons/tinted.png" } }
+        ]
       ]
     ],
     "experiments": {
