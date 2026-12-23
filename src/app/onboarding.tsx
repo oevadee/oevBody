@@ -150,7 +150,7 @@ function Onboarding({ initial }: { initial: TargetForm }) {
 
 /** The app icon: purple heart with a pulse line. */
 function Logo() {
-  return <Image source={require('@/assets/images/icon.png')} style={styles.logo} accessibilityLabel="oevBody logo" />;
+  return <Image source={require('@/assets/icons/ultraviolet-dark.png')} style={styles.logo} accessibilityLabel="oevBody logo" />;
 }
 
 function MiniTile({ name, kcal, fill }: { name: string; kcal: string; fill: number }) {

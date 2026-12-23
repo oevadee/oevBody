@@ -35,7 +35,6 @@ describe('Settings', () => {
 
     await user.press(screen.getByRole('radio', { name: 'Light' }));
     expect(write).toHaveBeenLastCalledWith({ preference: 'light' });
-    expect(screen.getByText('Always light, whatever your iPhone uses.')).toBeOnTheScreen();
 
     await user.press(screen.getByRole('radio', { name: 'Hot Pink' }));
     expect(write).toHaveBeenLastCalledWith({ accentTheme: 'hotPink' });

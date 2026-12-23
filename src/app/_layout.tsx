@@ -2,6 +2,7 @@ import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationThemeProvider, type Theme } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { AppIcon } from 'oev-design-system/app-icon';
 import { Screen, spacing, Text, ThemeProvider, useTheme } from 'oev-design-system/native';
 import { useEffect, useMemo } from 'react';
 import { StyleSheet } from 'react-native';
@@ -9,14 +10,15 @@ import { StyleSheet } from 'react-native';
 import { Label } from '@/components/label';
 import { FoodsDbProvider } from '@/db/foods/provider';
 import { userDb } from '@/db/user/client';
-import { appearanceStorage } from '@/features/appearance/storage';
+import { themeSync, useThemeSync } from '@/features/appearance/storage';
 import migrations from '../../drizzle/migrations';
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   return (
-    <ThemeProvider storage={appearanceStorage}>
+    <ThemeProvider storage={themeSync}>
+      <AppIcon />
       <App />
     </ThemeProvider>
   );
@@ -24,6 +26,7 @@ export default function RootLayout() {
 
 function App() {
   const { scheme, colors } = useTheme();
+  useThemeSync();
   const navTheme = useMemo<Theme>(() => {
     const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
     return {
