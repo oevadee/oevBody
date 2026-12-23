@@ -1,7 +1,7 @@
-import { parseSettings } from '@/features/appearance/settings';
-import { appearanceStorage } from '@/features/appearance/storage';
+import { appearanceStorage, themeSync } from '@/features/appearance/storage';
 
 const mockStore = new Map<string, string>();
+const mockCall = jest.fn();
 
 jest.mock('expo-sqlite/kv-store', () => ({
   __esModule: true,
@@ -10,20 +10,15 @@ jest.mock('expo-sqlite/kv-store', () => ({
     setItemSync: (key: string, value: string) => void mockStore.set(key, value),
   },
 }));
+jest.mock('@/features/account/client', () => ({ callDatabase: (...args: unknown[]) => mockCall(...args) }));
 
 beforeEach(() => mockStore.clear());
 
-const DEFAULTS = { theme: 'ultraviolet', appearance: 'dark' };
-
 describe('appearance settings', () => {
-  it('defaults to Ultraviolet, dark, when nothing is saved or the value is broken', () => {
-    expect(parseSettings(null)).toEqual(DEFAULTS);
-    expect(parseSettings('not json')).toEqual(DEFAULTS);
-  });
-
-  it('keeps valid saved values and replaces unknown ones', () => {
-    expect(parseSettings('{"theme":"cobalt","appearance":"system"}')).toEqual({ theme: 'cobalt', appearance: 'system' });
-    expect(parseSettings('{"theme":"mauve","appearance":"dim"}')).toEqual(DEFAULTS);
+  it('says when nothing was chosen, so that the account does not take a default for a choice', () => {
+    expect(appearanceStorage.read()).toEqual({});
+    mockStore.set('appearance', 'not json');
+    expect(appearanceStorage.read()).toEqual({});
   });
 
   it('reads what older versions saved', () => {
@@ -35,5 +30,14 @@ describe('appearance settings', () => {
     appearanceStorage.write({ accentTheme: 'tangerine' });
     appearanceStorage.write({ preference: 'system' });
     expect(JSON.parse(mockStore.get('appearance')!)).toEqual({ theme: 'tangerine', appearance: 'system' });
+  });
+
+  it('takes over the theme of the account', async () => {
+    mockCall.mockResolvedValue({ accentTheme: 'cobalt', preference: 'light' });
+    themeSync.setUser('me@example.com');
+    await themeSync.refresh();
+    expect(mockCall).toHaveBeenCalledWith('my_settings', {});
+    expect(appearanceStorage.read()).toEqual({ accentTheme: 'cobalt', preference: 'light' });
+    themeSync.setUser(null);
   });
 });

@@ -1,8 +1,8 @@
 import { act, screen, userEvent } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 
+import SettingsScreen from '@/app/settings';
 import SignInScreen from '@/app/sign-in';
-import { AccountCard } from '@/components/account-card';
 import { SignInHint } from '@/components/sign-in-hint';
 import type { AccountState } from '@/features/account/client';
 import { renderThemed as render } from '@/test/render';
@@ -22,6 +22,7 @@ jest.mock('expo-router', () => ({
     return mockRouter;
   },
 }));
+jest.mock('@/features/onboarding/store', () => ({ resetOnboarding: jest.fn() }));
 jest.mock('@/features/account/client', () => ({
   useAccount: () => mockAccount.state,
   signIn: (...args: unknown[]) => mockAccount.signIn(...args),
@@ -86,7 +87,7 @@ describe('Account in Settings', () => {
 
   it('is not there without the cloud', async () => {
     mockAccount.state = { status: 'off' };
-    await render(<AccountCard />);
+    await render(<SettingsScreen />);
     expect(screen.queryByText('Account')).toBeNull();
   });
 
@@ -95,7 +96,7 @@ describe('Account in Settings', () => {
     mockAccount.state = { status: 'in', email: 'me@example.com' };
     mockAccount.otherApps.mockResolvedValue([]);
     mockAccount.deleteAccount.mockResolvedValue('failed');
-    await render(<AccountCard />);
+    await render(<SettingsScreen />);
     await press('Delete account');
     expect(mockAccount.deleteAccount).not.toHaveBeenCalled();
     await choose(alert, 'Delete account');
@@ -108,10 +109,11 @@ describe('Account in Settings', () => {
     mockAccount.state = { status: 'in', email: 'me@example.com' };
     mockAccount.otherApps.mockResolvedValue(['oevFits', 'oevPets']);
     mockAccount.deleteAccount.mockResolvedValue('ok');
-    await render(<AccountCard />);
+    await render(<SettingsScreen />);
     await press('Delete account');
     await choose(alert, 'Delete only oevBody');
     expect(mockAccount.deleteAccount).toHaveBeenLastCalledWith(false);
+    await press('Delete account');
     await choose(alert, 'Delete oevFits and oevPets too');
     expect(mockAccount.deleteAccount).toHaveBeenLastCalledWith(true);
   });

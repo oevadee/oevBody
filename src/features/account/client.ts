@@ -125,6 +125,14 @@ export async function deleteAccount(everywhere: boolean): Promise<DeleteResult> 
   return 'ok';
 }
 
+/** Calls a function of the database as whoever is signed in. Throws when it did not work. */
+export async function callDatabase(name: string, args: object): Promise<unknown> {
+  if (!client) throw new Error('No cloud in this build');
+  const { data, error } = await client.rpc(name, args);
+  if (error) throw error;
+  return data;
+}
+
 /** Sends JSON to a server function as whoever is signed in. Errors have words that can be shown. */
 export async function callFunction(name: 'coach' | 'food-photo', body: unknown): Promise<unknown> {
   if (!client) throw new Error('This isn’t set up yet: add the two Supabase values to .env.local and rebuild. See “AI coach” in the README.');
