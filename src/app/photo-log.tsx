@@ -10,6 +10,7 @@ import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-nat
 import { Input } from '@/components/input';
 import { Label } from '@/components/label';
 import { MealPicker } from '@/components/meal-picker';
+import { SignInHint } from '@/components/sign-in-hint';
 import { defaultMeal, isMeal, type Meal } from '@/features/diet/meals';
 import { logEstimatedFoods } from '@/features/diet/repo';
 import { sumMacros } from '@/features/food/macros';
@@ -86,6 +87,7 @@ export default function PhotoLogScreen() {
 
   return (
     <Screen scroll style={styles.content}>
+      <SignInHint what="Photo logging" />
       <MealPicker value={meal} onChange={setMeal} />
 
       <Input

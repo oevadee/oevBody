@@ -46,6 +46,7 @@ Docs: https://docs.expo.dev/eas/index.md
 - `src/components/` holds what only oevBody needs: `Card`, `Input` (a text field with normal capitals and autocorrect), `Label` and `SectionLabel`. Sizes the shared scale lacks are named in `src/constants/figures.ts`; don't add others in a screen.
 - iPhone only (iOS 18+). Don't add Android or web code paths.
 - Two databases: `foods.db` (read-only catalogue built by `tools/food-import`, bundled as an asset) and `user.db` (Drizzle, `src/db/user/schema.ts`). Never write user data into `foods.db`.
+- Accounts and server functions belong to [oevDB](https://github.com/oevadee/oevDB), shared with Adi's other apps. Change them there. Food, training and weight never leave the phone, except what the coach and photo logging send.
 - After changing `src/db/user/schema.ts`, run `pnpm db:generate` and commit the new files in `drizzle/`.
 - Macros are always computed from catalogue values × amount; log rows store a snapshot.
 - Before finishing: `pnpm check` (typecheck, lint, tests). The Husky pre-commit hook runs it too.

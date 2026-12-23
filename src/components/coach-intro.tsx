@@ -17,9 +17,10 @@ import { useHeaderHeight } from 'expo-router/react-navigation';
 
 import { Input } from '@/components/input';
 import { CoachPlanPreview } from '@/components/coach-plan-preview';
+import { SignInHint } from '@/components/sign-in-hint';
 import { BottomTabInset } from '@/constants/layout';
 import { INTRO_STEPS, parseIntroAnswer, type CoachProfile, type CoachReply } from '@/features/coach/coach';
-import { askCoach, coachConfigured } from '@/features/coach/client';
+import { askCoach } from '@/features/coach/client';
 import { chatPadding } from '@/features/coach/chat-layout';
 import { acceptCoachPlan, buildCoachRequest } from '@/features/coach/repo';
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
@@ -129,11 +130,7 @@ export function CoachIntro() {
         contentContainerStyle={[styles.content, { paddingTop: topPadding }]}
         onLayout={() => scroll.current?.scrollToEnd({ animated: true })}
         onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}>
-        {!coachConfigured() && (
-          <Text variant="caption" color="danger">
-            The coach isn’t connected on this build yet, so it can’t write a plan. See “AI coach” in the README.
-          </Text>
-        )}
+        <SignInHint what="The coach" />
         {bubbles.map((b, i) => (
           <View
             key={i}

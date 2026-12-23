@@ -7,8 +7,9 @@ import { Card } from '@/components/card';
 import { Input } from '@/components/input';
 import { Label } from '@/components/label';
 import { CoachPlanPreview } from '@/components/coach-plan-preview';
+import { SignInHint } from '@/components/sign-in-hint';
 import { profileLine, type CoachReply } from '@/features/coach/coach';
-import { askCoach, coachConfigured } from '@/features/coach/client';
+import { askCoach } from '@/features/coach/client';
 import { acceptCoachPlan, buildCoachRequest, resetCoachProfile, useCoachProfile } from '@/features/coach/repo';
 
 /** Ask the coach to adjust the plan, review its answer, then replace the weekly plan with it. */
@@ -62,11 +63,7 @@ export default function CoachScreen() {
 
   return (
     <Screen scroll style={styles.content}>
-      {!coachConfigured() && (
-        <Text variant="caption" color="danger">
-          The coach isn’t connected on this build yet. See “AI coach” in the README.
-        </Text>
-      )}
+      <SignInHint what="The coach" />
       <Card>
         <Text style={styles.goal}>{profile.goal}</Text>
         <Text variant="caption" color="textMuted">

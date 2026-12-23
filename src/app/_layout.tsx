@@ -70,6 +70,7 @@ function App() {
           <Stack.Screen name="meal" options={{ presentation: 'modal', headerShown: false }} />
           <Stack.Screen name="onboarding" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
           <Stack.Screen name="settings" options={{ presentation: 'modal', title: 'Settings' }} />
+          <Stack.Screen name="sign-in" options={{ presentation: 'modal', title: 'Account' }} />
           <Stack.Screen name="coach" options={{ presentation: 'modal', title: 'AI coach' }} />
           <Stack.Screen name="form-check" options={{ presentation: 'fullScreenModal', title: 'Form check' }} />
         </Stack>

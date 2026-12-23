@@ -11,6 +11,7 @@ jest.mock('expo-router', () => ({
     return mockRouter;
   },
 }));
+jest.mock('@/features/account/client', () => ({ useAccount: () => ({ status: 'off' }) }));
 jest.mock('@/features/onboarding/store', () => ({ resetOnboarding: () => mockReset() }));
 
 const write = jest.fn();

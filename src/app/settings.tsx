@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { AccentThemePicker, Button, Screen, Segmented, SettingsCard, spacing, Text, useTheme } from 'oev-design-system/native';
 import { StyleSheet } from 'react-native';
 
+import { AccountCard } from '@/components/account-card';
 import { APPEARANCES } from '@/features/appearance/settings';
 import { resetOnboarding } from '@/features/onboarding/store';
 
@@ -30,6 +31,7 @@ export default function SettingsScreen() {
       <SettingsCard title="Theme" icon="paintpalette">
         <AccentThemePicker />
       </SettingsCard>
+      <AccountCard />
       <Button label="Show intro again" accessibilityLabel="Show the app intro again" variant="quiet" onPress={showIntro} />
     </Screen>
   );

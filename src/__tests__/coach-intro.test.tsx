@@ -10,7 +10,8 @@ jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
 jest.mock('expo-router/react-navigation', () => ({ useHeaderHeight: () => 100 }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 47, bottom: 83, left: 0, right: 0 }) }));
 jest.mock('@/hooks/use-keyboard-height', () => ({ useKeyboardHeight: () => mockKeyboard }));
-jest.mock('@/features/coach/client', () => ({ askCoach: jest.fn(), coachConfigured: () => true }));
+jest.mock('@/features/coach/client', () => ({ askCoach: jest.fn() }));
+jest.mock('@/features/account/client', () => ({ useAccount: () => ({ status: 'in', email: 'me@example.com' }) }));
 jest.mock('@/features/coach/repo', () => ({ acceptCoachPlan: jest.fn(), buildCoachRequest: jest.fn() }));
 
 const inputArea = () => screen.getByPlaceholderText(/Build muscle/).parent!.parent!;
