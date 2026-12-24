@@ -14,7 +14,7 @@ jest.mock('expo-router', () => ({
 jest.mock('expo-keep-awake', () => ({ useKeepAwake: () => {} }));
 jest.mock('expo-speech', () => ({ speak: jest.fn(), stop: jest.fn() }));
 jest.mock('expo-image-picker', () => ({ requestCameraPermissionsAsync: async () => ({ granted: true }) }));
-jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 34, left: 0, right: 0 }) }));
+jest.mock('react-native-safe-area-context', () => jest.requireActual('react-native-safe-area-context/jest/mock').default);
 jest.mock('@/features/training/repo', () => ({ logSet: jest.fn() }));
 jest.mock('../../modules/pose-camera', () => ({
   PoseCameraView: (props: object) => {

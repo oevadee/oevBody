@@ -85,7 +85,7 @@ function Onboarding({ initial }: { initial: TargetForm }) {
   }
 
   return (
-    <Screen padded={false} edges={['top', 'left', 'right', 'bottom']}>
+    <Screen padded={false}>
       <KeyboardAvoidingView behavior="padding" style={styles.flex}>
         <View style={styles.top}>
           {!last && <Button label="Skip" accessibilityLabel="Skip the intro" variant="quiet" onPress={close} />}
