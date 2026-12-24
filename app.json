@@ -11,7 +11,7 @@
     "ios": {
       "bundleIdentifier": "com.oevadee.oevbody",
       "supportsTablet": false,
-      "deploymentTarget": "18.0",
+      "deploymentTarget": "27.0",
       "icon": {
         "light": "./assets/icons/ultraviolet-light.png",
         "dark": "./assets/icons/ultraviolet-dark.png",

@@ -1,10 +1,11 @@
 import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationThemeProvider, type Theme } from 'expo-router';
+import { Stack, ThemeProvider as NavigationThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { AppIcon } from 'oev-design-system/app-icon';
-import { EmptyState, Screen, ThemeProvider, useTheme } from 'oev-design-system/native';
-import { useEffect, useMemo } from 'react';
+import { EmptyState, palettes, Screen, ThemeProvider, useTheme } from 'oev-design-system/native';
+import { useHeaderOptions, useNavigationTheme } from 'oev-design-system/navigation';
+import { useEffect } from 'react';
 
 import { FoodsDbProvider } from '@/db/foods/provider';
 import { userDb } from '@/db/user/client';
@@ -30,23 +31,10 @@ function Sync() {
 }
 
 function App() {
-  const { scheme, colors } = useTheme();
+  const { scheme } = useTheme();
+  const headerOptions = useHeaderOptions();
+  const navigationTheme = useNavigationTheme();
   useThemeSync();
-  const navTheme = useMemo<Theme>(() => {
-    const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
-    return {
-      ...base,
-      colors: {
-        ...base.colors,
-        primary: colors.accentText,
-        background: colors.background,
-        card: colors.background,
-        text: colors.text,
-        border: colors.line,
-        notification: colors.danger,
-      },
-    };
-  }, [scheme, colors]);
   const { success, error } = useMigrations(userDb, migrations);
 
   useEffect(() => {
@@ -56,7 +44,7 @@ function App() {
 
   if (error) {
     return (
-      <Screen edges={['top', 'left', 'right', 'bottom']}>
+      <Screen>
         <EmptyState title="Your data did not open" body="Close oevBody and open it again. If that does not help, install the newest version." />
       </Screen>
     );
@@ -64,11 +52,11 @@ function App() {
   if (!success) return null;
 
   return (
-    <NavigationThemeProvider value={navTheme}>
+    <NavigationThemeProvider value={navigationTheme}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Sync />
       <FoodsDbProvider>
-        <Stack screenOptions={{ headerShadowVisible: false }}>
+        <Stack screenOptions={headerOptions}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           {/* Modal screens live at src/app/<name>.tsx and are registered here. */}
           <Stack.Screen name="food-new" options={{ presentation: 'modal', title: 'New food' }} />
@@ -81,7 +69,16 @@ function App() {
           <Stack.Screen name="settings" options={{ presentation: 'modal', title: 'Settings' }} />
           <Stack.Screen name="sign-in" options={{ presentation: 'modal', title: 'Account' }} />
           <Stack.Screen name="coach" options={{ presentation: 'modal', title: 'AI coach' }} />
-          <Stack.Screen name="form-check" options={{ presentation: 'fullScreenModal', title: 'Form check' }} />
+          {/* Over the camera, which is dark in every theme. */}
+          <Stack.Screen
+            name="form-check"
+            options={{
+              presentation: 'fullScreenModal',
+              title: 'Form check',
+              headerTintColor: palettes.dark.text,
+              headerUserInterfaceStyle: 'dark',
+            }}
+          />
         </Stack>
       </FoodsDbProvider>
     </NavigationThemeProvider>

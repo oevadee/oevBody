@@ -1,6 +1,6 @@
 # oevBody
 
-Personal iPhone app for tracking diet and training. Expo SDK 58 (React Native 0.88), iOS 18+, iPhone only.
+Personal iPhone app for tracking diet and training. Expo SDK 58 (React Native 0.88), iOS 27+, iPhone only.
 The full spec lives in the project's "oevBody app spec" doc.
 
 ## Status: Phase 0 (foundation)

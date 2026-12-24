@@ -2,10 +2,10 @@ import * as ImagePicker from 'expo-image-picker';
 import { useKeepAwake } from 'expo-keep-awake';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as Speech from 'expo-speech';
-import { minTouch, palettes, radius, spacing, Text, ThemedInput } from 'oev-design-system/native';
+import { Glass, minTouch, palettes, radius, spacing, Text, ThemedInput } from 'oev-design-system/native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import { Label } from '@/components/label';
 import { Tap } from '@/components/tap';
@@ -29,7 +29,6 @@ function say(text: string) {
  */
 export default function FormCheckScreen() {
   useKeepAwake();
-  const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ sessionId?: string; exercise?: string; weight?: string }>();
   const sessionId = Number(params.sessionId);
   const exercise = params.exercise ?? 'Squat';
@@ -104,49 +103,54 @@ export default function FormCheckScreen() {
         </View>
       )}
 
-      <View style={[styles.top, styles.panel]}>
-        <Text style={[figures.counter, styles.light]}>{squat.reps}</Text>
-        <Text variant="caption" style={styles.light}>
-          {squat.reps === 0 ? 'reps' : `reps · ${squat.goodReps} clean`}
-        </Text>
-        <Label style={styles.light}>{status}</Label>
-      </View>
+      {/* Its own provider, as only one inside the screen knows the header that lies over the camera. */}
+      <SafeAreaProvider style={StyleSheet.absoluteFill} pointerEvents="box-none">
+        <SafeAreaView style={styles.panels} pointerEvents="box-none">
+          <Glass scheme="dark" style={[styles.panel, styles.top]}>
+            <Text style={[figures.counter, styles.light]}>{squat.reps}</Text>
+            <Text variant="caption" style={styles.light}>
+              {squat.reps === 0 ? 'reps' : `reps · ${squat.goodReps} clean`}
+            </Text>
+            <Label style={styles.light}>{status}</Label>
+          </Glass>
 
-      <View style={[styles.bottom, styles.panel, { paddingBottom: insets.bottom + spacing.md }]}>
-        <View style={styles.row}>
-          <CameraButton
-            label={facing === 'front' ? 'Use back camera' : 'Use front camera'}
-            onPress={() => setFacing((f) => (f === 'front' ? 'back' : 'front'))}
-          />
-          <CameraButton label="Reset" onPress={reset} />
-        </View>
-        {canLog && (
-          <View style={styles.row}>
-            <ThemedInput
-              value={weight}
-              onChangeText={setWeight}
-              keyboardType="decimal-pad"
-              placeholder="kg"
-              placeholderTextColor={colors.textMuted}
-              selectionColor={colors.accentText}
-              keyboardAppearance="dark"
-              selectTextOnFocus
-              style={styles.input}
-            />
-            <CameraButton
-              primary
-              label={`Log ${squat.reps} ${squat.reps === 1 ? 'rep' : 'reps'}`}
-              accessibilityLabel={`Log ${squat.reps} reps of ${exercise}`}
-              onPress={save}
-            />
-          </View>
-        )}
-        {error ? (
-          <Text variant="caption" style={{ color: colors.danger }}>
-            {error}
-          </Text>
-        ) : null}
-      </View>
+          <Glass scheme="dark" style={[styles.panel, styles.bottom]}>
+            <View style={styles.row}>
+              <CameraButton
+                label={facing === 'front' ? 'Use back camera' : 'Use front camera'}
+                onPress={() => setFacing((f) => (f === 'front' ? 'back' : 'front'))}
+              />
+              <CameraButton label="Reset" onPress={reset} />
+            </View>
+            {canLog && (
+              <View style={styles.row}>
+                <ThemedInput
+                  value={weight}
+                  onChangeText={setWeight}
+                  keyboardType="decimal-pad"
+                  placeholder="kg"
+                  placeholderTextColor={colors.textMuted}
+                  selectionColor={colors.accentText}
+                  keyboardAppearance="dark"
+                  selectTextOnFocus
+                  style={styles.input}
+                />
+                <CameraButton
+                  primary
+                  label={`Log ${squat.reps} ${squat.reps === 1 ? 'rep' : 'reps'}`}
+                  accessibilityLabel={`Log ${squat.reps} reps of ${exercise}`}
+                  onPress={save}
+                />
+              </View>
+            )}
+            {error ? (
+              <Text variant="caption" style={{ color: colors.danger }}>
+                {error}
+              </Text>
+            ) : null}
+          </Glass>
+        </SafeAreaView>
+      </SafeAreaProvider>
     </View>
   );
 }
@@ -167,12 +171,13 @@ function CameraButton(props: { label: string; accessibilityLabel?: string; prima
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
-  panel: { position: 'absolute', left: 0, right: 0, padding: spacing.md, gap: spacing.xs, backgroundColor: colors.glass },
-  top: { top: 0, alignItems: 'center' },
-  bottom: { bottom: 0, gap: spacing.sm },
+  panels: { flex: 1, justifyContent: 'space-between', padding: spacing.md },
+  panel: { padding: spacing.md, borderRadius: radius.lg, borderCurve: 'continuous' },
+  top: { alignItems: 'center', gap: spacing.xs },
+  bottom: { gap: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   button: {
-    borderRadius: radius.md,
+    borderRadius: radius.full,
     paddingHorizontal: spacing.md,
     minHeight: minTouch,
     justifyContent: 'center',

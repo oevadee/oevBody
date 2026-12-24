@@ -1,30 +1,13 @@
-import { NativeTabs } from 'expo-router/native-tabs';
-import { useTheme } from 'oev-design-system/native';
-
+import { AppTabs as SharedTabs } from 'oev-design-system/navigation';
 
 export default function AppTabs() {
-  const { colors } = useTheme();
-
   return (
-    <NativeTabs
-      backgroundColor={colors.surface}
-      tintColor={colors.accentText}
-      iconColor={{ default: colors.textMuted, selected: colors.accentText }}
-      labelStyle={{ default: { color: colors.textMuted }, selected: { color: colors.accentText } }}>
-      <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>Today</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="chart.pie.fill" />
-      </NativeTabs.Trigger>
-
-      <NativeTabs.Trigger name="foods">
-        <NativeTabs.Trigger.Label>Foods</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="magnifyingglass" />
-      </NativeTabs.Trigger>
-
-      <NativeTabs.Trigger name="train">
-        <NativeTabs.Trigger.Label>Train</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="dumbbell.fill" />
-      </NativeTabs.Trigger>
-    </NativeTabs>
+    <SharedTabs
+      tabs={[
+        { name: 'index', label: 'Today', icon: 'chart.pie', selectedIcon: 'chart.pie.fill' },
+        { name: 'foods', label: 'Foods', icon: 'magnifyingglass' },
+        { name: 'train', label: 'Train', icon: 'dumbbell', selectedIcon: 'dumbbell.fill' },
+      ]}
+    />
   );
 }
