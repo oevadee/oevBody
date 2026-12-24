@@ -14,6 +14,10 @@ public class PoseCameraModule: Module {
       Prop("facing") { (view: PoseCameraView, facing: String) in
         view.setFacing(facing == "back" ? .back : .front)
       }
+
+      Prop("skeletonColor") { (view: PoseCameraView, color: UIColor) in
+        view.setSkeletonColor(color)
+      }
     }
   }
 }

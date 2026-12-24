@@ -29,6 +29,8 @@ export type PoseCameraViewProps = {
   /** Camera runs only while true. Ask for camera permission before setting it. */
   active: boolean;
   facing?: 'front' | 'back';
+  /** Color of the lines between the joints. */
+  skeletonColor?: string;
   onPose?: (event: { nativeEvent: PoseEventPayload }) => void;
   onCameraError?: (event: { nativeEvent: { message: string } }) => void;
   style?: StyleProp<ViewStyle>;

@@ -19,6 +19,7 @@ import { Label } from '@/components/label';
 import { markOnboardingSeen } from '@/features/onboarding/store';
 import { saveDailyTarget, useDailyTarget } from '@/features/targets/store';
 import { parseTargetForm, targetToForm, type MacroKey, type TargetForm } from '@/features/targets/targets';
+import { alertFailed } from '@/lib/alert-failed';
 
 const PAGES = [
   { title: 'Welcome to oevBody', body: 'Track what you eat and how you train, in one simple app.' },
@@ -76,7 +77,7 @@ function Onboarding({ initial }: { initial: TargetForm }) {
       try {
         await saveDailyTarget(parsed.value);
       } catch (e) {
-        Alert.alert('Couldn’t save targets', e instanceof Error ? e.message : String(e));
+        alertFailed('Couldn’t save targets', e);
         return;
       }
     }
@@ -137,11 +138,11 @@ function Onboarding({ initial }: { initial: TargetForm }) {
             {PAGES.map((p, i) => (
               <View
                 key={p.title}
-                style={[styles.dot, { backgroundColor: i === page ? colors.accent : colors.line, width: i === page ? 24 : 8 }]}
+                style={[styles.dot, { backgroundColor: i === page ? colors.accentText : colors.line, width: i === page ? 24 : 8 }]}
               />
             ))}
           </View>
-          <Button label={page === 0 ? 'Get started' : last ? 'Let’s go' : 'Next'} large onPress={last ? finish : () => goTo(page + 1)} />
+          <Button label={page === 0 ? 'Get started' : last ? 'Start using oevBody' : 'Next'} large onPress={last ? finish : () => goTo(page + 1)} />
         </View>
       </KeyboardAvoidingView>
     </Screen>
@@ -160,7 +161,7 @@ function MiniTile({ name, kcal, fill }: { name: string; kcal: string; fill: numb
       <Label>{name}</Label>
       <Text variant="heading">{kcal}</Text>
       <View style={[styles.miniTrack, { backgroundColor: colors.line }]}>
-        <View style={[styles.miniFill, { width: `${fill * 100}%`, backgroundColor: colors.accent }]} />
+        <View style={[styles.miniFill, { width: `${fill * 100}%`, backgroundColor: colors.accentText }]} />
       </View>
     </View>
   );

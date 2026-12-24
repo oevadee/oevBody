@@ -8,6 +8,7 @@ import { EMPTY_FORM, validateCustomFood, type CustomFoodForm, type FormErrors } 
 import { customFoodKey } from '@/features/diet/food-ref';
 import { createCustomFood } from '@/features/diet/repo';
 import { kcalFromMacrosHint } from '@/features/diet/kcal-hint';
+import { useConfirmDiscard } from '@/hooks/use-confirm-discard';
 
 const BASES = [
   { value: 'g', label: 'g' },
@@ -18,6 +19,7 @@ const BASES = [
 export default function NewFoodScreen() {
   const [form, setForm] = useState<CustomFoodForm>(EMPTY_FORM);
   const [errors, setErrors] = useState<FormErrors>({});
+  const leave = useConfirmDiscard(JSON.stringify(form) !== JSON.stringify(EMPTY_FORM));
   const set = (field: keyof CustomFoodForm) => (value: string) => setForm((f) => ({ ...f, [field]: value }));
 
   const save = async () => {
@@ -27,8 +29,10 @@ export default function NewFoodScreen() {
       return;
     }
     const id = await createCustomFood(result.value);
-    router.back();
-    router.push({ pathname: '/foods/[key]', params: { key: customFoodKey(id) } });
+    leave(() => {
+      router.back();
+      router.push({ pathname: '/foods/[key]', params: { key: customFoodKey(id) } });
+    });
   };
 
   const field = (label: string, key: keyof CustomFoodForm, keyboardType: KeyboardTypeOptions = 'default') => (

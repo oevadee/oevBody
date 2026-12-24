@@ -7,6 +7,8 @@ import { Input } from '@/components/input';
 import { Label } from '@/components/label';
 import { EMPTY_EXERCISE, exerciseToForm, parsePlanDay, weekdayName, type ExerciseForm } from '@/features/training/plan';
 import { deletePlanDay, getPlanDay, savePlanDay } from '@/features/training/repo';
+import { useConfirmDiscard } from '@/hooks/use-confirm-discard';
+import { alertFailed } from '@/lib/alert-failed';
 
 /** Edit the workout for one weekday: a name plus exercises with target sets × reps @ weight. */
 export default function PlanDayEditScreen() {
@@ -17,13 +19,17 @@ export default function PlanDayEditScreen() {
   const [title, setTitle] = useState('');
   const [rows, setRows] = useState<ExerciseForm[]>([{ ...EMPTY_EXERCISE }]);
   const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(() => JSON.stringify([title, rows]));
+  const leave = useConfirmDiscard(JSON.stringify([title, rows]) !== saved);
 
   useEffect(() => {
     getPlanDay(weekday).then((p) => {
       if (p) {
         setExists(true);
         setTitle(p.day.title);
-        setRows(p.exercises.map(exerciseToForm));
+        const planned = p.exercises.map(exerciseToForm);
+        setRows(planned);
+        setSaved(JSON.stringify([p.day.title, planned]));
       }
       setLoaded(true);
     });
@@ -37,16 +43,16 @@ export default function PlanDayEditScreen() {
     }
     try {
       await savePlanDay(weekday, parsed.value);
-      router.back();
+      leave(() => router.back());
     } catch (e) {
-      Alert.alert('Couldn’t save plan', e instanceof Error ? e.message : String(e));
+      alertFailed('Couldn’t save plan', e);
     }
   }
 
   function makeRestDay() {
     Alert.alert(`Make ${weekdayName(weekday)} a rest day?`, 'Past workouts are kept.', [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Rest day', style: 'destructive', onPress: () => deletePlanDay(weekday).then(() => router.back()) },
+      { text: 'Rest day', style: 'destructive', onPress: () => deletePlanDay(weekday).then(() => leave(() => router.back())) },
     ]);
   }
 
@@ -68,10 +74,7 @@ export default function PlanDayEditScreen() {
   return (
     <Screen scroll style={styles.content}>
       <Stack.Screen
-        options={{
-          title: weekdayName(weekday),
-          headerRight: () => <Button label="Save" variant="quiet" onPress={save} disabled={!loaded} />,
-        }}
+        options={{ title: weekdayName(weekday) }}
       />
       <View style={styles.field}>
         <Label>Workout name</Label>
@@ -125,6 +128,7 @@ export default function PlanDayEditScreen() {
         </Text>
       ) : null}
 
+      <Button label="Save plan" onPress={save} disabled={!loaded} />
       {exists && <Button label="Make this a rest day" variant="danger" onPress={makeRestDay} />}
     </Screen>
   );

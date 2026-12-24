@@ -2,17 +2,21 @@ import * as ImagePicker from 'expo-image-picker';
 import { useKeepAwake } from 'expo-keep-awake';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as Speech from 'expo-speech';
-import { minTouch, paletteFor, palettes, radius, spacing, Text, ThemedInput, useTheme } from 'oev-design-system/native';
+import { minTouch, palettes, radius, spacing, Text, ThemedInput } from 'oev-design-system/native';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Label } from '@/components/label';
+import { Tap } from '@/components/tap';
 import { figures } from '@/constants/figures';
 import { FAULT_CUES, INITIAL_SQUAT, repCue, stepSquat, type SquatState } from '@/features/form-check/squat';
 import { parseSet } from '@/features/training/plan';
 import { logSet } from '@/features/training/repo';
 import { PoseCameraView, type PoseEventPayload } from '../../modules/pose-camera';
+
+/** Neutral and always dark, so that no theme fights the picture. */
+const colors = palettes.dark;
 
 function say(text: string) {
   Speech.stop();
@@ -25,8 +29,6 @@ function say(text: string) {
  */
 export default function FormCheckScreen() {
   useKeepAwake();
-  // The camera view is always dark, so use the dark version of the chosen theme.
-  const cam = paletteFor(useTheme().accentTheme, 'dark');
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ sessionId?: string; exercise?: string; weight?: string }>();
   const sessionId = Number(params.sessionId);
@@ -90,6 +92,7 @@ export default function FormCheckScreen() {
           style={StyleSheet.absoluteFill}
           active
           facing={facing}
+          skeletonColor={colors.accentText}
           onPose={onPose}
           onCameraError={(e) => Alert.alert('Camera', e.nativeEvent.message)}
         />
@@ -111,12 +114,11 @@ export default function FormCheckScreen() {
 
       <View style={[styles.bottom, styles.panel, { paddingBottom: insets.bottom + spacing.md }]}>
         <View style={styles.row}>
-          <Pressable onPress={() => setFacing((f) => (f === 'front' ? 'back' : 'front'))} style={styles.chip} hitSlop={8}>
-            <Label style={styles.light}>{facing === 'front' ? 'Use back camera' : 'Use front camera'}</Label>
-          </Pressable>
-          <Pressable onPress={reset} style={styles.chip} hitSlop={8}>
-            <Label style={styles.light}>Reset</Label>
-          </Pressable>
+          <CameraButton
+            label={facing === 'front' ? 'Use back camera' : 'Use front camera'}
+            onPress={() => setFacing((f) => (f === 'front' ? 'back' : 'front'))}
+          />
+          <CameraButton label="Reset" onPress={reset} />
         </View>
         {canLog && (
           <View style={styles.row}>
@@ -125,22 +127,22 @@ export default function FormCheckScreen() {
               onChangeText={setWeight}
               keyboardType="decimal-pad"
               placeholder="kg"
-              placeholderTextColor={palettes.dark.textMuted}
+              placeholderTextColor={colors.textMuted}
+              selectionColor={colors.accentText}
+              keyboardAppearance="dark"
               selectTextOnFocus
               style={styles.input}
             />
-            <Pressable
+            <CameraButton
+              primary
+              label={`Log ${squat.reps} ${squat.reps === 1 ? 'rep' : 'reps'}`}
+              accessibilityLabel={`Log ${squat.reps} reps of ${exercise}`}
               onPress={save}
-              style={[styles.chip, { backgroundColor: cam.accent }]}
-              accessibilityLabel={`Log ${squat.reps} reps of ${exercise}`}>
-              <Label style={{ color: cam.onAccent }}>
-                Log {squat.reps} {squat.reps === 1 ? 'rep' : 'reps'}
-              </Label>
-            </Pressable>
+            />
           </View>
         )}
         {error ? (
-          <Text variant="caption" style={{ color: cam.danger }}>
+          <Text variant="caption" style={{ color: colors.danger }}>
             {error}
           </Text>
         ) : null}
@@ -149,27 +151,39 @@ export default function FormCheckScreen() {
   );
 }
 
+/** The shared Button takes the theme's colors, which in light mode would be dark words on a dark panel. */
+function CameraButton(props: { label: string; accessibilityLabel?: string; primary?: boolean; onPress: () => void }) {
+  const { label, accessibilityLabel = label, primary = false, onPress } = props;
+  return (
+    <Tap
+      onPress={onPress}
+      accessibilityLabel={accessibilityLabel}
+      style={[styles.button, { backgroundColor: primary ? colors.accent : colors.line }]}>
+      <Label style={{ color: primary ? colors.onAccent : colors.text }}>{label}</Label>
+    </Tap>
+  );
+}
+
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#000' },
+  container: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
-  panel: { position: 'absolute', left: 0, right: 0, padding: spacing.md, gap: spacing.xs, backgroundColor: 'rgba(0,0,0,0.55)' },
+  panel: { position: 'absolute', left: 0, right: 0, padding: spacing.md, gap: spacing.xs, backgroundColor: colors.glass },
   top: { top: 0, alignItems: 'center' },
   bottom: { bottom: 0, gap: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  chip: {
+  button: {
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     minHeight: minTouch,
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.15)',
   },
   input: {
     flex: 1,
     borderRadius: radius.md,
     paddingHorizontal: spacing.sm,
     minHeight: minTouch,
-    color: '#fff',
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    color: colors.text,
+    backgroundColor: colors.line,
   },
-  light: { color: '#fff', textAlign: 'center' },
+  light: { color: colors.text, textAlign: 'center' },
 });

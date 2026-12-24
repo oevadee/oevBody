@@ -1,13 +1,15 @@
-import { router, Stack } from 'expo-router';
+import { router } from 'expo-router';
 import { Button, Screen, spacing, Text } from 'oev-design-system/native';
 import { useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Input } from '@/components/input';
 import { Label } from '@/components/label';
 import { saveDailyTarget, useDailyTarget } from '@/features/targets/store';
 import { kcalFromMacros, parseTargetForm, targetToForm, type MacroKey, type TargetForm } from '@/features/targets/targets';
 import type { Macros } from '@/features/food/macros';
+import { useConfirmDiscard } from '@/hooks/use-confirm-discard';
+import { alertFailed } from '@/lib/alert-failed';
 
 const FIELDS: { key: MacroKey; label: string; unit: string }[] = [
   { key: 'kcal', label: 'Calories', unit: 'kcal' },
@@ -27,6 +29,8 @@ function TargetsForm({ initial }: { initial: Macros | undefined }) {
   const [form, setForm] = useState<TargetForm>(() => targetToForm(initial));
   const [errors, setErrors] = useState<Partial<Record<MacroKey, string>>>({});
 
+  const leave = useConfirmDiscard(JSON.stringify(form) !== JSON.stringify(targetToForm(initial)));
+
   // Live hint: what the macro grams add up to, once all three are valid.
   const parsed = parseTargetForm(form);
   const macroErrors = parsed.ok ? [] : (['proteinG', 'carbsG', 'fatG'] as const).filter((k) => parsed.errors[k]);
@@ -40,20 +44,14 @@ function TargetsForm({ initial }: { initial: Macros | undefined }) {
     }
     try {
       await saveDailyTarget(parsed.value);
-      router.back();
+      leave(() => router.back());
     } catch (e) {
-      Alert.alert('Couldn’t save targets', e instanceof Error ? e.message : String(e));
+      alertFailed('Couldn’t save targets', e);
     }
   }
 
   return (
     <Screen scroll style={styles.content}>
-      <Stack.Screen
-        options={{
-          title: 'Daily targets',
-          headerRight: () => <Button label="Save" variant="quiet" onPress={save} />,
-        }}
-      />
       {FIELDS.map((f) => (
         <View key={f.key} style={styles.field}>
           <Label>{f.label}</Label>
@@ -87,6 +85,8 @@ function TargetsForm({ initial }: { initial: Macros | undefined }) {
       <Text variant="caption" color="textMuted">
         New targets apply from today. Earlier days keep the targets they had.
       </Text>
+
+      <Button label="Save targets" onPress={save} />
     </Screen>
   );
 }
