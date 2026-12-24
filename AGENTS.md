@@ -44,7 +44,8 @@ Docs: https://docs.expo.dev/eas/index.md
 
 - The design comes from [oevDesignSystem](https://github.com/oevadee/oevDesignSystem), shared with oevFits. Read `node_modules/oev-design-system/GUIDE.md` before any UI work. Change a shared component there, not here.
 - `src/components/` holds what only oevBody needs: `Card`, `Input` (a text field with normal capitals and autocorrect), `Label` and `SectionLabel`. Sizes the shared scale lacks are named in `src/constants/figures.ts`; don't add others in a screen.
-- iPhone only (iOS 18+). Don't add Android or web code paths.
+- `src/` is the iPhone app (iOS 18+). Don't add Android or web code paths there.
+- `web/` is the web app: Vite and React, with `oev-design-system/web`. It imports only plain TypeScript from `src/` through `@/`, never React Native, Expo or the phone's database.
 - Two databases: `foods.db` (read-only catalogue built by `tools/food-import`, bundled as an asset) and `user.db` (Drizzle, `src/db/user/schema.ts`). Never write user data into `foods.db`.
 - Accounts and server functions belong to [oevDB](https://github.com/oevadee/oevDB), shared with Adi's other apps. Change them there. Food, training and weight never leave the phone, except what the coach and photo logging send.
 - After changing `src/db/user/schema.ts`, run `pnpm db:generate` and commit the new files in `drizzle/`.

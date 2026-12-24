@@ -37,6 +37,10 @@ If the old icon still shows on the phone, delete the app from the home screen an
 
 For day-to-day development: `pnpm ios` (simulator or device dev build), then `pnpm start`.
 
+## Web app
+
+`web/` holds the web app: `pnpm web` starts it on http://localhost:5175. It shares the rules for macros, plans and dates with the iPhone app. For now it is a mockup with sample data in memory; your account's data comes next.
+
 ## Food catalogue
 
 ```bash
