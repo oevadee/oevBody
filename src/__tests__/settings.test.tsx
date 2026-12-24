@@ -3,8 +3,8 @@ import { ThemeProvider } from 'oev-design-system/native';
 
 import SettingsScreen from '@/app/settings';
 
+const mockSave = jest.fn();
 const mockRouter = { push: jest.fn(), back: jest.fn() };
-const mockReset = jest.fn();
 
 jest.mock('expo-router', () => ({
   get router() {
@@ -12,8 +12,12 @@ jest.mock('expo-router', () => ({
   },
 }));
 jest.mock('@/features/sync/run', () => ({ useSyncStatus: () => 'synced', forgetAccount: jest.fn() }));
-jest.mock('@/features/account/client', () => ({ useAccount: () => ({ status: 'off' }) }));
-jest.mock('@/features/onboarding/store', () => ({ resetOnboarding: () => mockReset() }));
+jest.mock('@/features/account/client', () => ({ useAccount: () => ({ status: 'out' }) }));
+jest.mock('@/features/account/profile', () => ({
+  usePerson: () => ({ id: 'me', name: 'Ana', username: 'ana' }),
+  changeProfile: (profile: object) => mockSave(profile),
+}));
+jest.mock('@/features/targets/store', () => ({ useDailyTarget: () => ({ kcal: 2300, proteinG: 150, carbsG: 250, fatG: 70 }) }));
 
 const write = jest.fn();
 const storage = { read: () => ({ accentTheme: 'cobalt', preference: 'dark' }), write };
@@ -45,7 +49,24 @@ describe('Settings', () => {
     const user = userEvent.setup();
     await open();
     await user.press(screen.getByLabelText('Show the app intro again'));
-    expect(mockReset).toHaveBeenCalled();
     expect(mockRouter.push).toHaveBeenCalledWith('/onboarding');
+  });
+
+  it('changes the name that every app shares', async () => {
+    const user = userEvent.setup();
+    mockSave.mockResolvedValue('ok');
+    await open();
+    expect(screen.getByLabelText('Username')).toHaveDisplayValue('ana');
+    await user.type(screen.getByLabelText('Name'), ' B');
+    await user.press(screen.getByRole('button', { name: 'Save' }));
+    expect(mockSave).toHaveBeenCalledWith({ name: 'Ana B', username: 'ana' });
+  });
+
+  it('shows the daily targets, and opens them', async () => {
+    const user = userEvent.setup();
+    await open();
+    expect(screen.getByText('150 g')).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Edit daily targets' }));
+    expect(mockRouter.push).toHaveBeenCalledWith('/targets');
   });
 });

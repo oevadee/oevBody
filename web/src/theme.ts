@@ -13,6 +13,7 @@ export const theme = createThemeStore({
     if (error) throw error;
     return data;
   },
+  onError: (error) => console.warn('The theme did not sync', error),
 });
 
 supabase.auth.onAuthStateChange((_event, session) => theme.setUser(session?.user.id ?? null));

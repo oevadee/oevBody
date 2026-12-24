@@ -75,10 +75,10 @@ export function PhotoPage() {
         />
         <div className="row">
           <Button
-            variant={drafts.length ? 'secondary' : 'primary'} icon={<Icon name="camera" size={18} />} disabled={isBusy}
+            variant={drafts.length || error ? 'secondary' : 'primary'} icon={<Icon name="camera" size={18} />} disabled={isBusy}
             label={file ? 'Choose another photo' : 'Choose a photo'} onPress={() => input.current?.click()}
           />
-          {file && !isBusy ? <Button variant="secondary" label="Estimate again" onPress={() => void estimate(file)} /> : null}
+          {file && !isBusy ? <Button variant={error && !drafts.length ? 'primary' : 'secondary'} label="Estimate again" onPress={() => void estimate(file)} /> : null}
         </div>
         {file ? <Preview file={file} /> : null}
       </Card>

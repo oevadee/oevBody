@@ -5,7 +5,7 @@ import { renderThemed as render } from '@/test/render';
 
 const mockEstimate = jest.fn();
 
-jest.mock('expo-router', () => ({ router: { back: jest.fn() }, useLocalSearchParams: () => ({ meal: 'lunch' }) }));
+jest.mock('expo-router', () => ({ router: { back: jest.fn() }, useLocalSearchParams: () => ({ meal: 'lunch' }), usePreventRemove: () => jest.fn() }));
 jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
 jest.mock('expo-image', () => ({ Image: () => null }));
 jest.mock('expo-image-picker', () => ({
@@ -29,7 +29,7 @@ it('tries the same photo again after a failure', async () => {
   expect(await screen.findByText(/Check your connection/)).toBeOnTheScreen();
 
   await user.press(screen.getByRole('button', { name: 'Try again' }));
-  expect(await screen.findByText('No food found in this photo.')).toBeOnTheScreen();
+  expect(await screen.findByText('No food found')).toBeOnTheScreen();
   expect(mockEstimate).toHaveBeenCalledTimes(2);
   expect(screen.queryByText('No estimate yet')).not.toBeOnTheScreen();
 });

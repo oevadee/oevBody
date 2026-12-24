@@ -19,7 +19,8 @@ export function TargetsDialog({ onClose }: { onClose: () => void }) {
   const { targetOn, saveTarget } = useData();
   const today = dayKey();
   const target = targetOn(today);
-  const [form, setForm] = useState(() => targetToForm(target ?? undefined));
+  const [saved] = useState(() => targetToForm(target ?? undefined));
+  const [form, setForm] = useState(saved);
   const [isTried, setTried] = useState(false);
   const parsed = parseTargetForm(form);
 
@@ -31,7 +32,7 @@ export function TargetsDialog({ onClose }: { onClose: () => void }) {
     onClose();
   };
   return (
-    <Dialog title="Daily targets" onClose={onClose}>
+    <Dialog title="Daily targets" isChanged={FIELDS.some(({ key }) => form[key] !== saved[key])} onClose={onClose}>
       <form className="stack" onSubmit={save} noValidate>
         <div className="fields">
           {FIELDS.map(({ key, label }) => (

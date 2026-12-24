@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
-import { Button, Screen, spacing, Text } from 'oev-design-system/native';
+import { Button, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
 import { useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
 
 import { Card } from '@/components/card';
 import { Input } from '@/components/input';
@@ -15,6 +15,7 @@ import { alertFailed } from '@/lib/alert-failed';
 
 /** Ask the coach to adjust the plan, review its answer, then replace the weekly plan with it. */
 export default function CoachScreen() {
+  const { colors } = useTheme();
   const profile = useCoachProfile();
   const [request, setRequest] = useState('');
   const [busy, setBusy] = useState(false);
@@ -49,27 +50,41 @@ export default function CoachScreen() {
     ]);
   }
 
+  function startIntro() {
+    resetCoachProfile()
+      .then(() => router.back())
+      .catch((e) => alertFailed('Couldn’t start intro', e));
+  }
+
   function redoIntro() {
     Alert.alert(
       'Update your details?',
       'The coach will ask its intro questions again. Your plan and workouts stay until you accept a new plan.',
       [
         { text: 'Cancel', style: 'cancel' },
-        { text: 'Start intro', onPress: () => resetCoachProfile().then(() => router.back()) },
+        { text: 'Start intro', onPress: startIntro },
       ],
     );
   }
 
-  if (!profile) return <Screen>{null}</Screen>;
+  if (!profile) {
+    return (
+      <Screen>
+        <ActivityIndicator color={colors.textMuted} accessibilityLabel="Loading your coach" style={styles.fill} />
+      </Screen>
+    );
+  }
 
   return (
     <Screen scroll style={styles.content}>
       <SignInHint what="The coach" />
       <Card>
-        <Text style={styles.goal}>{profile.goal}</Text>
-        <Text variant="caption" color="textMuted">
-          {profileLine(profile)}
-        </Text>
+        <View>
+          <Text variant="heading">{profile.goal}</Text>
+          <Text variant="caption" color="textMuted">
+            {profileLine(profile)}
+          </Text>
+        </View>
         <Button label="Update my details" variant="quiet" onPress={redoIntro} style={styles.details} />
       </Card>
 
@@ -79,17 +94,18 @@ export default function CoachScreen() {
           value={request}
           onChangeText={(t) => (setRequest(t), setError(null))}
           placeholder="e.g. More shoulders, my knee hurts on squats, only 45 min on Fridays. Leave empty for next week’s progression."
+          accessibilityLabel="What should change?"
           multiline
           style={styles.input}
         />
+        <Text variant="caption" color="textMuted">
+          The coach also reads your current plan and the last 4 weeks of logged sets.
+        </Text>
       </View>
-      <Text variant="caption" color="textMuted">
-        The coach also reads your current plan and the last 4 weeks of logged sets.
-      </Text>
 
       <Button label={reply ? 'Ask again' : 'Ask coach'} variant={reply ? 'secondary' : 'primary'} onPress={ask} loading={busy} />
       {error && (
-        <Text variant="caption" color="danger">
+        <Text variant="caption" color="danger" accessibilityRole="alert">
           {error}
         </Text>
       )}
@@ -109,7 +125,7 @@ const styles = StyleSheet.create({
   content: { gap: spacing.md },
   field: { gap: spacing.xs },
   input: { minHeight: 88, textAlignVertical: 'top' },
-  goal: { fontWeight: '600' },
+  fill: { flex: 1 },
   // The label lines up with the text above it.
   details: { alignSelf: 'flex-start', paddingHorizontal: 0 },
 });

@@ -1,23 +1,25 @@
-import { router, Stack } from 'expo-router';
-import { Button } from 'oev-design-system/native';
-import { useHeaderOptions } from 'oev-design-system/navigation';
+import { Image } from 'expo-image';
+import { router } from 'expo-router';
+import { minTouch, useTheme } from 'oev-design-system/native';
+import { StyleSheet } from 'react-native';
+
+import { TabStack } from '@/components/tab-stack';
+import { Tap } from '@/components/tap';
 
 export default function FoodsLayout() {
+  return <TabStack title="Foods" action={<AddFood />} />;
+}
+
+function AddFood() {
+  const { colors } = useTheme();
   return (
-    <Stack screenOptions={useHeaderOptions()}>
-      {/* Draws its own title, as Today does. This one is for the back button. */}
-      <Stack.Screen name="index" options={{ title: 'Foods', headerShown: false }} />
-      <Stack.Screen name="[key]" options={{ title: '' }} />
-      <Stack.Screen
-        name="recipes/index"
-        options={{
-          title: 'Recipes',
-          headerRight: () => (
-            <Button label="New" accessibilityLabel="New recipe" variant="quiet" onPress={() => router.navigate('/recipe-edit')} />
-          ),
-        }}
-      />
-      <Stack.Screen name="recipes/[id]" options={{ title: '' }} />
-    </Stack>
+    <Tap accessibilityLabel="Add your own food" onPress={() => router.navigate('/food-new')} style={styles.button}>
+      <Image source="sf:plus" tintColor={colors.text} style={styles.icon} />
+    </Tap>
   );
 }
+
+const styles = StyleSheet.create({
+  button: { width: minTouch, height: minTouch, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: 22, height: 22 },
+});

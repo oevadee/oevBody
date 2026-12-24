@@ -11,6 +11,7 @@ jest.mock('expo-router', () => ({
     return mockRouter;
   },
   useLocalSearchParams: () => ({ meal: 'lunch' }),
+  useFocusEffect: (effect: () => () => void) => jest.requireActual<typeof import('react')>('react').useEffect(effect, [effect]),
 }));
 const mockDb = {}; // One object, as the real context gives: effects depend on it.
 jest.mock('expo-sqlite', () => ({ useSQLiteContext: () => mockDb }));
@@ -24,7 +25,7 @@ beforeEach(() => {
 });
 
 describe('Foods', () => {
-  it('opens a hit for the chosen meal, and has buttons for recipes and a new food', async () => {
+  it('opens a hit for the chosen meal, and leads to the recipes', async () => {
     mockSearch.mockResolvedValue([{ key: 'off:1', name: 'Skyr', subtitle: '62 kcal' }]);
     const user = userEvent.setup();
     await render(<FoodSearchScreen />);
@@ -32,8 +33,6 @@ describe('Foods', () => {
     expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/foods/[key]', params: { key: 'off:1', meal: 'lunch' } });
     await user.press(screen.getByRole('button', { name: 'Your recipes' }));
     expect(mockRouter.navigate).toHaveBeenLastCalledWith('/foods/recipes');
-    await user.press(screen.getByRole('button', { name: 'Add your own food' }));
-    expect(mockRouter.navigate).toHaveBeenLastCalledWith('/food-new');
   });
 
   it('offers to add a food that is not there', async () => {

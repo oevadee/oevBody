@@ -33,12 +33,12 @@ export const themeSync = createThemeSync({
   local: appearanceStorage,
   pending: { read: () => Storage.getItemSync(PENDING_KEY), write: (text) => Storage.setItemSync(PENDING_KEY, text) },
   call: callDatabase,
+  onError: (error) => console.warn('The theme did not sync', error),
 });
 
 /** Follows who is signed in. Goes once in the root layout. */
 export function useThemeSync(): void {
   const account = useAccount();
-  // The email stands for the account: all that counts is whether it is another one.
-  const user = account.status === 'in' ? account.email : null;
+  const user = account.status === 'in' ? account.id : null;
   useEffect(() => themeSync.setUser(user), [user]);
 }

@@ -44,20 +44,17 @@ export function FoodPage({ foodKey }: { foodKey: string }) {
   return (
     <div className="stack">
       <BackLink href={query.size ? `/foods?${query}` : '/foods'} label="Foods" />
-      <div>
-        <h1 className="title">{food.name}</h1>
-        <p className="oev-muted">{[food.kind === 'recipe' ? 'Recipe' : food.kind === 'custom' ? 'My food' : null, food.brand].filter(Boolean).join(' · ')}</p>
+      <div className="page-head">
+        <div>
+          <h1 className="title">{food.name}</h1>
+          <p className="oev-muted">{[food.kind === 'recipe' ? 'Recipe' : food.kind === 'custom' ? 'My food' : null, food.brand].filter(Boolean).join(' · ')}</p>
+        </div>
+        {food.kind === 'recipe' ? <Button variant="secondary" label="Edit recipe" onPress={() => navigate(`/recipe/${recipeId(food)}`)} /> : null}
       </div>
       <div className="grid">
         <div className="stack">
           <Card title={`Per 100 ${food.basis}`}><MacroRow macros={food.per100} /></Card>
           {food.kind === 'recipe' ? <RecipeCard id={recipeId(food)} /> : null}
-          {food.kind === 'catalog' ? null : (
-            <div className="row">
-              {food.kind === 'recipe' ? <Button variant="secondary" label="Edit recipe" onPress={() => navigate(`/recipe/${recipeId(food)}`)} /> : null}
-              <Button variant="danger" label={food.kind === 'recipe' ? 'Delete recipe' : 'Delete food'} onPress={() => setDeleting(true)} />
-            </div>
-          )}
         </div>
         <Card title="Add to a meal">
           <form className="stack" onSubmit={add}>
@@ -75,6 +72,9 @@ export function FoodPage({ foodKey }: { foodKey: string }) {
           </form>
         </Card>
       </div>
+      {food.kind === 'catalog' ? null : (
+        <div><Button variant="danger" label={food.kind === 'recipe' ? 'Delete recipe' : 'Delete food'} onPress={() => setDeleting(true)} /></div>
+      )}
       <ConfirmDialog
         open={isDeleting}
         title={food.kind === 'recipe' ? 'Delete this recipe?' : 'Delete this food?'}

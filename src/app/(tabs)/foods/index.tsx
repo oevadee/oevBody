@@ -1,12 +1,11 @@
-import { router, useLocalSearchParams, type Href } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams, type Href } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { EmptyState, IconButton, minTouch, spacing, Text, useTheme } from 'oev-design-system/native';
-import { useEffect, useState } from 'react';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { Button, EmptyState, radius, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
+import { useCallback, useState } from 'react';
+import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 
 import { Input } from '@/components/input';
 import { ListRow } from '@/components/list-row';
-import { BottomTabInset } from '@/constants/layout';
 import { parseFoodKey } from '@/features/diet/food-ref';
 import { searchLoggable, type FoodHit } from '@/features/diet/foods';
 import { MEAL_LABELS, isMeal } from '@/features/diet/meals';
@@ -25,12 +24,12 @@ export default function FoodSearchScreen() {
   const { meal, date } = useLocalSearchParams<{ meal?: string; date?: string }>();
   const passOn = { ...(meal ? { meal } : {}), ...(date ? { date } : {}) };
   const [query, setQuery] = useState('');
-  // The answer to the last search that finished; `hits` is null when it failed.
-  const [found, setFound] = useState<{ query: string; hits: FoodHit[] | null }>({ query: '', hits: [] });
-  const [attempt, setAttempt] = useState(0);
-  const isCurrent = found.query === query;
+  // The answer to the last search that finished, null before the first; `hits` is null when it failed.
+  const [found, setFound] = useState<{ query: string; hits: FoodHit[] | null } | null>(null);
+  const isCurrent = found?.query === query;
 
-  useEffect(() => {
+  // Also on coming back, as a food may have been added or deleted meanwhile.
+  const search = useCallback(() => {
     let cancelled = false;
     const timer = setTimeout(() => {
       searchLoggable(db, query)
@@ -46,25 +45,21 @@ export default function FoodSearchScreen() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [db, query, attempt]);
+  }, [db, query]);
+  useFocusEffect(search);
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <Screen padded={false} edges={[]}>
       <FlatList
         contentInsetAdjustmentBehavior="automatic"
+        automaticallyAdjustKeyboardInsets
+        keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.list}
-        data={found.hits ?? []}
+        data={found?.hits ?? []}
         keyExtractor={(item) => item.key}
         ListHeaderComponent={
           <View style={styles.header}>
-            <View style={styles.titleRow}>
-              <Text variant="title" style={styles.title}>
-                Foods
-              </Text>
-              <IconButton icon="book" label="Your recipes" size={minTouch} onPress={() => router.navigate('/foods/recipes' as never)} />
-              <IconButton icon="plus" label="Add your own food" size={minTouch} onPress={() => router.navigate('/food-new')} />
-            </View>
             {isMeal(meal) && (
               <Text variant="caption" color="textMuted">
                 Adding to {MEAL_LABELS[meal]}
@@ -73,19 +68,25 @@ export default function FoodSearchScreen() {
             <Input
               value={query}
               onChangeText={setQuery}
-              placeholder="Search foods, e.g. twaróg"
+              accessibilityLabel="Search foods"
+              placeholder="Search foods, such as twaróg"
+              returnKeyType="search"
               autoCorrect={false}
               autoFocus={isMeal(meal)}
               clearButtonMode="while-editing"
+              style={styles.search}
             />
+            <Button label="Your recipes" icon="book" variant="secondary" onPress={() => router.navigate('/foods/recipes')} />
           </View>
         }
         ListEmptyComponent={
-          !isCurrent ? undefined : found.hits === null ? (
+          !found ? (
+            <ActivityIndicator color={colors.textMuted} accessibilityLabel="Loading your foods" style={styles.spinner} />
+          ) : !isCurrent ? undefined : found.hits === null ? (
             <EmptyState
               title="Search did not work"
               body="Try again. If that does not help, close oevBody and open it again."
-              action={{ label: 'Try again', onPress: () => setAttempt((n) => n + 1) }}
+              action={{ label: 'Try again', onPress: () => void search() }}
             />
           ) : query.trim() ? (
             <EmptyState
@@ -93,20 +94,25 @@ export default function FoodSearchScreen() {
               body="Add it yourself with the numbers from its label."
               action={{ label: 'Add a food', onPress: () => router.navigate('/food-new') }}
             />
-          ) : undefined
+          ) : (
+            <EmptyState
+              title="Search for a food"
+              body="Type its name above, or add your own from its label."
+              action={{ label: 'Add a food', onPress: () => router.navigate('/food-new') }}
+            />
+          )
         }
-        renderItem={({ item }) => (
-          <ListRow title={item.name} subtitle={item.subtitle} onPress={() => router.push(hrefFor(item, passOn))} />
+        renderItem={({ item, index }) => (
+          <ListRow title={item.name} subtitle={item.subtitle} isFirst={index === 0} onPress={() => router.push(hrefFor(item, passOn))} />
         )}
       />
-    </View>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  list: { padding: spacing.md, paddingBottom: BottomTabInset + spacing.md },
+  list: { flexGrow: 1, padding: spacing.md },
+  spinner: { flexGrow: 1 },
+  search: { borderRadius: radius.full },
   header: { gap: spacing.md, paddingBottom: spacing.sm },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  title: { flex: 1 },
 });

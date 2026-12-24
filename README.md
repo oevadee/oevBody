@@ -68,17 +68,16 @@ The web app credits Open Food Facts on its Foods page, and the derived food tabl
 
 Training is coach-first. The first time you open the Train tab, the coach asks a few questions in a chat (goal, age, height, weight, daily life, diet, days per week, experience and injuries) and writes your first plan. After that, the big **Ask coach** button at the top of the Train tab lets you ask for changes. The app sends your answers, what you asked for, the current weekly plan and the last 4 weeks of logged sets to the server function `coach` in oevDB, which asks Claude Haiku 5.5 for next week's plan. You review it, then **Use this plan** replaces the weekly plan (logged workouts are kept). The Anthropic API key stays on Supabase, never in the app.
 
-The coach and photo logging need an account: sign in under **Settings > Account**. One account works in oevBody, oevFits and oevPets. Each person gets 20 plans and 40 photos a day, so that nobody can empty your Anthropic credit.
+The coach and photo logging need an account: sign in on the first start, on your profile or in **Settings**. One account works in oevBody, oevFits and oevPets. Each person gets 20 plans and 40 photos a day, so that nobody can empty your Anthropic credit.
 
-One-time setup (on the Mac):
+One-time setup: put the database and the functions online as [oevDB](https://github.com/oevadee/oevDB) says, with an Anthropic API key from platform.claude.com (Settings → API keys) as the secret `ANTHROPIC_API_KEY`. A plan costs well under a cent with Haiku.
 
-1. Put the database and the functions online as [oevDB](https://github.com/oevadee/oevDB) says, with an Anthropic API key from platform.claude.com (Settings → API keys) as the secret `ANTHROPIC_API_KEY`. A plan costs well under a cent with Haiku.
-2. Create `.env.local` in the repo root (git-ignored), with the project's URL and publishable key. Never put a secret key there:
-   ```
-   EXPO_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co
-   EXPO_PUBLIC_SUPABASE_KEY=sb_publishable_...
-   ```
-3. Rebuild the app (`pnpm ios:release`), since `EXPO_PUBLIC_` values are baked in at build time.
+A build talks to the live oevDB without any setup. For another database, put its values in `.env.local` in the repo root (git-ignored) and rebuild, as they are baked in. Never put a secret key there:
+
+```
+EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+EXPO_PUBLIC_SUPABASE_KEY=<the local publishable key>
+```
 
 ## Photo meal logging
 
@@ -96,7 +95,7 @@ On a workout, any squat exercise (e.g. "Back squat", "Przysiady") shows **Count 
 
 ## Themes and appearance
 
-The gear on the Today screen opens **Settings**: **Dark / Light / System** and seven color themes (Ultraviolet, Hot Pink, Electric Lime, Cyber Aqua, Tangerine, Cobalt, Sunshine). The default is Ultraviolet, dark. Signed in, the choice goes to your account and applies in oevFits and oevPets too, and theirs applies here. Signed out, it stays on the phone. The app icon follows the theme; iOS shows its own alert when it changes.
+The button at the top right of every tab opens your **profile**: picture, name, username and three numbers, the same picture and name as in oevFits and oevPets. **Settings** is one step further: **Dark / Light / System** and seven color themes (Ultraviolet, Hot Pink, Electric Lime, Cyber Aqua, Tangerine, Cobalt, Sunshine). The default is Ultraviolet, dark. Signed in, the choice goes to your account and applies in oevFits and oevPets too, and theirs applies here. Signed out, it stays on the phone. The app icon follows the theme; iOS shows its own alert when it changes.
 
 The themes, text sizes, spacing and shared components come from [oevDesignSystem](https://github.com/oevadee/oevDesignSystem), the same ones oevFits uses. Its `GUIDE.md` says which color and component to use when. The app icons are in `assets/icons`: a light and a dark one for each theme, and one that iOS tints.
 

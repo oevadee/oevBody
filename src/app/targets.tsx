@@ -63,6 +63,7 @@ function TargetsForm({ initial }: { initial: Macros | undefined }) {
                 setErrors((prev) => ({ ...prev, [f.key]: undefined }));
               }}
               keyboardType="decimal-pad"
+              accessibilityLabel={`${f.label} in ${f.unit}`}
               placeholder="0"
               selectTextOnFocus
               style={styles.input}
@@ -70,7 +71,7 @@ function TargetsForm({ initial }: { initial: Macros | undefined }) {
             <Text style={styles.unit}>{f.unit}</Text>
           </View>
           {errors[f.key] ? (
-            <Text variant="caption" color="danger">
+            <Text variant="caption" color="danger" accessibilityRole="alert">
               {errors[f.key]}
             </Text>
           ) : null}

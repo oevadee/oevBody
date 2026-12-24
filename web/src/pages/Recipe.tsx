@@ -11,6 +11,7 @@ import { totalsOf } from '../data/derive';
 import type { Food, Recipe } from '../data/types';
 import { useRouter } from '../router';
 import { BackLink } from '../ui/BackLink';
+import { DiscardDialog } from '../ui/Dialog';
 import { Icon } from '../ui/icons';
 import { MacroRow } from '../ui/Macros';
 
@@ -40,9 +41,12 @@ function toForm(recipe: Recipe, find: (key: string) => Food | undefined): Editor
 function Editor({ recipe }: { recipe?: Recipe }) {
   const { findFood, saveRecipe } = useData();
   const { navigate } = useRouter();
-  const [form, setForm] = useState(() => (recipe ? toForm(recipe, findFood) : EMPTY_RECIPE_FORM));
+  const [saved] = useState(() => (recipe ? toForm(recipe, findFood) : EMPTY_RECIPE_FORM));
+  const [form, setForm] = useState(saved);
+  const [isAsking, setAsking] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const totals = formTotals(form);
+  const back = recipe ? `/foods/${encodeURIComponent(`recipe:${recipe.id}`)}` : '/foods';
   const set = (change: Partial<EditorForm>) => setForm((now) => ({ ...now, ...change }));
 
   const save = (event: FormEvent) => {
@@ -54,7 +58,14 @@ function Editor({ recipe }: { recipe?: Recipe }) {
   };
   return (
     <div className="stack">
-      <BackLink href={recipe ? `/foods/${encodeURIComponent(`recipe:${recipe.id}`)}` : '/foods'} label={recipe ? recipe.name : 'Foods'} />
+      <BackLink
+        href={back} label={recipe ? recipe.name : 'Foods'}
+        onClick={(event) => {
+          if (JSON.stringify(form) === JSON.stringify(saved)) return;
+          event.preventDefault();
+          setAsking(true);
+        }}
+      />
       <h1 className="title">{recipe ? 'Edit recipe' : 'New recipe'}</h1>
       <div className="grid">
         <Card title="Ingredients">
@@ -93,6 +104,7 @@ function Editor({ recipe }: { recipe?: Recipe }) {
           </form>
         </Card>
       </div>
+      <DiscardDialog open={isAsking} onDiscard={() => navigate(back)} onKeep={() => setAsking(false)} />
     </div>
   );
 }

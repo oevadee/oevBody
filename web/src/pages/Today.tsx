@@ -14,7 +14,7 @@ import { Icon, type IconName } from '../ui/icons';
 import { Bar, Ring } from '../ui/Macros';
 import { TargetsDialog } from '../ui/TargetsDialog';
 
-const DATE = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+const DATE = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
 const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
 const ICONS: Record<Meal, IconName> = { breakfast: 'breakfast', lunch: 'lunch', dinner: 'dinner', snack: 'snack' };
 
@@ -36,7 +36,7 @@ export function TodayPage() {
           <p className="oev-muted">{DATE.format(parseDayKey(date))}</p>
         </div>
         <div className="row">
-          {date === today ? null : <Button variant="quiet" label="Back to today" onPress={() => goTo(today)} />}
+          {date === today ? null : <Button variant="quiet" label="Today" aria-label="Back to today" onPress={() => goTo(today)} />}
           <IconButton icon={<Icon name="left" />} label="Previous day" onPress={() => goTo(addDays(date, -1))} />
           <IconButton icon={<Icon name="right" />} label="Next day" onPress={() => goTo(addDays(date, 1))} />
         </div>
@@ -74,7 +74,7 @@ function DayTotals({ items, date }: { items: Entry[]; date: string }) {
       <div className="totals-side">
         <div className="row between">
           <span className="oev-muted">{kcal ? <><strong>{fmt(kcal.eaten)}</strong> of {fmt(kcal.target)} kcal</> : 'No daily targets yet'}</span>
-          <Button small variant="soft" label={target ? 'Edit targets' : 'Set daily targets'} onPress={() => setEditing(true)} />
+          <Button small variant={target ? 'secondary' : 'soft'} label={target ? 'Edit targets' : 'Set daily targets'} onPress={() => setEditing(true)} />
         </div>
         {MACROS.map(({ key, label }) => {
           const p = progress?.find((x) => x.key === key);
@@ -117,7 +117,7 @@ function MealDialog({ meal, date, items, onClose }: { meal: Meal; date: string; 
   const totals = sumMacros(items);
   return (
     <Dialog title={MEAL_LABELS[meal]} onClose={onClose}>
-      <p className="oev-muted">{totals.kcal} kcal · P {totals.proteinG} · C {totals.carbsG} · F {totals.fatG}</p>
+      <p className="oev-muted">{fmt(totals.kcal)} kcal · P {totals.proteinG} · C {totals.carbsG} · F {totals.fatG}</p>
       <div className="row">
         <Button icon={<Icon name="search" size={18} />} label="Search food" onPress={() => navigate(`/foods?meal=${meal}&date=${date}`)} />
         <Button variant="secondary" icon={<Icon name="camera" size={18} />} label="From a photo" onPress={() => navigate(`/photo?meal=${meal}&date=${date}`)} />
@@ -131,7 +131,7 @@ function MealDialog({ meal, date, items, onClose }: { meal: Meal; date: string; 
                   {entry.name}
                   <span className="oev-note">{entry.grams} {entry.unit} · P {entry.proteinG} · C {entry.carbsG} · F {entry.fatG}</span>
                 </span>
-                <strong>{entry.kcal}</strong>
+                <strong>{fmt(entry.kcal)}</strong>
               </button>
               {chosen === entry.id ? <EntryActions entry={entry} /> : null}
             </li>

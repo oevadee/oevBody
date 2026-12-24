@@ -1,5 +1,4 @@
-import { SymbolView } from 'expo-symbols';
-import { Button, Chip, minTouch, radius, spacing, Text, useTheme } from 'oev-design-system/native';
+import { Button, Chip, radius, spacing, Text, useTheme } from 'oev-design-system/native';
 import { useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -16,7 +15,6 @@ import { useHeaderHeight } from 'expo-router/react-navigation';
 import { Input } from '@/components/input';
 import { CoachPlanPreview } from '@/components/coach-plan-preview';
 import { SignInHint } from '@/components/sign-in-hint';
-import { Tap } from '@/components/tap';
 import { BottomTabInset } from '@/constants/layout';
 import { INTRO_STEPS, parseIntroAnswer, type CoachProfile, type CoachReply } from '@/features/coach/coach';
 import { askCoach } from '@/features/coach/client';
@@ -136,9 +134,9 @@ export function CoachIntro() {
             key={i}
             style={[
               styles.bubble,
-              b.from === 'coach' ? [styles.coach, { backgroundColor: colors.surface }] : [styles.me, { backgroundColor: colors.accent }],
+              b.from === 'coach' ? [styles.coach, { backgroundColor: colors.surface }] : [styles.me, { backgroundColor: colors.accentSoft }],
             ]}>
-            <Text color={b.from === 'me' ? 'onAccent' : 'text'}>{b.text}</Text>
+            <Text>{b.text}</Text>
           </View>
         ))}
         {phase === 'asking' && current.chips && (
@@ -148,12 +146,12 @@ export function CoachIntro() {
             ))}
           </View>
         )}
-        {phase === 'planning' && <ActivityIndicator color={colors.accentText} style={styles.coach} />}
+        {phase === 'planning' && <ActivityIndicator color={colors.textMuted} accessibilityLabel="Writing your plan" style={styles.coach} />}
         {phase === 'failed' && <Button label="Try again" onPress={() => writePlan(answers as CoachProfile)} />}
         {phase === 'plan' && reply && (
           <>
             <CoachPlanPreview reply={reply} />
-            <Button label="Start training with this plan" onPress={start} disabled={saving} />
+            <Button label="Start training with this plan" onPress={start} loading={saving} />
             <Button label="Write a different plan" variant="quiet" onPress={() => writePlan(answers as CoachProfile)} disabled={saving} />
           </>
         )}
@@ -193,15 +191,10 @@ export function CoachIntro() {
               keyboardType={current.keyboard}
               returnKeyType="send"
               autoFocus
+              accessibilityLabel="Your answer"
               style={styles.input}
             />
-            <Tap
-              onPress={() => send()}
-              hitSlop={8}
-              style={[styles.send, { backgroundColor: colors.accent }]}
-              accessibilityLabel="Send">
-              <SymbolView name="arrow.up" size={18} weight="bold" tintColor={colors.onAccent} />
-            </Tap>
+            <Button label="Send" onPress={() => send()} disabled={!text.trim()} />
           </View>
         </View>
       )}
@@ -212,7 +205,7 @@ export function CoachIntro() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: spacing.md, gap: spacing.sm },
-  bubble: { maxWidth: '85%', borderRadius: radius.lg, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
+  bubble: { maxWidth: '85%', borderRadius: radius.lg, borderCurve: 'continuous', paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   coach: { alignSelf: 'flex-start' },
   me: { alignSelf: 'flex-end' },
   inputArea: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, gap: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth },
@@ -221,6 +214,5 @@ const styles = StyleSheet.create({
   progressFill: { height: '100%', borderRadius: radius.full },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   inputBar: { flexDirection: 'row', gap: spacing.sm, alignItems: 'center' },
-  input: { flex: 1, borderRadius: radius.full },
-  send: { width: minTouch, height: minTouch, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
+  input: { flex: 1 },
 });

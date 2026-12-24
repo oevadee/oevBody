@@ -3,13 +3,13 @@ import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { router, Stack } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { Button, EmptyState, IconButton, minTouch, radius, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { Label, SectionLabel } from '@/components/label';
+import { Label } from '@/components/label';
 import { Card } from '@/components/card';
 import { CoachIntro } from '@/components/coach-intro';
 import { Tap } from '@/components/tap';
-import { BottomTabInset } from '@/constants/layout';
 import { figures } from '@/constants/figures';
 import { userDb } from '@/db/user/client';
 import { planDay, planExercise, setLog, workoutSession } from '@/db/user/schema';
@@ -20,20 +20,26 @@ import { startWorkout } from '@/features/training/repo';
 import { alertFailed } from '@/lib/alert-failed';
 import { dayKey, dayLabel } from '@/lib/date';
 
-/** Intro chat with the coach first; then Ask coach, today's workout, the week strip and recent workouts. */
 export default function TrainScreen() {
+  const [attempt, setAttempt] = useState(0);
+  // A live query keeps its error, so trying again starts them anew.
+  return <Training key={attempt} onRetry={() => setAttempt((n) => n + 1)} />;
+}
+
+/** Intro chat with the coach first; then today's workout, Ask coach, the week strip and recent workouts. */
+function Training({ onRetry }: { onRetry: () => void }) {
   const { colors } = useTheme();
   const today = dayKey();
   const weekday = weekdayOf(today);
 
-  const { data: week } = useLiveQuery(
+  const weekQuery = useLiveQuery(
     userDb
       .select({ weekday: planDay.weekday, title: planDay.title, count: sql<number>`count(${planExercise.id})` })
       .from(planDay)
       .leftJoin(planExercise, eq(planExercise.planDayId, planDay.id))
       .groupBy(planDay.id),
   );
-  const { data: todayPlan } = useLiveQuery(
+  const todayQuery = useLiveQuery(
     userDb
       .select({ name: planExercise.name, sets: planExercise.sets, reps: planExercise.reps, weightKg: planExercise.weightKg })
       .from(planExercise)
@@ -42,7 +48,7 @@ export default function TrainScreen() {
       .orderBy(asc(planExercise.position)),
     [weekday],
   );
-  const { data: open } = useLiveQuery(
+  const openQuery = useLiveQuery(
     userDb
       .select({ id: workoutSession.id })
       .from(workoutSession)
@@ -51,7 +57,7 @@ export default function TrainScreen() {
       .limit(1),
     [today],
   );
-  const { data: history } = useLiveQuery(
+  const historyQuery = useLiveQuery(
     userDb
       .select({
         id: workoutSession.id,
@@ -69,6 +75,11 @@ export default function TrainScreen() {
   );
 
   const profile = useCoachProfile();
+  const queries = [weekQuery, todayQuery, openQuery, historyQuery];
+  const week = weekQuery.data;
+  const todayPlan = todayQuery.data;
+  const open = openQuery.data;
+  const history = historyQuery.data;
 
   const todayTitle = week?.find((w) => w.weekday === weekday)?.title;
   const openId = open?.[0]?.id;
@@ -82,11 +93,24 @@ export default function TrainScreen() {
     }
   }
 
-  if (profile === undefined) return <Screen>{null}</Screen>;
+  if (queries.some((q) => q.error)) {
+    return (
+      <Screen>
+        <EmptyState title="Your training could not be loaded" action={{ label: 'Try again', onPress: onRetry }} />
+      </Screen>
+    );
+  }
+  if (profile === undefined || queries.some((q) => !q.updatedAt)) {
+    return (
+      <Screen>
+        <ActivityIndicator color={colors.textMuted} accessibilityLabel="Loading your training" style={styles.flex} />
+      </Screen>
+    );
+  }
   if (profile === null) {
     return (
       <View style={[styles.container, { backgroundColor: colors.background }]}>
-        <Stack.Screen options={{ title: 'Meet your coach', headerShown: true }} />
+        <Stack.Screen options={{ title: 'Meet your coach' }} />
         <CoachIntro />
       </View>
     );
@@ -113,134 +137,144 @@ export default function TrainScreen() {
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
-        <Text variant="title">Training</Text>
-
-        <Tap
-          onPress={() => router.push('/coach')}
-          style={[styles.coachButton, { backgroundColor: colors.accent }]}
-          accessibilityLabel="Ask the AI coach">
-          <View style={[styles.coachIcon, { backgroundColor: `${colors.onAccent}24` }]}>
-            <SymbolView name="sparkles" size={24} tintColor={colors.onAccent} />
-          </View>
-          <View style={styles.flex}>
-            <Text variant="heading" color="onAccent">
-              Ask coach
-            </Text>
-            <Text variant="caption" color="onAccent">
-              Change the plan or get next week’s weights
-            </Text>
-          </View>
-          <SymbolView name="chevron.right" size={16} weight="bold" tintColor={colors.onAccent} />
-        </Tap>
-
-        <Card>
-          <SectionLabel>TODAY · {weekdayName(weekday).toUpperCase()}</SectionLabel>
+    <Screen scroll style={styles.content}>
+      <Card>
+        <View>
+          <Text variant="caption" color="textMuted">
+            Today · {weekdayName(weekday)}
+          </Text>
           <Text variant="heading">{todayTitle ?? 'Rest day'}</Text>
-          {(todayPlan ?? []).map((e, i) => (
-            <View key={i} style={styles.exercise}>
-              <View style={[styles.number, { backgroundColor: colors.accentSoft }]}>
-                <Label color="accent">{i + 1}</Label>
-              </View>
-              <Text style={styles.flex} numberOfLines={1}>
-                {e.name}
-              </Text>
-              <Text variant="caption" color="textMuted">
-                {formatTarget(e)}
-              </Text>
-            </View>
-          ))}
-          {!todayTitle && (
-            <Text variant="caption" color="textMuted">
-              Nothing planned. Rest up, or start a workout anyway.
+        </View>
+        {(todayPlan ?? []).map((e, i) => (
+          <View key={i} style={styles.exercise}>
+            <Text variant="caption" color="textMuted" style={styles.number}>
+              {i + 1}
             </Text>
-          )}
-          <View style={styles.startRow}>
-            <Button
-              label={openId ? 'Continue workout' : todayTitle ? 'Start workout' : 'Start a workout anyway'}
-              onPress={start}
-              style={styles.start}
-            />
-            {formCheckExercise && (
-              <IconButton
-                icon="video"
-                label={`Check your ${formCheckExercise.name} form with the camera`}
-                size={minTouch}
-                onPress={formCheck}
-              />
-            )}
+            <Text style={styles.flex} numberOfLines={1}>
+              {e.name}
+            </Text>
+            <Text variant="caption" color="textMuted">
+              {formatTarget(e)}
+            </Text>
           </View>
-        </Card>
+        ))}
+        {!todayTitle && (
+          <Text variant="caption" color="textMuted">
+            Nothing planned. Rest up, or start a workout anyway.
+          </Text>
+        )}
+        <View style={styles.startRow}>
+          <Button
+            label={openId ? 'Continue workout' : todayTitle ? 'Start workout' : 'Start a workout anyway'}
+            onPress={start}
+            style={styles.start}
+          />
+          {formCheckExercise && (
+            <IconButton
+              icon="video"
+              label={`Check your ${formCheckExercise.name} form with the camera`}
+              size={minTouch}
+              onPress={formCheck}
+            />
+          )}
+        </View>
+      </Card>
 
-        <SectionLabel>THIS WEEK</SectionLabel>
+      <Tap
+        onPress={() => router.push('/coach')}
+        style={[styles.coach, { backgroundColor: colors.surface }]}
+        accessibilityLabel="Ask the AI coach">
+        <View style={[styles.coachIcon, { backgroundColor: colors.accentSoft }]}>
+          <SymbolView name="sparkles" size={22} tintColor={colors.accentText} />
+        </View>
+        <View style={styles.flex}>
+          <Text style={styles.name}>Ask coach</Text>
+          <Text variant="caption" color="textMuted">
+            Change the plan or get next week’s weights
+          </Text>
+        </View>
+        <SymbolView name="chevron.right" size={14} weight="semibold" tintColor={colors.textMuted} />
+      </Tap>
+
+      <Card>
+        <Text variant="heading">This week</Text>
         <View style={styles.week}>
           {WEEKDAYS.map((d) => {
             const plan = week?.find((w) => w.weekday === d.weekday);
             const isToday = d.weekday === weekday;
-            const fg = isToday ? colors.onAccent : plan ? colors.text : colors.textMuted;
+            const color = plan ? 'text' : 'textMuted';
             return (
               <Tap
                 key={d.weekday}
+                hitSlop={spacing.xs / 2}
                 onPress={() => router.push({ pathname: '/plan-day-edit', params: { weekday: d.weekday } })}
-                accessibilityLabel={`Edit ${d.long}: ${plan ? plan.title : 'rest'}`}
+                accessibilityLabel={`Edit ${d.long}${isToday ? ', today' : ''}: ${plan ? plan.title : 'rest'}`}
                 style={[
                   styles.day,
-                  isToday
-                    ? { backgroundColor: colors.accent }
-                    : { borderColor: colors.line, borderWidth: 1, backgroundColor: plan ? colors.surface : 'transparent' },
+                  { backgroundColor: plan ? colors.accentSoft : 'transparent', borderColor: isToday ? colors.accentText : 'transparent' },
                 ]}>
-                <Label style={{ color: fg }}>{d.short.slice(0, 1)}</Label>
-                <Text style={[figures.dayTag, { color: fg }]} numberOfLines={1}>
+                <Label color={color}>{d.short.slice(0, 1)}</Label>
+                <Text color={color} style={figures.dayTag} numberOfLines={1}>
                   {plan ? plan.title : 'Rest'}
                 </Text>
               </Tap>
             );
           })}
         </View>
+      </Card>
 
-        <SectionLabel>RECENT</SectionLabel>
-        {(history ?? []).length === 0 ? (
-          <EmptyState title="No workouts yet" body="Start a workout above, and it shows up here." />
-        ) : (
-          (history ?? []).map((h) => (
-            <Tap
-              key={h.id}
-              onPress={() => router.push({ pathname: '/train/[id]' as never, params: { id: h.id } })}
-              style={[styles.history, { backgroundColor: colors.surface }]}>
-              <View style={styles.flex}>
-                <Text style={styles.historyTitle} numberOfLines={1}>
-                  {h.title}
+      {history.length === 0 ? (
+        <EmptyState title="No workouts yet" body="Start a workout above, and it shows up here." />
+      ) : (
+        <Card>
+          <Text variant="heading">Recent</Text>
+          <View>
+            {history.map((h, i) => (
+              <Tap
+                key={h.id}
+                onPress={() => router.push({ pathname: '/train/[id]' as never, params: { id: h.id } })}
+                style={[styles.history, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line }]}>
+                <Text numberOfLines={1}>{h.title}</Text>
+                <Text variant="caption" color="textMuted" numberOfLines={1}>
+                  {[
+                    dayLabel(h.date, today),
+                    h.finishedAt ? null : 'In progress',
+                    `${h.sets} ${h.sets === 1 ? 'set' : 'sets'}`,
+                    h.volume > 0 ? `${Math.round(h.volume).toLocaleString('en-US')} kg` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </Text>
-                <Text variant="caption" color="textMuted">
-                  {dayLabel(h.date, today)}
-                  {h.finishedAt ? '' : ' · in progress'}
-                </Text>
-              </View>
-              <Label>
-                {h.sets} {h.sets === 1 ? 'set' : 'sets'}
-                {h.volume > 0 ? ` · ${Math.round(h.volume).toLocaleString('en-US')} kg` : ''}
-              </Label>
-            </Tap>
-          ))
-        )}
-      </ScrollView>
-    </View>
+              </Tap>
+            ))}
+          </View>
+        </Card>
+      )}
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { padding: spacing.md, gap: spacing.md, paddingBottom: BottomTabInset + spacing.md },
+  content: { gap: spacing.md },
   flex: { flex: 1 },
-  coachButton: { borderRadius: radius.lg, padding: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  coachIcon: { width: 44, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  coach: { borderRadius: radius.lg, borderCurve: 'continuous', padding: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  coachIcon: { width: 44, height: 44, borderRadius: radius.md, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
   exercise: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  number: { width: 24, height: 24, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
+  number: { width: 20 },
   startRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xs },
   start: { flex: 1 },
-  week: { flexDirection: 'row', gap: spacing.xs },
-  day: { flex: 1, height: 56, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xs / 2 },
-  history: { borderRadius: radius.lg, padding: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  historyTitle: { fontWeight: '600' },
+  // Reaches into the card's padding, so that seven days still fit a finger.
+  week: { flexDirection: 'row', gap: spacing.xs, marginHorizontal: -spacing.sm },
+  day: {
+    flex: 1,
+    minHeight: 56,
+    borderWidth: 2,
+    borderRadius: radius.md,
+    borderCurve: 'continuous',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  history: { minHeight: minTouch, justifyContent: 'center', paddingVertical: spacing.sm },
+  name: { fontWeight: '600' },
 });
