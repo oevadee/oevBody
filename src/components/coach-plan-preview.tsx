@@ -2,7 +2,6 @@ import { spacing, Text } from 'oev-design-system/native';
 import { StyleSheet, View } from 'react-native';
 
 import { Card } from '@/components/card';
-import { SectionLabel } from '@/components/label';
 import type { CoachReply } from '@/features/coach/coach';
 import { formatTarget, weekdayName } from '@/features/training/plan';
 
@@ -12,12 +11,15 @@ export function CoachPlanPreview({ reply }: { reply: CoachReply }) {
     <>
       {reply.days.map((d) => (
         <Card key={d.weekday}>
-          <SectionLabel>
-            {weekdayName(d.weekday).toUpperCase()} · {d.title}
-          </SectionLabel>
+          <View>
+            <Text variant="caption" color="textMuted">
+              {weekdayName(d.weekday)}
+            </Text>
+            <Text variant="heading">{d.title}</Text>
+          </View>
           {d.exercises.map((e, i) => (
             <View key={i} style={styles.row}>
-              <Text variant="caption" style={styles.flex} numberOfLines={1}>
+              <Text style={styles.flex} numberOfLines={1}>
                 {e.name}
               </Text>
               <Text variant="caption" color="textMuted">

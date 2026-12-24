@@ -4,15 +4,17 @@ import { useState } from 'react';
 import { StyleSheet, View, type KeyboardTypeOptions } from 'react-native';
 
 import { Input } from '@/components/input';
+import { Label } from '@/components/label';
 import { EMPTY_FORM, validateCustomFood, type CustomFoodForm, type FormErrors } from '@/features/diet/custom-food';
 import { customFoodKey } from '@/features/diet/food-ref';
 import { createCustomFood } from '@/features/diet/repo';
 import { kcalFromMacrosHint } from '@/features/diet/kcal-hint';
 import { useConfirmDiscard } from '@/hooks/use-confirm-discard';
+import { alertFailed } from '@/lib/alert-failed';
 
 const BASES = [
-  { value: 'g', label: 'g' },
-  { value: 'ml', label: 'ml' },
+  { value: 'g', label: '100 g' },
+  { value: 'ml', label: '100 ml' },
 ] as const;
 
 /** Modal: add a food by hand from its label (values per 100 g or 100 ml). */
@@ -20,7 +22,10 @@ export default function NewFoodScreen() {
   const [form, setForm] = useState<CustomFoodForm>(EMPTY_FORM);
   const [errors, setErrors] = useState<FormErrors>({});
   const leave = useConfirmDiscard(JSON.stringify(form) !== JSON.stringify(EMPTY_FORM));
-  const set = (field: keyof CustomFoodForm) => (value: string) => setForm((f) => ({ ...f, [field]: value }));
+  const set = (field: keyof CustomFoodForm) => (value: string) => {
+    setForm((f) => ({ ...f, [field]: value }));
+    setErrors((e) => ({ ...e, [field]: undefined }));
+  };
 
   const save = async () => {
     const result = validateCustomFood(form);
@@ -28,21 +33,23 @@ export default function NewFoodScreen() {
       setErrors(result.errors);
       return;
     }
-    const id = await createCustomFood(result.value);
-    leave(() => {
-      router.back();
-      router.push({ pathname: '/foods/[key]', params: { key: customFoodKey(id) } });
-    });
+    try {
+      const id = await createCustomFood(result.value);
+      leave(() => {
+        router.back();
+        router.push({ pathname: '/foods/[key]', params: { key: customFoodKey(id) } });
+      });
+    } catch (e) {
+      alertFailed('Couldn’t save this food', e);
+    }
   };
 
   const field = (label: string, key: keyof CustomFoodForm, keyboardType: KeyboardTypeOptions = 'default') => (
     <View style={styles.field}>
-      <Text variant="caption" color="textMuted">
-        {label}
-      </Text>
+      <Label>{label}</Label>
       <Input value={form[key]} onChangeText={set(key)} keyboardType={keyboardType} accessibilityLabel={label} />
       {errors[key] ? (
-        <Text variant="caption" color="danger">
+        <Text variant="caption" color="danger" accessibilityRole="alert">
           {errors[key]}
         </Text>
       ) : null}
@@ -56,16 +63,13 @@ export default function NewFoodScreen() {
       {field('Name', 'name')}
       {field('Brand (optional)', 'brand')}
 
-      <View style={styles.basisRow}>
-        <Text variant="caption" color="textMuted">
-          Values per 100
-        </Text>
+      <View style={styles.field}>
+        <Label>Values per</Label>
         <Segmented
-          label="Values per 100"
+          label="Values per"
           options={BASES}
           value={form.basis}
           onChange={(basis) => setForm((f) => ({ ...f, basis }))}
-          style={styles.basis}
         />
       </View>
 
@@ -87,6 +91,4 @@ export default function NewFoodScreen() {
 const styles = StyleSheet.create({
   content: { gap: spacing.md },
   field: { gap: spacing.xs },
-  basisRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  basis: { width: 140 },
 });

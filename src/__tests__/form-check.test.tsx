@@ -8,7 +8,7 @@ const mockCamera = jest.fn();
 
 jest.mock('expo-router', () => ({
   router: { back: jest.fn() },
-  Stack: { Screen: () => null },
+  Stack: { Screen: () => null, Toolbar: Object.assign(() => null, { Button: () => null }) },
   useLocalSearchParams: () => ({ sessionId: '7', exercise: 'Back squat', weight: '100' }),
 }));
 jest.mock('expo-keep-awake', () => ({ useKeepAwake: () => {} }));
