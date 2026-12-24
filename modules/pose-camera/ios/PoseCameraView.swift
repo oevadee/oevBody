@@ -29,7 +29,7 @@ class PoseCameraView: ExpoView {
     previewLayer.videoGravity = .resizeAspectFill
     layer.addSublayer(previewLayer)
 
-    skeletonLayer.strokeColor = UIColor(red: 0.545, green: 0.361, blue: 0.965, alpha: 1).cgColor // #8B5CF6
+    skeletonLayer.strokeColor = UIColor.white.cgColor // Until the app passes `skeletonColor`.
     skeletonLayer.fillColor = UIColor.clear.cgColor
     skeletonLayer.lineWidth = 4
     skeletonLayer.lineCap = .round
@@ -53,6 +53,10 @@ class PoseCameraView: ExpoView {
   func setActive(_ value: Bool) {
     active = value
     if value { capture.start() } else { capture.stop() }
+  }
+
+  func setSkeletonColor(_ color: UIColor) {
+    skeletonLayer.strokeColor = color.cgColor
   }
 
   func setFacing(_ position: AVCaptureDevice.Position) {
