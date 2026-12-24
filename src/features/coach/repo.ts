@@ -1,4 +1,4 @@
-import { asc, desc, eq, gte } from 'drizzle-orm';
+import { asc, desc, eq, gte, isNotNull } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 
 import { userDb } from '@/db/user/client';
@@ -28,7 +28,8 @@ export function useCoachProfile(): CoachProfile | null | undefined {
 
 /** Forgets the coach profile so the intro chat runs again. The current weekly plan is kept until a new one is accepted. */
 export async function resetCoachProfile(): Promise<void> {
-  await userDb.delete(program);
+  // Without WHERE, SQLite tells no listener, and neither the screen nor the sync would notice.
+  await userDb.delete(program).where(isNotNull(program.id));
 }
 
 async function currentPlan(): Promise<CoachDay[]> {
@@ -52,7 +53,7 @@ async function recentHistory(today: string): Promise<HistorySession[]> {
     .from(workoutSession)
     .innerJoin(setLog, eq(setLog.sessionId, workoutSession.id))
     .where(gte(workoutSession.date, addDays(today, -HISTORY_DAYS)))
-    .orderBy(asc(workoutSession.date), asc(workoutSession.id), asc(setLog.exerciseId), asc(setLog.setIndex), asc(setLog.id));
+    .orderBy(asc(workoutSession.date), asc(workoutSession.startedAt), asc(workoutSession.id), asc(setLog.exerciseId), asc(setLog.setIndex), asc(setLog.id));
   const sessions = new Map<number, HistorySession>();
   for (const r of rows) {
     const s = sessions.get(r.id) ?? { date: r.date, title: r.title, sets: [] };

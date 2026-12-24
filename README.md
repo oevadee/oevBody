@@ -40,7 +40,11 @@ For day-to-day development: `pnpm ios` (simulator or device dev build), then `pn
 ## Web app
 
 `web/` holds the web app: `pnpm web` starts it on http://localhost:5175. It shares the rules for macros, plans and dates with the iPhone app. 
-Everything in it belongs to the oev account and is kept in the schema `body` of [oevDB](https://github.com/oevadee/oevDB): a change shows at once, is then sent, and is taken back when that fails. The iPhone app does not sync yet, so food and training logged there show only there.
+Everything in it belongs to the oev account and is kept in the schema `body` of [oevDB](https://github.com/oevadee/oevDB): a change shows at once, is then sent, and is taken back when that fails. The iPhone app syncs with the same tables once you sign in.
+
+## Sync
+
+The iPhone app works on its own database and without a connection. Signed in, `src/features/sync` compares that database with how it looked before, sends what changed, and takes over what changed on the web: when the app opens, and a second after each change. The newest change of a row wins. The first time, when the phone and the account have different weekly plans, the app asks which one to keep. Weight and your onboarding stay on the phone.
 
 Without settings it talks to the live oevDB. For a local one (`pnpm db:start` in oevDB), start it with `VITE_SUPABASE_URL=http://127.0.0.1:54321` and `VITE_SUPABASE_KEY=<the local publishable key>`.
 

@@ -49,8 +49,8 @@ export default function SignInScreen() {
   return (
     <Screen scroll style={styles.content}>
       <Text color="textMuted">
-        One account for oevBody, oevFits and oevPets. Here the AI coach and photo logging need it. Your food and training stay on
-        this phone.
+        One account for oevBody, oevFits and oevPets. It keeps your food and training the same here and on the web, and
+        the AI coach and photo logging need it.
       </Text>
       <Segmented
         label="Sign in or create an account"

@@ -1,6 +1,6 @@
 import { supabase } from '../account/client';
 
-import type { AnyRow } from './rows';
+import type { AnyRow } from '@/features/sync/rows';
 import { PAGE, type Cloud } from './store';
 
 /** The schema `body` in oevDB. It fills in the person, and keeps the newest version of a row. */

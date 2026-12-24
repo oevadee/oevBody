@@ -47,7 +47,7 @@ export default function TrainScreen() {
       .select({ id: workoutSession.id })
       .from(workoutSession)
       .where(and(eq(workoutSession.date, today), isNull(workoutSession.finishedAt)))
-      .orderBy(desc(workoutSession.id))
+      .orderBy(desc(workoutSession.startedAt))
       .limit(1),
     [today],
   );
@@ -64,7 +64,7 @@ export default function TrainScreen() {
       .from(workoutSession)
       .leftJoin(setLog, eq(setLog.sessionId, workoutSession.id))
       .groupBy(workoutSession.id)
-      .orderBy(desc(workoutSession.date), desc(workoutSession.id))
+      .orderBy(desc(workoutSession.date), desc(workoutSession.startedAt))
       .limit(30),
   );
 
