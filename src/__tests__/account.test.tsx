@@ -22,6 +22,8 @@ jest.mock('expo-router', () => ({
     return mockRouter;
   },
 }));
+const mockForget = jest.fn();
+jest.mock('@/features/sync/run', () => ({ useSyncStatus: () => 'synced', forgetAccount: () => mockForget() }));
 jest.mock('@/features/onboarding/store', () => ({ resetOnboarding: jest.fn() }));
 jest.mock('@/features/account/client', () => ({
   useAccount: () => mockAccount.state,
@@ -93,7 +95,7 @@ describe('Account in Settings', () => {
 
   it('deletes only after asking, and says when it could not', async () => {
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-    mockAccount.state = { status: 'in', email: 'me@example.com' };
+    mockAccount.state = { status: 'in', id: 'me', email: 'me@example.com' };
     mockAccount.otherApps.mockResolvedValue([]);
     mockAccount.deleteAccount.mockResolvedValue('failed');
     await render(<SettingsScreen />);
@@ -102,17 +104,20 @@ describe('Account in Settings', () => {
     await choose(alert, 'Delete account');
     expect(mockAccount.deleteAccount).toHaveBeenCalledWith(false);
     expect(screen.getByText(/was not deleted/)).toBeOnTheScreen();
+    expect(mockForget).not.toHaveBeenCalled();
+    expect(screen.getByText(/up to date/)).toBeOnTheScreen();
   });
 
   it('lets a login stay for other apps, or go everywhere', async () => {
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-    mockAccount.state = { status: 'in', email: 'me@example.com' };
+    mockAccount.state = { status: 'in', id: 'me', email: 'me@example.com' };
     mockAccount.otherApps.mockResolvedValue(['oevFits', 'oevPets']);
     mockAccount.deleteAccount.mockResolvedValue('ok');
     await render(<SettingsScreen />);
     await press('Delete account');
     await choose(alert, 'Delete only oevBody');
     expect(mockAccount.deleteAccount).toHaveBeenLastCalledWith(false);
+    expect(mockForget).toHaveBeenCalledTimes(1);
     await press('Delete account');
     await choose(alert, 'Delete oevFits and oevPets too');
     expect(mockAccount.deleteAccount).toHaveBeenLastCalledWith(true);
@@ -123,7 +128,7 @@ it('the coach asks to sign in, and only when nobody is', async () => {
   const view = await render(<SignInHint what="The coach" />);
   await press('Sign in');
   expect(mockRouter.push).toHaveBeenCalledWith('/sign-in');
-  mockAccount.state = { status: 'in', email: 'me@example.com' };
+  mockAccount.state = { status: 'in', id: 'me', email: 'me@example.com' };
   await view.unmount();
   await render(<SignInHint what="The coach" />);
   expect(screen.queryByText(/needs an account/)).toBeNull();

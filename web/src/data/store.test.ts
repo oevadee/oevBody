@@ -1,6 +1,6 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 
-import { stampOf, TABLES, type AnyRow, type Table } from './rows';
+import { stampOf, TABLES, type AnyRow, type Table } from '@/features/sync/rows';
 import { createStore, PAGE, present, type Cloud } from './store';
 
 /** Behaves as oevDB does: the newest version of a row wins, and each accepted one gets the next rev. */

@@ -7,8 +7,8 @@ import { keepSession } from './keep-session';
 import type { DeleteResult, ResetResult, SignInResult, SignUpResult } from './messages';
 
 /**
- * One account for oevBody, oevFits and oevPets. Only the coach and photo logging need it: food, training and weight stay
- * on the phone. The database and the server functions are in https://github.com/oevadee/oevDB.
+ * One account for oevBody, oevFits and oevPets. The coach and photo logging need it, and food and
+ * training sync through it (src/features/sync). Weight stays on the phone. The database and the server functions are in https://github.com/oevadee/oevDB.
  */
 const URL = process.env.EXPO_PUBLIC_SUPABASE_URL?.replace(/\/+$/, '');
 const KEY = process.env.EXPO_PUBLIC_SUPABASE_KEY;
@@ -37,7 +37,7 @@ const client: SupabaseClient<any, 'body'> | null =
     : null;
 
 /** `off`: this build has no cloud. `loading`: the keychain was not read yet. */
-export type AccountState = { status: 'off' | 'loading' | 'out' } | { status: 'in'; email: string };
+export type AccountState = { status: 'off' | 'loading' | 'out' } | { status: 'in'; id: string; email: string };
 
 let state: AccountState = { status: client ? 'loading' : 'off' };
 const listeners = new Set<() => void>();
@@ -45,13 +45,18 @@ const listeners = new Set<() => void>();
 if (client) {
   // Also reports the saved session at the start.
   client.auth.onAuthStateChange((_, session) => {
-    state = session ? { status: 'in', email: session.user.email ?? '' } : { status: 'out' };
+    state = session ? { status: 'in', id: session.user.id, email: session.user.email ?? '' } : { status: 'out' };
     listeners.forEach((listener) => listener());
   });
   const refresh = (active: boolean) => void (active ? client.auth.startAutoRefresh() : client.auth.stopAutoRefresh());
   refresh(AppState.currentState === 'active');
   AppState.addEventListener('change', (next) => refresh(next === 'active'));
 }
+
+export const getAccount = () => state;
+
+/** For the sync. Null in a build without the cloud. */
+export const accountClient = client;
 
 export function useAccount(): AccountState {
   return useSyncExternalStore(

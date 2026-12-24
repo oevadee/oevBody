@@ -11,6 +11,7 @@ jest.mock('expo-router', () => ({
     return mockRouter;
   },
 }));
+jest.mock('@/features/sync/run', () => ({ useSyncStatus: () => 'synced', forgetAccount: jest.fn() }));
 jest.mock('@/features/account/client', () => ({ useAccount: () => ({ status: 'off' }) }));
 jest.mock('@/features/onboarding/store', () => ({ resetOnboarding: () => mockReset() }));
 

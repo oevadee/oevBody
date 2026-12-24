@@ -10,7 +10,7 @@
  * Nutrient values are per 100 g (or 100 ml when basis = 'ml').
  */
 import { sql } from 'drizzle-orm';
-import { index, integer, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { index, integer, primaryKey, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 const createdAt = () =>
   integer('created_at', { mode: 'timestamp' })
@@ -165,3 +165,30 @@ export const setLog = sqliteTable(
   },
   (t) => [index('set_log_session_idx').on(t.sessionId)],
 );
+
+/**
+ * What sync knows about each row of the account: its id there, how it looked when it was last compared, and when it
+ * changed. A row stays after its food or workout is deleted, so that the deletion reaches the other devices.
+ */
+export const syncRow = sqliteTable(
+  'sync_row',
+  {
+    /** The table in oevDB, such as "meals". */
+    kind: text('kind').notNull(),
+    id: text('id').notNull(),
+    /** The id in this database. Null for what is known by its day or weekday. */
+    localId: integer('local_id'),
+    /** The columns in oevDB, as JSON. */
+    fields: text('fields').notNull(),
+    /** Milliseconds, as in oevDB. */
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+    deletedAt: integer('deleted_at'),
+    /** Not in the account yet. */
+    isWaiting: integer('is_waiting', { mode: 'boolean' }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.kind, t.id] }), index('sync_row_local_idx').on(t.kind, t.localId)],
+);
+
+/** Whose account this phone syncs with, and how far each table was read. */
+export const syncState = sqliteTable('sync_state', { key: text('key').primaryKey(), value: text('value').notNull() });

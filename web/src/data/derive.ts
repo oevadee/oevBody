@@ -4,7 +4,7 @@ import { recipeTotals, type RecipeTotals, type ResolvedIngredient } from '@/feat
 import { addDays } from '@/lib/date';
 
 import type { Catalogue } from './catalogue';
-import type { Row } from './rows';
+import type { Row } from '@/features/sync/rows';
 import { present, type State } from './store';
 import type { Data, Food, Recipe, SetEntry } from './types';
 

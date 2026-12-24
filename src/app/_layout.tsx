@@ -9,6 +9,7 @@ import { useEffect, useMemo } from 'react';
 import { FoodsDbProvider } from '@/db/foods/provider';
 import { userDb } from '@/db/user/client';
 import { themeSync, useThemeSync } from '@/features/appearance/storage';
+import { useSync } from '@/features/sync/run';
 import migrations from '../../drizzle/migrations';
 
 SplashScreen.preventAutoHideAsync();
@@ -20,6 +21,12 @@ export default function RootLayout() {
       <App />
     </ThemeProvider>
   );
+}
+
+/** Its own component, as it may only start once the tables are there. */
+function Sync() {
+  useSync();
+  return null;
 }
 
 function App() {
@@ -59,6 +66,7 @@ function App() {
   return (
     <NavigationThemeProvider value={navTheme}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      <Sync />
       <FoodsDbProvider>
         <Stack screenOptions={{ headerShadowVisible: false }}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />

@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, isNotNull, lt, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, isNotNull, sql } from 'drizzle-orm';
 
 import { userDb } from '@/db/user/client';
 import { planDay, planExercise, setLog, workoutSession } from '@/db/user/schema';
@@ -85,15 +85,19 @@ export async function deleteSet(id: number): Promise<void> {
   await userDb.delete(setLog).where(eq(setLog.id, id));
 }
 
-/** Sets of `exercise` from the most recent earlier workout that had it (case-insensitive name match). */
+/**
+ * Sets of `exercise` from the most recent earlier workout that had it (case-insensitive name match). Earlier by date,
+ * as a workout from another device can have a higher id.
+ */
 export async function lastTimeSets(exercise: string, beforeSessionId: number): Promise<{ date: string; sets: LoggedSet[] } | null> {
   const name = exercise.trim().toLowerCase();
+  const earlier = sql`(${workoutSession.date}, ${workoutSession.startedAt}) < (SELECT date, started_at FROM workout_session WHERE id = ${beforeSessionId})`;
   const [prev] = await userDb
     .select({ id: workoutSession.id, date: workoutSession.date })
     .from(setLog)
     .innerJoin(workoutSession, eq(setLog.sessionId, workoutSession.id))
-    .where(and(sql`lower(${setLog.exerciseId}) = ${name}`, lt(workoutSession.id, beforeSessionId), isNotNull(setLog.reps)))
-    .orderBy(desc(workoutSession.id))
+    .where(and(sql`lower(${setLog.exerciseId}) = ${name}`, earlier, isNotNull(setLog.reps)))
+    .orderBy(desc(workoutSession.date), desc(workoutSession.startedAt))
     .limit(1);
   if (!prev) return null;
   const sets = await userDb
