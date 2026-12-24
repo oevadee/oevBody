@@ -76,7 +76,7 @@ describe('Onboarding', () => {
     await user.type(screen.getByLabelText('Protein in g'), '150');
     await user.type(screen.getByLabelText('Carbs in g'), '250');
     await user.type(screen.getByLabelText('Fat in g'), '70');
-    await user.press(screen.getByText('Let’s go'));
+    await user.press(screen.getByText('Start using oevBody'));
     expect(mockSave).toHaveBeenCalledWith({ kcal: 2300, proteinG: 150, carbsG: 250, fatG: 70 });
     expect(mockSeen).toHaveBeenCalled();
   });

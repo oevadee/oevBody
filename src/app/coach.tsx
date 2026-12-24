@@ -11,6 +11,7 @@ import { SignInHint } from '@/components/sign-in-hint';
 import { profileLine, type CoachReply } from '@/features/coach/coach';
 import { askCoach } from '@/features/coach/client';
 import { acceptCoachPlan, buildCoachRequest, resetCoachProfile, useCoachProfile } from '@/features/coach/repo';
+import { alertFailed } from '@/lib/alert-failed';
 
 /** Ask the coach to adjust the plan, review its answer, then replace the weekly plan with it. */
 export default function CoachScreen() {
@@ -43,7 +44,7 @@ export default function CoachScreen() {
         onPress: () =>
           acceptCoachPlan(profile, reply)
             .then(() => router.back())
-            .catch((e) => Alert.alert('Couldn’t save plan', e instanceof Error ? e.message : String(e))),
+            .catch((e) => alertFailed('Couldn’t save plan', e)),
       },
     ]);
   }
@@ -86,7 +87,7 @@ export default function CoachScreen() {
         The coach also reads your current plan and the last 4 weeks of logged sets.
       </Text>
 
-      <Button label={reply ? 'Ask again' : 'Ask coach'} onPress={ask} loading={busy} />
+      <Button label={reply ? 'Ask again' : 'Ask coach'} variant={reply ? 'secondary' : 'primary'} onPress={ask} loading={busy} />
       {error && (
         <Text variant="caption" color="danger">
           {error}

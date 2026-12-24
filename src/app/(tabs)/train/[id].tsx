@@ -1,12 +1,13 @@
 import { asc, eq } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Button, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
+import { Button, EmptyState, minTouch, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import { Card } from '@/components/card';
 import { Input } from '@/components/input';
+import { Tap } from '@/components/tap';
 import { userDb } from '@/db/user/client';
 import { planDay, planExercise, setLog, workoutSession } from '@/db/user/schema';
 import { supportsFormCheck } from '@/features/form-check/exercises';
@@ -127,9 +128,10 @@ export default function WorkoutScreen() {
       </Text>
 
       {exercises.length === 0 && (
-        <Text variant="caption" color="textMuted">
-          {finished ? 'Nothing was logged in this workout.' : 'No plan for this day. Add an exercise below to start logging.'}
-        </Text>
+        <EmptyState
+          title={finished ? 'Nothing logged' : 'No exercises yet'}
+          body={finished ? 'This workout was finished without any sets.' : 'Add an exercise below to start logging.'}
+        />
       )}
 
       {exercises.map((e) => (
@@ -216,12 +218,12 @@ function ExerciseCard(props: {
         </Text>
       )}
       {sets.map((s, i) => (
-        <Pressable key={s.id} onLongPress={readOnly ? undefined : () => remove(s, i)} style={styles.setRow}>
+        <Tap key={s.id} disabled={readOnly} accessibilityHint="Long-press to delete" onLongPress={() => remove(s, i)} style={styles.setRow}>
           <Text variant="caption" color="textMuted" style={styles.setNo}>
             {i + 1}
           </Text>
           <Text variant="caption">{formatSet(s)}</Text>
-        </Pressable>
+        </Tap>
       ))}
       {!readOnly && (
         <>
@@ -245,7 +247,7 @@ function ExerciseCard(props: {
               selectTextOnFocus
               style={inputStyle}
             />
-            <Button label="Log set" accessibilityLabel={`Log set for ${name}`} onPress={add} />
+            <Button label="Log set" accessibilityLabel={`Log set for ${name}`} variant="soft" onPress={add} />
           </View>
           {error ? (
             <Text variant="caption" color="danger">
@@ -278,6 +280,6 @@ const styles = StyleSheet.create({
   inputRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1 },
   name: { flex: 1, fontWeight: '600' },
-  setRow: { flexDirection: 'row', gap: spacing.sm, paddingVertical: spacing.xs },
+  setRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: minTouch },
   setNo: { width: 20 },
 });

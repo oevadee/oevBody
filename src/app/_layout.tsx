@@ -3,11 +3,9 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationThemeProvide
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { AppIcon } from 'oev-design-system/app-icon';
-import { Screen, spacing, Text, ThemeProvider, useTheme } from 'oev-design-system/native';
+import { EmptyState, Screen, ThemeProvider, useTheme } from 'oev-design-system/native';
 import { useEffect, useMemo } from 'react';
-import { StyleSheet } from 'react-native';
 
-import { Label } from '@/components/label';
 import { FoodsDbProvider } from '@/db/foods/provider';
 import { userDb } from '@/db/user/client';
 import { themeSync, useThemeSync } from '@/features/appearance/storage';
@@ -45,14 +43,14 @@ function App() {
   const { success, error } = useMigrations(userDb, migrations);
 
   useEffect(() => {
+    if (error) console.warn('Database migration failed', error);
     if (success || error) SplashScreen.hideAsync();
   }, [success, error]);
 
   if (error) {
     return (
-      <Screen style={styles.center}>
-        <Label>Database migration failed</Label>
-        <Text variant="caption">{error.message}</Text>
+      <Screen edges={['top', 'left', 'right', 'bottom']}>
+        <EmptyState title="Your data did not open" body="Close oevBody and open it again. If that does not help, install the newest version." />
       </Screen>
     );
   }
@@ -62,7 +60,7 @@ function App() {
     <NavigationThemeProvider value={navTheme}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <FoodsDbProvider>
-        <Stack>
+        <Stack screenOptions={{ headerShadowVisible: false }}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           {/* Modal screens live at src/app/<name>.tsx and are registered here. */}
           <Stack.Screen name="food-new" options={{ presentation: 'modal', title: 'New food' }} />
@@ -81,7 +79,3 @@ function App() {
     </NavigationThemeProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  center: { alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
-});

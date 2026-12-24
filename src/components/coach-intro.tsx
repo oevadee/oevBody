@@ -3,9 +3,7 @@ import { Button, Chip, minTouch, radius, spacing, Text, useTheme } from 'oev-des
 import { useRef, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Dimensions,
-  Pressable,
   ScrollView,
   StyleSheet,
   View,
@@ -18,12 +16,14 @@ import { useHeaderHeight } from 'expo-router/react-navigation';
 import { Input } from '@/components/input';
 import { CoachPlanPreview } from '@/components/coach-plan-preview';
 import { SignInHint } from '@/components/sign-in-hint';
+import { Tap } from '@/components/tap';
 import { BottomTabInset } from '@/constants/layout';
 import { INTRO_STEPS, parseIntroAnswer, type CoachProfile, type CoachReply } from '@/features/coach/coach';
 import { askCoach } from '@/features/coach/client';
 import { chatPadding } from '@/features/coach/chat-layout';
 import { acceptCoachPlan, buildCoachRequest } from '@/features/coach/repo';
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height';
+import { alertFailed } from '@/lib/alert-failed';
 
 interface Bubble {
   from: 'coach' | 'me';
@@ -84,7 +84,7 @@ export function CoachIntro() {
       setStep(step + 1);
       setBubbles((b) => [...b, ...next, { from: 'coach', text: INTRO_STEPS[step + 1].question }]);
     } else {
-      setBubbles((b) => [...b, ...next, { from: 'coach', text: 'Thanks! Writing your plan now…' }]);
+      setBubbles((b) => [...b, ...next, { from: 'coach', text: 'Thanks. Writing your plan now…' }]);
       writePlan(nextAnswers as CoachProfile);
     }
   }
@@ -96,7 +96,7 @@ export function CoachIntro() {
       await acceptCoachPlan(answers as CoachProfile, reply); // the Train tab switches to the training view
     } catch (e) {
       setSaving(false);
-      Alert.alert('Couldn’t save plan', e instanceof Error ? e.message : String(e));
+      alertFailed('Couldn’t save plan', e);
     }
   }
 
@@ -175,7 +175,7 @@ export function CoachIntro() {
                   styles.progressFill,
                   {
                     width: `${progress * 100}%`,
-                    backgroundColor: colors.accent,
+                    backgroundColor: colors.accentText,
                   },
                 ]}
               />
@@ -195,13 +195,13 @@ export function CoachIntro() {
               autoFocus
               style={styles.input}
             />
-            <Pressable
+            <Tap
               onPress={() => send()}
               hitSlop={8}
               style={[styles.send, { backgroundColor: colors.accent }]}
               accessibilityLabel="Send">
               <SymbolView name="arrow.up" size={18} weight="bold" tintColor={colors.onAccent} />
-            </Pressable>
+            </Tap>
           </View>
         </View>
       )}

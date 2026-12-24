@@ -2,10 +2,11 @@ import { and, eq } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { IconButton, minTouch, radius, Screen, spacing, Text, useTheme, type TextProps } from 'oev-design-system/native';
-import { ActionSheetIOS, Pressable, StyleSheet, View } from 'react-native';
+import { EmptyState, IconButton, minTouch, radius, Screen, spacing, Text, useTheme, type TextProps } from 'oev-design-system/native';
+import { ActionSheetIOS, StyleSheet, View } from 'react-native';
 
 import { Label, SectionLabel } from '@/components/label';
+import { Tap } from '@/components/tap';
 import { userDb } from '@/db/user/client';
 import { mealLog } from '@/db/user/schema';
 import { isMeal, MEAL_ICONS, MEAL_LABELS, MEALS, type Meal } from '@/features/diet/meals';
@@ -56,7 +57,7 @@ export default function MealScreen() {
       </View>
 
       <View style={styles.actions}>
-        <Pressable
+        <Tap
           onPress={searchFood}
           style={[styles.bigButton, { backgroundColor: colors.accent }]}
           accessibilityLabel={`Search food for ${MEAL_LABELS[meal]}`}>
@@ -64,21 +65,19 @@ export default function MealScreen() {
           <Text color="onAccent" style={styles.strong}>
             Search food
           </Text>
-        </Pressable>
-        <Pressable
+        </Tap>
+        <Tap
           onPress={snapPhoto}
           style={[styles.bigButton, { backgroundColor: colors.surface }]}
           accessibilityLabel={`Add to ${MEAL_LABELS[meal]} from a photo`}>
           <SymbolView name="camera" size={24} tintColor={colors.accentText} />
           <Text style={styles.strong}>Snap a photo</Text>
-        </Pressable>
+        </Tap>
       </View>
 
       <SectionLabel>LOGGED</SectionLabel>
       {items.length === 0 ? (
-        <Text variant="caption" color="textMuted">
-          Nothing here yet. Search for a food or recipe, or snap a photo of your plate.
-        </Text>
+        <EmptyState title="Nothing logged yet" body="Search for a food or recipe, or snap a photo of your plate." />
       ) : (
         <>
           {items.map((e) => (
@@ -108,7 +107,7 @@ function EntryCard({ entry }: { entry: Entry }) {
   };
 
   return (
-    <Pressable onPress={openActions} accessibilityHint="Move or delete" style={[styles.entry, { backgroundColor: colors.surface }]}>
+    <Tap onPress={openActions} accessibilityHint="Move or delete" style={[styles.entry, { backgroundColor: colors.surface }]}>
       <View style={styles.entryText}>
         <Text style={styles.strong} numberOfLines={2}>
           {entry.name}
@@ -123,7 +122,7 @@ function EntryCard({ entry }: { entry: Entry }) {
         </View>
       </View>
       <Text style={styles.strong}>{entry.kcal}</Text>
-    </Pressable>
+    </Tap>
   );
 }
 
