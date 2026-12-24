@@ -6,12 +6,4 @@ export function Label({ style, ...props }: TextProps) {
   return <Text variant="caption" {...props} style={[styles.label, style]} />;
 }
 
-/** A quiet heading over a group, such as TODAY or RECENT. */
-export function SectionLabel({ style, ...props }: TextProps) {
-  return <Text variant="caption" color="textMuted" {...props} style={[styles.label, styles.section, style]} />;
-}
-
-const styles = StyleSheet.create({
-  label: { fontWeight: '600' },
-  section: { letterSpacing: 0.7 },
-});
+const styles = StyleSheet.create({ label: { fontWeight: '600' } });

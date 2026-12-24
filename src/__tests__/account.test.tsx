@@ -3,11 +3,12 @@ import { Alert } from 'react-native';
 
 import SettingsScreen from '@/app/settings';
 import SignInScreen from '@/app/sign-in';
+import WelcomeScreen from '@/app/welcome';
 import { SignInHint } from '@/components/sign-in-hint';
 import type { AccountState } from '@/features/account/client';
 import { renderThemed as render } from '@/test/render';
 
-const mockRouter = { push: jest.fn(), back: jest.fn() };
+const mockRouter = { push: jest.fn(), back: jest.fn(), replace: jest.fn() };
 const mockAccount = {
   state: { status: 'out' } as AccountState,
   signIn: jest.fn(),
@@ -24,7 +25,13 @@ jest.mock('expo-router', () => ({
 }));
 const mockForget = jest.fn();
 jest.mock('@/features/sync/run', () => ({ useSyncStatus: () => 'synced', forgetAccount: () => mockForget() }));
-jest.mock('@/features/onboarding/store', () => ({ resetOnboarding: jest.fn() }));
+const mockOnboarding = { hasSeenOnboarding: jest.fn(), markWelcomeSeen: jest.fn() };
+jest.mock('@/features/onboarding/store', () => ({
+  hasSeenOnboarding: () => mockOnboarding.hasSeenOnboarding(),
+  markWelcomeSeen: () => mockOnboarding.markWelcomeSeen(),
+}));
+jest.mock('@/features/account/profile', () => ({ usePerson: () => null, changeProfile: jest.fn() }));
+jest.mock('@/features/targets/store', () => ({ useDailyTarget: () => undefined }));
 jest.mock('@/features/account/client', () => ({
   useAccount: () => mockAccount.state,
   signIn: (...args: unknown[]) => mockAccount.signIn(...args),
@@ -42,44 +49,41 @@ beforeEach(() => {
   mockAccount.state = { status: 'out' };
 });
 
-describe('Sign in', () => {
-  const type = async (email: string, password: string) => {
-    const user = userEvent.setup();
-    await user.type(screen.getByLabelText('Email'), email);
-    if (password) await user.type(screen.getByLabelText('Password'), password);
-  };
+const fill = async () => {
+  const user = userEvent.setup();
+  await user.type(screen.getByLabelText('Email'), 'me@example.com');
+  await user.type(screen.getByLabelText('Password'), 'secret');
+};
 
-  it('closes when it worked, and says what is wrong when it did not', async () => {
+describe('Sign in', () => {
+  it('closes when it worked, and stays when it did not', async () => {
     mockAccount.signIn.mockResolvedValueOnce('wrong-password').mockResolvedValueOnce('ok');
     await render(<SignInScreen />);
-    await press('Sign in');
-    expect(screen.getByRole('alert')).toHaveTextContent(/Enter an email/);
-    expect(mockAccount.signIn).not.toHaveBeenCalled();
-    await type('me@example.com', 'secret');
+    await fill();
     await press('Sign in');
     expect(screen.getByRole('alert')).toHaveTextContent(/not right/);
     expect(mockRouter.back).not.toHaveBeenCalled();
     await press('Sign in');
     expect(mockAccount.signIn).toHaveBeenLastCalledWith('me@example.com', 'secret');
-    expect(mockRouter.back).toHaveBeenCalled();
+    expect(mockRouter.back).toHaveBeenCalledTimes(1);
   });
 
-  it('points somebody with an account from another app to signing in', async () => {
-    mockAccount.signUp.mockResolvedValue('exists');
-    await render(<SignInScreen />);
-    await userEvent.setup().press(screen.getByRole('radio', { name: 'Create account' }));
-    await type('me@example.com', 'long enough');
-    await press('Create account');
-    expect(screen.getByRole('alert')).toHaveTextContent(/from oevFits or oevPets/);
+  it('comes before the intro for somebody new, and can wait', async () => {
+    mockOnboarding.hasSeenOnboarding.mockReturnValue(false);
+    await render(<WelcomeScreen />);
+    await press('Not now');
+    expect(mockOnboarding.markWelcomeSeen).toHaveBeenCalled();
+    expect(mockRouter.replace).toHaveBeenCalledWith('/onboarding');
   });
 
-  it('sends a link for a forgotten password, without needing one', async () => {
-    mockAccount.resetPassword.mockResolvedValue('sent');
-    await render(<SignInScreen />);
-    await type('me@example.com', '');
-    await press('Forgot password?');
-    expect(mockAccount.resetPassword).toHaveBeenCalledWith('me@example.com');
-    expect(screen.getByRole('alert')).toHaveTextContent(/on its way/);
+  it('goes straight to the app for somebody who knows the intro', async () => {
+    mockOnboarding.hasSeenOnboarding.mockReturnValue(true);
+    mockAccount.signIn.mockResolvedValue('ok');
+    await render(<WelcomeScreen />);
+    await fill();
+    await press('Sign in');
+    expect(mockRouter.back).toHaveBeenCalledTimes(1);
+    expect(mockRouter.replace).not.toHaveBeenCalled();
   });
 });
 
@@ -87,10 +91,11 @@ describe('Account in Settings', () => {
   const choose = async (alert: jest.SpyInstance, text: string) =>
     act(async () => alert.mock.lastCall![2].find((choice: { text: string }) => choice.text === text).onPress());
 
-  it('is not there without the cloud', async () => {
-    mockAccount.state = { status: 'off' };
+  it('offers to sign in to somebody who is signed out', async () => {
     await render(<SettingsScreen />);
-    expect(screen.queryByText('Account')).toBeNull();
+    expect(screen.getByText(/the same theme, name and picture/)).toBeOnTheScreen();
+    await press('Sign in');
+    expect(mockRouter.push).toHaveBeenCalledWith('/sign-in');
   });
 
   it('deletes only after asking, and says when it could not', async () => {

@@ -6,15 +6,7 @@ import { useAccount } from '@/features/account/client';
 
 /** Above something that needs an account. Nothing for somebody who is signed in. */
 export function SignInHint({ what }: { what: string }) {
-  const account = useAccount();
-  if (account.status === 'off') {
-    return (
-      <Text variant="caption" color="danger">
-        {what} isn’t connected on this build yet. See “AI coach” in the README.
-      </Text>
-    );
-  }
-  if (account.status !== 'out') return null;
+  if (useAccount().status !== 'out') return null;
   return (
     <View style={styles.hint}>
       <Text variant="caption" color="textMuted">

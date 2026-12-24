@@ -2,7 +2,7 @@ import { screen, userEvent } from '@testing-library/react-native';
 import { paletteFor } from 'oev-design-system/native';
 import { StyleSheet } from 'react-native';
 
-import TodayScreen from '@/app/(tabs)/index';
+import TodayScreen from '@/app/(tabs)/(today)/index';
 import { renderThemed as render } from '@/test/render';
 
 const mockRouter = { push: jest.fn(), setParams: jest.fn(), back: jest.fn(), navigate: jest.fn() };
@@ -20,7 +20,6 @@ jest.mock('drizzle-orm/expo-sqlite', () => ({ useLiveQuery: () => ({ data: mockE
 jest.mock('@/features/targets/store', () => ({
   useDailyTarget: () => ({ id: 1, kcal: 2300, proteinG: 150, carbsG: 250, fatG: 70 }),
 }));
-jest.mock('@/features/onboarding/store', () => ({ hasSeenOnboarding: () => true }));
 
 const entry = (id: number, meal: string, name: string, kcal: number) => ({
   id,
@@ -67,10 +66,10 @@ describe('Today', () => {
     expect(mockRouter.push).toHaveBeenCalledWith('/targets');
   });
 
-  it('draws tiles, the day card and the gear as filled cards (styles not lost)', async () => {
+  it('draws the tiles and the day card as filled cards (styles not lost)', async () => {
     await render(<TodayScreen />);
     const surface = paletteFor('ultraviolet', 'dark').surface;
-    for (const label of [/^Breakfast,/, 'Edit daily targets', 'Settings']) {
+    for (const label of [/^Breakfast,/, 'Edit daily targets']) {
       const style = StyleSheet.flatten(screen.getByLabelText(label).props.style);
       expect(style.backgroundColor).toBe(surface);
     }

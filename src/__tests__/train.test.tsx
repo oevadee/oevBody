@@ -30,17 +30,19 @@ jest.mock('drizzle-orm/expo-sqlite', () => ({
     const { weekdayOf: wd } = require('@/features/training/plan');
     const { dayKey: dk } = require('@/lib/date');
     const t = wd(dk());
-    if (q.table === 'plan_day') return { data: [{ weekday: t, title: 'Legs', count: 2 }] };
+    const updatedAt = new Date();
+    if (q.table === 'plan_day') return { updatedAt, data: [{ weekday: t, title: 'Legs', count: 2 }] };
     if (q.table === 'plan_exercise')
       return {
+        updatedAt,
         data: [
           { name: 'Back squat', sets: 4, reps: 6, weightKg: 100 },
           { name: 'Leg curl', sets: 3, reps: 12, weightKg: null },
         ],
       };
-    if (q.table === 'workout_session' && !q.fields.includes('title')) return { data: [] };
+    if (q.table === 'workout_session' && !q.fields.includes('title')) return { updatedAt, data: [] };
     if (q.table === 'workout_session')
-      return { data: [{ id: 3, date: '2026-12-18', title: 'Push day', finishedAt: new Date(), sets: 18, volume: 4250 }] };
+      return { updatedAt, data: [{ id: 3, date: '2026-12-18', title: 'Push day', finishedAt: new Date(), sets: 18, volume: 4250 }] };
     throw new Error(`unexpected query on ${q.table}`);
   },
 }));
@@ -63,7 +65,7 @@ describe('Train tab', () => {
     expect(screen.getByText('Back squat')).toBeOnTheScreen();
     expect(screen.getByText('4 × 6 · 100 kg')).toBeOnTheScreen();
     expect(screen.getAllByText('Rest')).toHaveLength(6);
-    expect(screen.getByText('18 sets · 4,250 kg')).toBeOnTheScreen();
+    expect(screen.getByText(/ · 18 sets · 4,250 kg$/)).toBeOnTheScreen();
   });
 
   it('navigates from every button', async () => {
@@ -89,11 +91,12 @@ describe('Train tab', () => {
     });
   });
 
-  it('keeps card and button colors', async () => {
+  it('keeps the accent fill for the main button, and rings today', async () => {
     await render(<TrainScreen />);
     const t = paletteFor('ultraviolet', 'dark');
-    expect(StyleSheet.flatten(screen.getByLabelText('Ask the AI coach').props.style).backgroundColor).toBe(t.accent);
+    expect(StyleSheet.flatten(screen.getByRole('button', { name: 'Start workout' }).props.style).backgroundColor).toBe(t.accent);
+    expect(StyleSheet.flatten(screen.getByLabelText('Ask the AI coach').props.style).backgroundColor).toBe(t.surface);
     const todayPill = screen.getAllByLabelText(/^Edit /)[today - 1];
-    expect(StyleSheet.flatten(todayPill.props.style).backgroundColor).toBe(t.accent);
+    expect(StyleSheet.flatten(todayPill.props.style).borderColor).toBe(t.accentText);
   });
 });

@@ -1,7 +1,6 @@
 import { spacing, Text } from 'oev-design-system/native';
 import { StyleSheet, View } from 'react-native';
 
-import { Label } from '@/components/label';
 import type { Macros } from '@/features/food/macros';
 
 /** kcal · P · C · F in one row. */
@@ -19,7 +18,9 @@ export function MacroRow({ macros }: { macros: Macros }) {
 function Cell({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.cell}>
-      <Label>{value}</Label>
+      <Text numberOfLines={1} adjustsFontSizeToFit style={styles.value}>
+        {value}
+      </Text>
       <Text variant="caption" color="textMuted">
         {label}
       </Text>
@@ -30,4 +31,5 @@ function Cell({ label, value }: { label: string; value: string }) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
   cell: { flex: 1, alignItems: 'center' },
+  value: { fontWeight: '700' },
 });

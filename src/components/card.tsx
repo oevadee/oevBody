@@ -8,5 +8,5 @@ export function Card({ style, ...props }: ViewProps) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.lg, padding: spacing.md, gap: spacing.sm },
+  card: { borderRadius: radius.lg, borderCurve: 'continuous', padding: spacing.md, gap: spacing.sm },
 });

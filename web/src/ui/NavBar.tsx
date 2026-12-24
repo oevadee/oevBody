@@ -1,6 +1,8 @@
-import { IconButton } from 'oev-design-system/web';
+import { Avatar, IconButton } from 'oev-design-system/web';
+import { personLines } from 'oev-design-system/tokens';
 import { useEffect, useRef } from 'react';
 
+import { usePerson } from '../account/person';
 import { Link, useRouter } from '../router';
 
 import { Icon, Logo } from './icons';
@@ -9,12 +11,13 @@ const LINKS = [
   { href: '/', label: 'Today', also: '/photo' },
   { href: '/foods', label: 'Foods', also: '/recipe' },
   { href: '/train', label: 'Train' },
-  { href: '/settings', label: 'Settings' },
 ];
 
 /** The places of the iPhone's tabs in a bar, or on a small screen behind a menu button. styles.css picks which. */
 export function NavBar() {
   const { path } = useRouter();
+  const { person } = usePerson();
+  const name = person && personLines(person).title;
   const menu = useRef<HTMLDialogElement>(null);
   const close = () => menu.current?.close();
 
@@ -37,7 +40,12 @@ export function NavBar() {
         <div className="bar-content">
           {brand}
           <nav className="bar-links" aria-label="Main">{links}</nav>
-          <IconButton className="menu-button" icon={<Icon name="menu" />} label="Menu" aria-haspopup="dialog" onPress={() => menu.current?.showModal()} />
+          <div className="bar-end">
+            <Link href="/settings" className="me" aria-label="Profile and settings" aria-current={path === '/settings' ? 'page' : undefined}>
+              {name ? <Avatar name={name} url={person?.pictureUrl} seed={person?.id} size={32} /> : <Icon name="person" />}
+            </Link>
+            <IconButton className="menu-button" icon={<Icon name="menu" />} label="Menu" aria-haspopup="dialog" onPress={() => menu.current?.showModal()} />
+          </div>
         </div>
       </header>
       <dialog

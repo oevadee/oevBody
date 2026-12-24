@@ -37,6 +37,12 @@ export function useSyncStatus(): SyncStatus {
   );
 }
 
+/** What the profile button says when somebody has to do something, or null. */
+export function useSyncAttention(): string | null {
+  const isIn = useAccount().status === 'in';
+  return useSyncStatus() === 'other-account' && isIn ? 'food and training are not syncing' : null;
+}
+
 const choosePlan = () =>
   new Promise<Plan>((resolve) =>
     Alert.alert(
@@ -61,7 +67,7 @@ async function run(what: 'send' | 'all'): Promise<void> {
     return;
   }
   const account = getAccount();
-  if (!accountClient || account.status !== 'in') return;
+  if (account.status !== 'in') return;
   running = true;
   if (what === 'all') setStatus('syncing');
   const check = () => {

@@ -3,32 +3,25 @@ import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { IconButton, minTouch, radius, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
-import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Label, SectionLabel } from '@/components/label';
+import { Label } from '@/components/label';
 import { DayTotals } from '@/components/day-totals';
 import { Tap } from '@/components/tap';
 import { userDb } from '@/db/user/client';
 import { mealLog } from '@/db/user/schema';
 import { groupByMeal, MEAL_ICONS, MEAL_LABELS, mealSummary, type Meal } from '@/features/diet/meals';
 import { sumMacros } from '@/features/food/macros';
-import { hasSeenOnboarding } from '@/features/onboarding/store';
-import { addDays, dayKey, dayLabel, isDayKey, parseDayKey } from '@/lib/date';
+import { addDays, dayKey, isDayKey, parseDayKey } from '@/lib/date';
 
 type Entry = typeof mealLog.$inferSelect;
 
-const DATE_FMT = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+const DATE_FMT = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 
 export default function TodayScreen() {
   const params = useLocalSearchParams<{ date?: string }>();
   const today = dayKey();
   const date = isDayKey(params.date) ? params.date : today;
-
-  // First launch: walk through the app once.
-  useEffect(() => {
-    if (!hasSeenOnboarding()) router.push('/onboarding');
-  }, []);
 
   const { data: entries } = useLiveQuery(userDb.select().from(mealLog).where(eq(mealLog.date, date)).orderBy(mealLog.createdAt), [date]);
   const totals = sumMacros(entries ?? []);
@@ -37,19 +30,18 @@ export default function TodayScreen() {
   return (
     <Screen scroll style={styles.content}>
       <View style={styles.header}>
-        <View style={styles.headerText}>
-          <SectionLabel>{DATE_FMT.format(parseDayKey(date)).toUpperCase()}</SectionLabel>
-          <View style={styles.dayRow}>
-            <IconButton icon="chevron.left" label="Previous day" size={minTouch} onPress={() => goTo(addDays(date, -1))} />
-            <Tap onPress={() => goTo(today)} accessibilityLabel="Go to today" style={styles.dayTitleWrap}>
-              <Text variant="title" numberOfLines={1} adjustsFontSizeToFit>
-                {dayLabel(date, today)}
-              </Text>
-            </Tap>
-            <IconButton icon="chevron.right" label="Next day" size={minTouch} onPress={() => goTo(addDays(date, 1))} />
-          </View>
-        </View>
-        <IconButton icon="gearshape" label="Settings" size={minTouch} onPress={() => router.push('/settings')} />
+        <IconButton icon="chevron.left" label="Previous day" size={minTouch} onPress={() => goTo(addDays(date, -1))} />
+        <Tap onPress={() => goTo(today)} disabled={date === today} accessibilityHint={date === today ? undefined : 'Goes back to today'} style={styles.day}>
+          <Text variant="heading" numberOfLines={1} adjustsFontSizeToFit>
+            {DATE_FMT.format(parseDayKey(date))}
+          </Text>
+          {date === today ? null : (
+            <Text variant="caption" color="accent">
+              Back to today
+            </Text>
+          )}
+        </Tap>
+        <IconButton icon="chevron.right" label="Next day" size={minTouch} onPress={() => goTo(addDays(date, 1))} />
       </View>
 
       <DayTotals totals={totals} date={date} />
@@ -94,12 +86,10 @@ function MealTile({ meal, date, items }: { meal: Meal; date: string; items: Entr
 
 const styles = StyleSheet.create({
   content: { gap: spacing.md },
-  header: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: spacing.sm },
-  headerText: { flex: 1, gap: spacing.xs },
-  dayRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  dayTitleWrap: { flexShrink: 1, minHeight: minTouch, justifyContent: 'center' },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  day: { flex: 1, minHeight: minTouch, alignItems: 'center', justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-  tile: { flexBasis: '45%', flexGrow: 1, minHeight: 150, borderRadius: radius.lg, padding: spacing.md, gap: spacing.xs },
+  tile: { flexBasis: '45%', flexGrow: 1, minHeight: 150, borderRadius: radius.lg, borderCurve: 'continuous', padding: spacing.md, gap: spacing.xs },
   tileTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   tileIcon: { width: 36, height: 36, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   tileName: { marginTop: spacing.xs },

@@ -1,6 +1,7 @@
 import { EmptyState, Loading } from 'oev-design-system/web';
 
 import { useSession } from './account/client';
+import { PersonProvider } from './account/person';
 import { DataProvider } from './data/DataProvider';
 import { CoachPage } from './pages/Coach';
 import { FoodPage } from './pages/Food';
@@ -21,15 +22,15 @@ export function App() {
   if (session === undefined) return <Loading />;
   if (session === null) return <SignInPage />;
   return (
-    <>
+    <PersonProvider key={session.user.id} userId={session.user.id}>
       <NavBar />
       <main className="page">
-        <DataProvider key={session.user.id}>
+        <DataProvider>
           <Problem />
           <Page email={session.user.email ?? ''} />
         </DataProvider>
       </main>
-    </>
+    </PersonProvider>
   );
 }
 

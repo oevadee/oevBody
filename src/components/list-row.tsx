@@ -3,11 +3,11 @@ import { StyleSheet } from 'react-native';
 
 import { Tap } from '@/components/tap';
 
-/** One item of a list that opens it: a name, a muted line below and a hairline under both. */
-export function ListRow({ title, subtitle, onPress }: { title: string; subtitle: string; onPress: () => void }) {
+/** One item of a list that opens it: a name and a muted line below. A hairline separates it from the row above. */
+export function ListRow({ title, subtitle, isFirst, onPress }: { title: string; subtitle: string; isFirst: boolean; onPress: () => void }) {
   const { colors } = useTheme();
   return (
-    <Tap onPress={onPress} style={[styles.row, { borderBottomColor: colors.line }]}>
+    <Tap onPress={onPress} style={[styles.row, !isFirst && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line }]}>
       <Text numberOfLines={1}>{title}</Text>
       <Text variant="caption" color="textMuted" numberOfLines={1}>
         {subtitle}
@@ -16,6 +16,4 @@ export function ListRow({ title, subtitle, onPress }: { title: string; subtitle:
   );
 }
 
-const styles = StyleSheet.create({
-  row: { minHeight: minTouch, justifyContent: 'center', paddingVertical: spacing.sm + spacing.xs, borderBottomWidth: StyleSheet.hairlineWidth },
-});
+const styles = StyleSheet.create({ row: { minHeight: minTouch, justifyContent: 'center', paddingVertical: spacing.sm + spacing.xs } });

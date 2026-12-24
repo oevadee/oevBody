@@ -1,8 +1,8 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { Button, IconButton, minTouch, Screen, spacing, Text } from 'oev-design-system/native';
+import { Button, EmptyState, IconButton, minTouch, radius, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
 import { useEffect, useState, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { Card } from '@/components/card';
 import { Input } from '@/components/input';
@@ -15,43 +15,59 @@ import { validateRecipe } from '@/features/recipes/draft';
 import { ingredientGrams } from '@/features/recipes/macros';
 import { saveRecipe } from '@/features/recipes/repo';
 import { useConfirmDiscard } from '@/hooks/use-confirm-discard';
+import { alertFailed } from '@/lib/alert-failed';
 
 /** Modal: create a recipe, or edit one when opened with ?id=. */
 export default function RecipeEditScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const recipeId = id ? Number(id) : undefined;
   const db = useSQLiteContext();
+  const { colors } = useTheme();
+  const [state, setState] = useState<'loading' | 'failed' | 'gone' | 'ready'>(recipeId == null ? 'ready' : 'loading');
+  const [attempt, setAttempt] = useState(0);
   const [form, setForm] = useState<EditorForm>(EMPTY_RECIPE_FORM);
   const [saved, setSaved] = useState<EditorForm>(EMPTY_RECIPE_FORM);
   const leave = useConfirmDiscard(JSON.stringify(form) !== JSON.stringify(saved));
   const [errors, setErrors] = useState<string[]>([]);
   const [query, setQuery] = useState('');
-  const [hits, setHits] = useState<FoodHit[]>([]);
+  // The answer to the last search that finished; `hits` is null when it failed.
+  const [found, setFound] = useState<{ query: string; hits: FoodHit[] | null }>({ query: '', hits: [] });
 
   useEffect(() => {
     if (recipeId == null) return;
-    loadRecipeTotals(db, recipeId).then((r) => {
-      if (!r) return;
-      // Leave the field empty when the weight is just the ingredients' sum, so it keeps following edits.
-      const weightMatches = r.totalGrams === ingredientGrams(r.items);
-      const stored = {
-        name: r.name,
-        servings: String(r.servings),
-        totalGrams: weightMatches ? '' : String(r.totalGrams),
-        items: r.items.map((i) => ({ foodKey: i.foodKey, name: i.name, per100: i.per100, grams: String(i.grams) })),
-      };
-      setForm(stored);
-      setSaved(stored);
-    });
-  }, [db, recipeId]);
+    loadRecipeTotals(db, recipeId)
+      .then((r) => {
+        if (!r) return setState('gone');
+        // Leave the field empty when the weight is just the ingredients' sum, so it keeps following edits.
+        const weightMatches = r.totalGrams === ingredientGrams(r.items);
+        const stored = {
+          name: r.name,
+          servings: String(r.servings),
+          totalGrams: weightMatches ? '' : String(r.totalGrams),
+          items: r.items.map((i) => ({ foodKey: i.foodKey, name: i.name, per100: i.per100, grams: String(i.grams) })),
+        };
+        setForm(stored);
+        setSaved(stored);
+        setState('ready');
+      })
+      .catch((e) => {
+        console.warn('Recipe did not load', e);
+        setState('failed');
+      });
+  }, [db, recipeId, attempt]);
 
   useEffect(() => {
     let cancelled = false;
     const timer = setTimeout(() => {
-      if (!query.trim()) return setHits([]);
-      searchLoggable(db, query, { includeRecipes: false }).then((rows) => {
-        if (!cancelled) setHits(rows.slice(0, 8));
-      });
+      if (!query.trim()) return setFound({ query, hits: [] });
+      searchLoggable(db, query, { includeRecipes: false })
+        .catch((e) => {
+          console.warn('Food search failed', e);
+          return null;
+        })
+        .then((rows) => {
+          if (!cancelled) setFound({ query, hits: rows && rows.slice(0, 8) });
+        });
     }, 120);
     return () => {
       cancelled = true;
@@ -75,18 +91,48 @@ export default function RecipeEditScreen() {
     const problems = validateRecipe(draft);
     setErrors(problems);
     if (problems.length) return;
-    const savedId = await saveRecipe(draft, recipeId);
-    leave(() => {
-      router.back();
-      if (recipeId == null) router.push({ pathname: '/foods/recipes/[id]' as never, params: { id: savedId } });
-    });
+    try {
+      const savedId = await saveRecipe(draft, recipeId);
+      leave(() => {
+        router.back();
+        if (recipeId == null) router.push({ pathname: '/foods/recipes/[id]' as never, params: { id: savedId } });
+      });
+    } catch (e) {
+      alertFailed('Couldn’t save this recipe', e);
+    }
   };
 
   const totals = formTotals(form);
+  const title = <Stack.Screen options={{ title: recipeId == null ? 'New recipe' : 'Edit recipe' }} />;
+
+  if (state !== 'ready') {
+    return (
+      <Screen>
+        {title}
+        {state === 'loading' ? (
+          <ActivityIndicator color={colors.textMuted} accessibilityLabel="Loading" style={styles.flex} />
+        ) : state === 'gone' ? (
+          <EmptyState title="This recipe is gone" body="It was deleted from your recipes." action={{ label: 'Go back', onPress: () => router.back() }} />
+        ) : (
+          <EmptyState
+            title="This recipe did not load"
+            body="Try again. If that does not help, close oevBody and open it again."
+            action={{
+              label: 'Try again',
+              onPress: () => {
+                setState('loading');
+                setAttempt((n) => n + 1);
+              },
+            }}
+          />
+        )}
+      </Screen>
+    );
+  }
 
   return (
     <Screen scroll style={styles.content}>
-      <Stack.Screen options={{ title: recipeId == null ? 'New recipe' : 'Edit recipe' }} />
+      {title}
       <Field label="Name">
         <Input value={form.name} onChangeText={(name) => setForm((f) => ({ ...f, name }))} accessibilityLabel="Name" />
       </Field>
@@ -98,7 +144,7 @@ export default function RecipeEditScreen() {
             <Text numberOfLines={1}>{item.name}</Text>
             {!item.per100 && (
               <Text variant="caption" color="textMuted">
-                Not in the food list any more; counts as 0
+                Not in the food list any more, so it counts as 0
               </Text>
             )}
           </View>
@@ -117,47 +163,54 @@ export default function RecipeEditScreen() {
       <Input
         value={query}
         onChangeText={setQuery}
-        placeholder="Add ingredient, e.g. płatki owsiane"
+        accessibilityLabel="Search for an ingredient"
+        placeholder="Add ingredient, such as płatki owsiane"
+        returnKeyType="search"
         autoCorrect={false}
         clearButtonMode="while-editing"
+        style={styles.search}
       />
-      {hits.map((hit) => (
-        <ListRow key={hit.key} title={hit.name} subtitle={hit.subtitle} onPress={() => pick(hit)} />
+      {query.trim() && found.query === query && !found.hits?.length ? (
+        <Text variant="caption" color="textMuted">
+          {found.hits ? `No foods match “${query.trim()}”.` : 'Search did not work. Close oevBody and open it again.'}
+        </Text>
+      ) : null}
+      {found.hits?.map((hit, index) => (
+        <ListRow key={hit.key} title={hit.name} subtitle={hit.subtitle} isFirst={index === 0} onPress={() => pick(hit)} />
       ))}
 
-      <View style={styles.pair}>
-        <Field label="Servings" style={styles.flex}>
-          <Input
-            value={form.servings}
-            onChangeText={(servings) => setForm((f) => ({ ...f, servings }))}
-            keyboardType="decimal-pad"
-            selectTextOnFocus
-            accessibilityLabel="Servings"
-          />
-        </Field>
-        <Field label="Finished weight (g)" style={styles.flex}>
-          <Input
-            value={form.totalGrams}
-            onChangeText={(totalGrams) => setForm((f) => ({ ...f, totalGrams }))}
-            placeholder={String(rawWeight(form))}
-            keyboardType="decimal-pad"
-            accessibilityLabel="Finished weight in grams"
-          />
-        </Field>
-      </View>
-      <Text variant="caption" color="textMuted">
-        Weigh the cooked dish if it loses or gains water; leave empty to use the ingredients’ weight.
-      </Text>
+      <Field label="Servings">
+        <Input
+          value={form.servings}
+          onChangeText={(servings) => setForm((f) => ({ ...f, servings }))}
+          keyboardType="decimal-pad"
+          selectTextOnFocus
+          accessibilityLabel="Servings"
+        />
+      </Field>
+      <Field label="Finished weight (g)">
+        <Input
+          value={form.totalGrams}
+          onChangeText={(totalGrams) => setForm((f) => ({ ...f, totalGrams }))}
+          placeholder={String(rawWeight(form))}
+          keyboardType="decimal-pad"
+          accessibilityLabel="Finished weight in grams"
+        />
+        <Text variant="caption" color="textMuted">
+          Weigh the cooked dish if it loses or gains water. Leave empty to use the weight of the ingredients.
+        </Text>
+      </Field>
 
       <Card>
+        <Text variant="heading">Per serving</Text>
         <Text variant="caption" color="textMuted">
-          Per serving ({totals.servingGrams} g)
+          {totals.servingGrams} g
         </Text>
         <MacroRow macros={totals.perServing} />
       </Card>
 
       {errors.map((e) => (
-        <Text variant="caption" key={e} color="danger">
+        <Text variant="caption" key={e} color="danger" accessibilityRole="alert">
           {e}
         </Text>
       ))}
@@ -167,12 +220,10 @@ export default function RecipeEditScreen() {
   );
 }
 
-function Field({ label, children, style }: { label: string; children: ReactNode; style?: object }) {
+function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <View style={[styles.field, style]}>
-      <Text variant="caption" color="textMuted">
-        {label}
-      </Text>
+    <View style={styles.field}>
+      <Label>{label}</Label>
       {children}
     </View>
   );
@@ -182,7 +233,7 @@ const styles = StyleSheet.create({
   content: { gap: spacing.md },
   field: { gap: spacing.xs },
   flex: { flex: 1 },
-  pair: { flexDirection: 'row', gap: spacing.md },
+  search: { borderRadius: radius.full },
   itemRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   itemName: { flex: 1 },
   gramsInput: { width: 80, textAlign: 'right' },

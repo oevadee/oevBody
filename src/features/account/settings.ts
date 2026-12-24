@@ -13,13 +13,16 @@ const SYNC: Record<SyncStatus, string> = {
   'other-account': 'Not syncing: the food and training on this phone belong to another account. Sign in with the account you used before.',
 };
 
-/** The account part of Settings. Undefined in a build without the cloud. */
+export const SIGN_IN_NOTE =
+  'Sign in to have the same theme, name and picture as in oevFits and oevPets, and the same food and training on the web.';
+
+/** The account part of Settings. Undefined while the phone reads who is signed in. */
 export function useAccountSettings(): SettingsAccount | undefined {
   const account = useAccount();
   const sync = useSyncStatus();
   const [busy, setBusy] = useState<SettingsAccount['busy']>(null);
   const [failed, setFailed] = useState(false);
-  if (account.status === 'off' || account.status === 'loading') return undefined;
+  if (account.status === 'loading') return undefined;
 
   const remove = async () => {
     setBusy('deleting');
@@ -42,7 +45,7 @@ export function useAccountSettings(): SettingsAccount | undefined {
 
   return {
     email: account.status === 'in' ? account.email : null,
-    signInNote: 'With an account you have the same food and training on the web, and can use the AI coach and photo logging. One from oevFits or oevPets works too.',
+    signInNote: SIGN_IN_NOTE,
     onSignIn: () => router.push('/sign-in'),
     onSignOut: () => void signOut(),
     onDelete: () => void remove(),
