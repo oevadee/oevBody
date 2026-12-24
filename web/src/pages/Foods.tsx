@@ -51,7 +51,7 @@ export function FoodsPage() {
         </div>
         <div className="row">
           <Button variant="soft" icon={<Icon name="plus" size={18} />} label="New food" onPress={() => setAdding(true)} />
-          <Button variant="soft" icon={<Icon name="plus" size={18} />} label="New recipe" onPress={() => navigate('/recipe')} />
+          <Button variant="secondary" icon={<Icon name="plus" size={18} />} label="New recipe" onPress={() => navigate('/recipe')} />
         </div>
       </div>
       <TextField type="search" aria-label="Search foods" placeholder="Search foods, such as twaróg" value={text} onChangeText={setText} autoFocus={isMeal(meal)} />

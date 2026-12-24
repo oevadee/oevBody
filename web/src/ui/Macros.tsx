@@ -1,12 +1,14 @@
 import type { Macros } from '@/features/food/macros';
 
+const number = (n: number) => n.toLocaleString('en-US');
+
 /** kcal, protein, carbs and fat in one row. */
 export function MacroRow({ macros }: { macros: Macros }) {
   const cells = [
-    ['kcal', macros.kcal],
-    ['Protein', `${macros.proteinG} g`],
-    ['Carbs', `${macros.carbsG} g`],
-    ['Fat', `${macros.fatG} g`],
+    ['kcal', number(macros.kcal)],
+    ['Protein', `${number(macros.proteinG)} g`],
+    ['Carbs', `${number(macros.carbsG)} g`],
+    ['Fat', `${number(macros.fatG)} g`],
   ];
   return (
     <dl className="macro-row">

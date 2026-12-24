@@ -1,4 +1,4 @@
-import { Button, IconButton, TextField } from 'oev-design-system/web';
+import { Button, ConfirmDialog, IconButton, TextField } from 'oev-design-system/web';
 import { useState, type FormEvent } from 'react';
 
 import { EMPTY_EXERCISE, exerciseToForm, parsePlanDay, weekdayName, type ExerciseForm } from '@/features/training/plan';
@@ -18,8 +18,12 @@ const NUMBERS = [
 export function PlanDayDialog({ weekday, onClose }: { weekday: number; onClose: () => void }) {
   const { plan, savePlanDay } = useData();
   const day = plan[weekday];
-  const [title, setTitle] = useState(day?.title ?? '');
-  const [rows, setRows] = useState<ExerciseForm[]>(() => day?.exercises.map(exerciseToForm) ?? [EMPTY_EXERCISE]);
+  const [saved] = useState<{ title: string; rows: ExerciseForm[] }>(() => ({
+    title: day?.title ?? '', rows: day?.exercises.map(exerciseToForm) ?? [EMPTY_EXERCISE],
+  }));
+  const [title, setTitle] = useState(saved.title);
+  const [rows, setRows] = useState(saved.rows);
+  const [isAsking, setAsking] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const change = (index: number, set: Partial<ExerciseForm>) => setRows((now) => now.map((row, i) => (i === index ? { ...row, ...set } : row)));
 
@@ -32,7 +36,7 @@ export function PlanDayDialog({ weekday, onClose }: { weekday: number; onClose: 
     onClose();
   };
   return (
-    <Dialog title={weekdayName(weekday)} onClose={onClose}>
+    <Dialog title={weekdayName(weekday)} isChanged={JSON.stringify({ title, rows }) !== JSON.stringify(saved)} onClose={onClose}>
       <form className="stack" onSubmit={save} noValidate>
         <TextField label="Name of the workout" placeholder="Such as Push or Legs" autoCapitalize="sentences" maxLength={200} value={title} onChangeText={setTitle} />
         <ol className="rows">
@@ -57,16 +61,20 @@ export function PlanDayDialog({ weekday, onClose }: { weekday: number; onClose: 
         <p className="oev-note">Leave the weight empty for bodyweight.</p>
         {error ? <p role="alert" className="oev-error">{error}</p> : null}
         <Button type="submit" label="Save day" />
-        {day ? (
-          <Button
-            variant="danger" label="Make it a rest day"
-            onPress={() => {
-              savePlanDay(weekday, null);
-              onClose();
-            }}
-          />
-        ) : null}
+        {day ? <Button variant="danger" label="Make it a rest day" onPress={() => setAsking(true)} /> : null}
       </form>
+      <ConfirmDialog
+        open={isAsking}
+        title={`Make ${weekdayName(weekday)} a rest day?`}
+        message="Its exercises leave your plan. Past workouts stay."
+        confirmLabel="Make it a rest day"
+        destructive
+        onConfirm={() => {
+          savePlanDay(weekday, null);
+          onClose();
+        }}
+        onCancel={() => setAsking(false)}
+      />
     </Dialog>
   );
 }

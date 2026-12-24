@@ -57,19 +57,21 @@ export function CoachPage() {
     <div className="stack">
       <BackLink href="/train" label="Train" />
       <h1 className="title">Ask coach</h1>
-      <Card title={profile.goal} action={<Button small variant="quiet" label="Update my details" onPress={() => setIntroducing(true)} />}><p className="oev-muted">{profileLine(profile)}</p></Card>
-      <form className="stack" onSubmit={ask}>
-        <label className="oev-field">
-          <span className="oev-field-label">{hasPlan ? 'What should change?' : 'Anything the coach should know?'}</span>
-          <textarea
-            className="oev-input area" rows={3} value={request} onChange={(event) => setRequest(event.target.value)}
-            maxLength={1000}
-            placeholder={hasPlan ? 'Such as: more shoulders, or only 45 minutes on Fridays. Leave empty for next week’s weights.' : 'Such as: only 45 minutes on Fridays. You can leave it empty.'}
-          />
-        </label>
-        <p className="oev-note">The coach also reads your plan and the last 4 weeks of logged sets.</p>
-        <div><Button type="submit" variant={reply ? 'secondary' : 'primary'} disabled={isBusy} label={reply ? 'Ask again' : hasPlan ? 'Ask coach' : 'Write my plan'} /></div>
-      </form>
+      <Card title={profile.goal} action={<Button small variant="secondary" label="Edit" aria-label="Edit your details" onPress={() => setIntroducing(true)} />}><p className="oev-muted">{profileLine(profile)}</p></Card>
+      <Card>
+        <form className="stack" onSubmit={ask}>
+          <label className="oev-field">
+            <span className="oev-field-label">{hasPlan ? 'What should change?' : 'Anything the coach should know?'}</span>
+            <textarea
+              className="oev-input area" rows={3} value={request} onChange={(event) => setRequest(event.target.value)}
+              maxLength={1000}
+              placeholder={hasPlan ? 'Such as: more shoulders, or only 45 minutes on Fridays. Leave empty for next week’s weights.' : 'Such as: only 45 minutes on Fridays. You can leave it empty.'}
+            />
+          </label>
+          <p className="oev-note">The coach also reads your plan and the last 4 weeks of logged sets.</p>
+          <div><Button type="submit" variant={reply ? 'secondary' : 'primary'} disabled={isBusy} label={reply ? 'Ask again' : hasPlan ? 'Ask coach' : 'Write my plan'} /></div>
+        </form>
+      </Card>
       {isBusy ? <Loading label="Writing your week" /> : null}
       {error ? <p role="alert" className="oev-error">{error}</p> : null}
       {reply ? (

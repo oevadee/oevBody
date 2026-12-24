@@ -52,11 +52,15 @@ export function WorkoutPage({ id }: { id: string }) {
         </div>
         <Button variant={workout.finished ? 'secondary' : 'primary'} label={workout.finished ? 'Edit workout' : 'Finish workout'} onPress={finish} />
       </div>
-      <div className="grid">
-        {exercises.map((exercise) => (
-          <ExerciseCard key={exercise} workout={workout} name={exercise} planned={planned.find((e) => same(e.name, exercise))} />
-        ))}
-      </div>
+      {exercises.length === 0 ? (
+        <EmptyState title="No exercises yet" body={workout.finished ? 'Edit the workout to add one.' : 'Add your first exercise below to log a set.'} />
+      ) : (
+        <div className="grid">
+          {exercises.map((exercise) => (
+            <ExerciseCard key={exercise} workout={workout} name={exercise} planned={planned.find((e) => same(e.name, exercise))} />
+          ))}
+        </div>
+      )}
       {workout.finished ? null : (
         <form className="row" onSubmit={addExercise}>
           <TextField className="grow" aria-label="Another exercise" placeholder="Another exercise" autoCapitalize="sentences" maxLength={200} value={name} onChangeText={setName} />
@@ -98,7 +102,7 @@ function ExerciseCard({ workout, name, planned }: { workout: Workout; name: stri
     setTyped(null);
   };
   return (
-    <Card title={name} action={planned && !workout.finished ? <span className="oev-note">{formatTarget(planned)}</span> : null}>
+    <Card title={name} action={planned && !workout.finished ? <span className="oev-note one-line">{formatTarget(planned)}</span> : null}>
       {before && !workout.finished ? <p className="oev-note">Last time, {dayLabel(before.date)}: {lastTime.map(formatSet).join(', ')}</p> : null}
       {sets.length ? (
         <ol className="rows">

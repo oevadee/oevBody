@@ -17,7 +17,8 @@ const NUMBERS = [
 
 export function NewFoodDialog({ name, onClose, onAdded }: { name: string; onClose: () => void; onAdded: (key: string) => void }) {
   const { addFood } = useData();
-  const [form, setForm] = useState<CustomFoodForm>({ ...EMPTY_FORM, name });
+  const [empty] = useState<CustomFoodForm>({ ...EMPTY_FORM, name });
+  const [form, setForm] = useState(empty);
   const [isTried, setTried] = useState(false);
   const checked = validateCustomFood(form);
   const hint = kcalFromMacrosHint(form);
@@ -35,7 +36,7 @@ export function NewFoodDialog({ name, onClose, onAdded }: { name: string; onClos
     onAdded(addFood({ name: title, brand: brand ?? null, basis: basis ?? 'g', per100: { kcal, proteinG, carbsG, fatG } }));
   };
   return (
-    <Dialog title="New food" onClose={onClose}>
+    <Dialog title="New food" isChanged={JSON.stringify(form) !== JSON.stringify(empty)} onClose={onClose}>
       <form className="stack" onSubmit={save} noValidate>
         <div className="fields">
           <TextField label="Name" autoCapitalize="sentences" maxLength={200} {...field('name')} />
