@@ -2,9 +2,7 @@ import {
   createContext, useCallback, useContext, useEffect, useMemo, useState, type AnchorHTMLAttributes, type MouseEvent, type ReactNode,
 } from 'react';
 
-/** A published mockup cannot change its address, so there the place is only kept in memory. */
-const inMemory = import.meta.env.MODE === 'mockup';
-const current = () => (inMemory ? '/' : window.location.pathname + window.location.search);
+const current = () => window.location.pathname + window.location.search;
 
 type Router = { path: string; query: URLSearchParams; navigate: (to: string) => void };
 const Context = createContext<Router | null>(null);
@@ -13,14 +11,13 @@ export function RouterProvider({ children }: { children: ReactNode }) {
   const [place, setPlace] = useState(current);
 
   useEffect(() => {
-    if (inMemory) return;
     const onBack = () => setPlace(current());
     window.addEventListener('popstate', onBack);
     return () => window.removeEventListener('popstate', onBack);
   }, []);
 
   const navigate = useCallback((to: string) => {
-    if (!inMemory) window.history.pushState(null, '', to);
+    window.history.pushState(null, '', to);
     setPlace(to);
     window.scrollTo(0, 0);
   }, []);

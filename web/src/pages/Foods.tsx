@@ -2,9 +2,9 @@ import { Button, EmptyState, Segmented, TextField } from 'oev-design-system/web'
 import { useMemo, useState } from 'react';
 
 import { isMeal, MEAL_LABELS } from '@/features/diet/meals';
-import { foldForSearch } from '@/features/food/fold';
 
-import { useData } from '../data/store';
+import { matches } from '../data/catalogue';
+import { useData } from '../data/DataProvider';
 import type { Food } from '../data/types';
 import { Link, useRouter } from '../router';
 import { Icon } from '../ui/icons';
@@ -23,22 +23,24 @@ const describe = (f: Food) =>
     .join(' · ');
 
 export function FoodsPage() {
-  const { foods } = useData();
+  const { ownFoods, search } = useData();
   const { query, navigate } = useRouter();
   const [text, setText] = useState('');
   const [shown, setShown] = useState<Shown>('all');
   const [isAdding, setAdding] = useState(false);
   const meal = query.get('meal');
   const passOn = query.size ? `?${query}` : '';
-  const open = (food: Food) => `/foods/${encodeURIComponent(food.key)}${passOn}`;
+  const open = (key: string) => `/foods/${encodeURIComponent(key)}${passOn}`;
 
-  const found = useMemo(() => {
-    const words = foldForSearch(text).split(/\s+/).filter(Boolean);
-    return foods.filter((f) => {
-      const name = foldForSearch(`${f.name} ${f.brand ?? ''}`);
-      return (shown === 'all' || f.kind === shown) && words.every((word) => name.includes(word));
-    });
-  }, [foods, text, shown]);
+  const typed = text.trim();
+  // Your own first: they are few, and what you eat most.
+  const found = useMemo(
+    () => [
+      ...ownFoods.filter((f) => (shown === 'all' || f.kind === shown) && matches(`${f.name} ${f.brand ?? ''}`, text)),
+      ...(shown === 'all' ? search(text) : []),
+    ],
+    [ownFoods, search, text, shown],
+  );
 
   return (
     <div className="stack">
@@ -47,21 +49,24 @@ export function FoodsPage() {
           <h1 className="title">Foods</h1>
           {isMeal(meal) ? <p className="oev-muted">Adding to {MEAL_LABELS[meal].toLowerCase()}</p> : null}
         </div>
-        <Button variant="soft" icon={<Icon name="plus" size={18} />} label="New food" onPress={() => setAdding(true)} />
+        <div className="row">
+          <Button variant="soft" icon={<Icon name="plus" size={18} />} label="New food" onPress={() => setAdding(true)} />
+          <Button variant="soft" icon={<Icon name="plus" size={18} />} label="New recipe" onPress={() => navigate('/recipe')} />
+        </div>
       </div>
       <TextField type="search" aria-label="Search foods" placeholder="Search foods, such as twaróg" value={text} onChangeText={setText} autoFocus={isMeal(meal)} />
       <Segmented label="Which foods" options={SHOWN} value={shown} onChange={setShown} />
       {found.length === 0 ? (
         <EmptyState
-          title={text.trim() ? `No foods match “${text.trim()}”` : 'Nothing here yet'}
-          body="Add it once, and you can log it any time."
-          action={{ label: 'Add a food', onPress: () => setAdding(true) }}
+          title={typed ? `No foods match “${typed}”` : shown === 'recipe' ? 'No recipes yet' : shown === 'custom' ? 'No foods of your own yet' : 'Search for a food'}
+          body={!typed && shown === 'all' ? 'There are about 25,000 foods from Polish shops. Your own foods and recipes show here first.' : 'Add it once, and you can log it any time.'}
+          action={shown === 'recipe' ? { label: 'Write a recipe', onPress: () => navigate('/recipe') } : { label: 'Add a food', onPress: () => setAdding(true) }}
         />
       ) : (
         <ul className="oev-card rows flush">
           {found.map((food) => (
             <li key={food.key}>
-              <Link href={open(food)} className="item">
+              <Link href={open(food.key)} className="item">
                 <span className="grow">{food.name}<span className="oev-note">{describe(food)}</span></span>
                 <Icon name="right" size={18} />
               </Link>
@@ -69,7 +74,11 @@ export function FoodsPage() {
           ))}
         </ul>
       )}
-      {isAdding ? <NewFoodDialog name={text.trim()} onClose={() => setAdding(false)} onAdded={(food) => navigate(open(food))} /> : null}
+      <p className="oev-note">
+        Food data from <a href="https://world.openfoodfacts.org">Open Food Facts</a> contributors, under the{' '}
+        <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>.
+      </p>
+      {isAdding ? <NewFoodDialog name={typed} onClose={() => setAdding(false)} onAdded={(key) => navigate(open(key))} /> : null}
     </div>
   );
 }

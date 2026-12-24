@@ -1,8 +1,6 @@
+import { validateRecipe } from '../draft';
 import { addItem, EMPTY_RECIPE_FORM, formToDraft, formTotals, parseNumber, rawWeight } from '../editor';
 import { ingredientGrams, recipeMatches, recipeTotals, type ResolvedIngredient } from '../macros';
-import { validateRecipe } from '../repo';
-
-jest.mock('@/db/user/client', () => ({ userDb: {} }));
 
 const oats = { kcal: 372, proteinG: 13.5, carbsG: 58.7, fatG: 7 };
 const milk = { kcal: 50, proteinG: 3.3, carbsG: 4.8, fatG: 2 };

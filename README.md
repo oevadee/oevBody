@@ -39,7 +39,12 @@ For day-to-day development: `pnpm ios` (simulator or device dev build), then `pn
 
 ## Web app
 
-`web/` holds the web app: `pnpm web` starts it on http://localhost:5175. It shares the rules for macros, plans and dates with the iPhone app. For now it is a mockup with sample data in memory; your account's data comes next.
+`web/` holds the web app: `pnpm web` starts it on http://localhost:5175. It shares the rules for macros, plans and dates with the iPhone app. 
+Everything in it belongs to the oev account and is kept in the schema `body` of [oevDB](https://github.com/oevadee/oevDB): a change shows at once, is then sent, and is taken back when that fails. The iPhone app does not sync yet, so food and training logged there show only there.
+
+Without settings it talks to the live oevDB. For a local one (`pnpm db:start` in oevDB), start it with `VITE_SUPABASE_URL=http://127.0.0.1:54321` and `VITE_SUPABASE_KEY=<the local publishable key>`.
+
+The food search uses `assets/db/foods.db` too: `web/catalogue.ts` turns it into one file that the browser loads. Vercel builds the site with `web` as its root directory, see `web/vercel.json`.
 
 ## Food catalogue
 
@@ -53,7 +58,7 @@ It normalises everything to per 100 g / 100 ml, drops impossible values, flags l
 and keeps one record per barcode. It writes `assets/db/foods.db` and bumps `src/db/foods/version.ts`, so the app copies the new file on next launch.
 
 Open Food Facts data is © Open Food Facts contributors, under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
-That is fine for a private app; if the app is ever published, credit Open Food Facts and share the derived food table under ODbL.
+The web app credits Open Food Facts on its Foods page, and the derived food table is in this repository.
 
 ## AI coach
 

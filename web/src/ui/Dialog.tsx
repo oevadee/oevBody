@@ -2,6 +2,7 @@ import { IconButton } from 'oev-design-system/web';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 
 import { Icon } from './icons';
+import { Problem } from './Problem';
 
 /** A sheet over the page, as the modals on the iPhone. Mount it to open it. */
 export function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
@@ -29,6 +30,7 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
           <h2 id={id} className="sheet-title">{title}</h2>
           <IconButton icon={<Icon name="close" />} label="Close" onPress={onClose} />
         </div>
+        <Problem />
         {children}
       </div>
     </dialog>

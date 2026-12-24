@@ -2,8 +2,9 @@ import { Button, TextField } from 'oev-design-system/web';
 import { useState, type FormEvent } from 'react';
 
 import { kcalFromMacros, parseTargetForm, targetToForm, type MacroKey } from '@/features/targets/targets';
+import { dayKey } from '@/lib/date';
 
-import { useData } from '../data/store';
+import { useData } from '../data/DataProvider';
 
 import { Dialog } from './Dialog';
 
@@ -15,7 +16,9 @@ const FIELDS: { key: MacroKey; label: string }[] = [
 ];
 
 export function TargetsDialog({ onClose }: { onClose: () => void }) {
-  const { target, saveTarget } = useData();
+  const { targetOn, saveTarget } = useData();
+  const today = dayKey();
+  const target = targetOn(today);
   const [form, setForm] = useState(() => targetToForm(target ?? undefined));
   const [isTried, setTried] = useState(false);
   const parsed = parseTargetForm(form);
@@ -24,7 +27,7 @@ export function TargetsDialog({ onClose }: { onClose: () => void }) {
     event.preventDefault();
     setTried(true);
     if (!parsed.ok) return;
-    saveTarget(parsed.value);
+    saveTarget(parsed.value, today);
     onClose();
   };
   return (

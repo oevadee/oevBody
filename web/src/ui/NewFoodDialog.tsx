@@ -2,9 +2,9 @@ import { Button, Segmented, TextField } from 'oev-design-system/web';
 import { useState, type FormEvent } from 'react';
 
 import { EMPTY_FORM, validateCustomFood, type CustomFoodForm } from '@/features/diet/custom-food';
+import { kcalFromMacrosHint } from '@/features/diet/kcal-hint';
 
-import { useData } from '../data/store';
-import type { Food } from '../data/types';
+import { useData } from '../data/DataProvider';
 
 import { Dialog } from './Dialog';
 
@@ -15,11 +15,12 @@ const NUMBERS = [
   { key: 'fatG', label: 'Fat, g' },
 ] as const;
 
-export function NewFoodDialog({ name, onClose, onAdded }: { name: string; onClose: () => void; onAdded: (food: Food) => void }) {
+export function NewFoodDialog({ name, onClose, onAdded }: { name: string; onClose: () => void; onAdded: (key: string) => void }) {
   const { addFood } = useData();
   const [form, setForm] = useState<CustomFoodForm>({ ...EMPTY_FORM, name });
   const [isTried, setTried] = useState(false);
   const checked = validateCustomFood(form);
+  const hint = kcalFromMacrosHint(form);
   const field = (key: Exclude<keyof CustomFoodForm, 'basis'>) => ({
     value: form[key],
     error: isTried && !checked.ok ? checked.errors[key] : null,
@@ -37,8 +38,8 @@ export function NewFoodDialog({ name, onClose, onAdded }: { name: string; onClos
     <Dialog title="New food" onClose={onClose}>
       <form className="stack" onSubmit={save} noValidate>
         <div className="fields">
-          <TextField label="Name" autoCapitalize="sentences" {...field('name')} />
-          <TextField label="Brand, if it has one" autoCapitalize="words" {...field('brand')} />
+          <TextField label="Name" autoCapitalize="sentences" maxLength={200} {...field('name')} />
+          <TextField label="Brand, if it has one" autoCapitalize="words" maxLength={200} {...field('brand')} />
         </div>
         <Segmented
           label="Values are per"
@@ -49,6 +50,7 @@ export function NewFoodDialog({ name, onClose, onAdded }: { name: string; onClos
         <div className="fields">
           {NUMBERS.map(({ key, label }) => <TextField key={key} label={label} inputMode="decimal" {...field(key)} />)}
         </div>
+        {hint ? <p className="oev-note">{hint}</p> : null}
         <Button type="submit" label="Save food" />
       </form>
     </Dialog>

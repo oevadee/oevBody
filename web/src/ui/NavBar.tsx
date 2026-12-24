@@ -6,8 +6,8 @@ import { Link, useRouter } from '../router';
 import { Icon, Logo } from './icons';
 
 const LINKS = [
-  { href: '/', label: 'Today' },
-  { href: '/foods', label: 'Foods' },
+  { href: '/', label: 'Today', also: '/photo' },
+  { href: '/foods', label: 'Foods', also: '/recipe' },
   { href: '/train', label: 'Train' },
   { href: '/settings', label: 'Settings' },
 ];
@@ -26,8 +26,8 @@ export function NavBar() {
     return () => wide.removeEventListener('change', close);
   }, []);
 
-  const links = LINKS.map(({ href, label }) => {
-    const isHere = href === '/' ? path === '/' : path.startsWith(href);
+  const links = LINKS.map(({ href, label, also }) => {
+    const isHere = path === href || (href !== '/' && path.startsWith(href)) || (!!also && path.startsWith(also));
     return <Link key={href} href={href} aria-current={isHere ? 'page' : undefined} onClick={close}>{label}</Link>;
   });
   const brand = <span className="brand"><span className="brand-mark"><Logo /></span>oevBody</span>;

@@ -88,7 +88,6 @@ button.item { cursor: pointer; }
 }
 .coach > svg { flex: none; color: var(--oev-accent-text); }
 .coach strong { display: block; font-size: 17px; font-weight: 600; }
-.sample { max-width: 880px; margin: 0 auto; padding: 0 var(--oev-spacing-md) var(--oev-spacing-lg); }
 .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--oev-spacing-sm); }
 .day {
   display: grid; justify-items: center; align-content: center; min-height: 64px; padding: var(--oev-spacing-xs); border: 1px solid var(--oev-line);
@@ -110,3 +109,21 @@ button.item { cursor: pointer; }
   .day { padding-inline: 0; font-size: 12px; }
   .sheet-content { padding: var(--oev-spacing-md); }
 }
+
+.problem { flex-direction: row; align-items: center; }
+.page > .problem { margin-bottom: var(--oev-spacing-md); }
+.page a:not([class]) { color: var(--oev-accent-text); }
+
+/* One exercise of the plan, one ingredient, or one food from a photo */
+.edit-row { display: grid; gap: var(--oev-spacing-sm); padding: var(--oev-spacing-md) 0; }
+.edit-row .thirds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--oev-spacing-sm); }
+.amount { width: 90px; flex: none; }
+.off { opacity: 0.5; }
+.check { display: grid; place-items: center; width: var(--oev-min-touch); height: var(--oev-min-touch); flex: none; cursor: pointer; }
+.check input { width: 20px; height: 20px; margin: 0; accent-color: var(--oev-accent); }
+.photo { width: 100%; max-height: 360px; object-fit: cover; border-radius: var(--oev-radius-lg); }
+
+/* The first questions of the coach */
+.chat { list-style: none; display: grid; gap: var(--oev-spacing-sm); margin: 0; padding: 0; }
+.chat li { justify-self: start; max-width: 85%; padding: var(--oev-spacing-sm) var(--oev-spacing-md); border-radius: var(--oev-radius-lg); background: var(--oev-surface); overflow-wrap: anywhere; }
+.chat .mine { justify-self: end; background: var(--oev-accent-soft); }

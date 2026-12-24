@@ -1,9 +1,10 @@
 import type { CoachProfile, CoachReply } from '@/features/coach/coach';
 import type { Meal } from '@/features/diet/meals';
 import type { Macros } from '@/features/food/macros';
+import type { RecipeDraft } from '@/features/recipes/draft';
 import type { LoggedSet, PlanDayDraft } from '@/features/training/plan';
 
-/** Anything that can be logged. The keys are those of the iPhone app, see its food-ref.ts. */
+/** Anything that can be logged. The keys are "off:590…" from the catalogue, "user:<id>" and "recipe:<id>". */
 export type Food = {
   key: string;
   kind: 'catalog' | 'custom' | 'recipe';
@@ -12,37 +13,56 @@ export type Food = {
   basis: 'g' | 'ml';
   per100: Macros;
   servings: { label: string; grams: number }[];
+  flags?: string;
 };
+export type NewFood = Pick<Food, 'name' | 'brand' | 'basis' | 'per100'>;
 
 /** A logged food. It keeps its own numbers, so history stays when a food changes. */
-export type Entry = Macros & { id: string; date: string; meal: Meal; foodKey: string; name: string; grams: number; unit: 'g' | 'ml' };
+export type Entry = Macros & {
+  id: string; date: string; meal: Meal; foodKey: string | null; name: string; grams: number; unit: 'g' | 'ml'; createdAt: number;
+};
+export type NewEntry = Omit<Entry, 'id' | 'createdAt'>;
 
+export type Recipe = RecipeDraft & { id: string };
 export type SetEntry = LoggedSet & { id: string; exercise: string };
-
-export type Workout = { id: string; date: string; title: string; weekday: number; finished: boolean; sets: SetEntry[] };
+/** Newest first in lists. The sets are in the order in which they were done. */
+export type Workout = { id: string; date: string; title: string; weekday: number | null; finished: boolean; createdAt: number; sets: SetEntry[] };
+export type Plan = Partial<Record<number, PlanDayDraft>>;
 
 export type Data = {
-  foods: Food[];
+  /** The person's own foods and recipes, newest first. */
+  ownFoods: Food[];
+  recipes: Recipe[];
   entries: Entry[];
-  target: Macros | null;
-  /** By weekday, 1 = Monday. A day without a plan is a rest day. */
-  plan: Partial<Record<number, PlanDayDraft>>;
+  plan: Plan;
   workouts: Workout[];
-  profile: CoachProfile;
+  /** Null before the coach asked its questions. */
+  profile: CoachProfile | null;
+  findFood: (key: string) => Food | undefined;
+  targetOn: (date: string) => Macros | null;
 };
 
+/** Every action shows at once. When it cannot be saved it is taken back, and the page says so. */
 export type Actions = {
-  logFood: (food: Food, grams: number, meal: Meal, date: string) => void;
+  logFoods: (entries: NewEntry[]) => void;
   moveEntry: (id: string, meal: Meal) => void;
   deleteEntry: (id: string) => void;
-  addFood: (food: Omit<Food, 'key' | 'kind' | 'servings'>) => Food;
-  saveTarget: (target: Macros) => void;
-  /** Opens today's workout, or starts it. Returns its id. */
+  /** Returns its key. */
+  addFood: (food: NewFood) => string;
+  deleteFood: (key: string) => void;
+  /** Returns its id. */
+  saveRecipe: (draft: RecipeDraft, id?: string) => string;
+  deleteRecipe: (id: string) => void;
+  saveTarget: (target: Macros, from: string) => void;
+  /** Null makes it a rest day. */
+  savePlanDay: (weekday: number, day: PlanDayDraft | null) => void;
+  /** Opens the workout of that day, or starts it. Returns its id. */
   startWorkout: (date: string) => string;
   logSet: (workoutId: string, exercise: string, set: LoggedSet) => void;
-  deleteSet: (workoutId: string, setId: string) => void;
+  deleteSet: (setId: string) => void;
   finishWorkout: (id: string, finished: boolean) => void;
   deleteWorkout: (id: string) => void;
-  askCoach: (request: string) => Promise<CoachReply>;
+  saveProfile: (profile: CoachProfile) => void;
+  /** Replaces the whole weekly plan. */
   usePlan: (reply: CoachReply) => void;
 };

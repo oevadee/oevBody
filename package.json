@@ -63,7 +63,7 @@
     "web": "pnpm --filter oevbody-web dev",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit && pnpm --filter oevbody-web typecheck",
-    "test": "jest && pnpm test:tools",
+    "test": "jest && pnpm test:tools && pnpm --filter oevbody-web test",
     "test:tools": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tools/food-import/*.test.ts",
     "db:generate": "drizzle-kit generate",
     "foods:download": "mkdir -p tools/food-import/data && curl -L --fail -o tools/food-import/data/en.openfoodfacts.org.products.csv.gz https://openfoodfacts-ds.s3.eu-west-3.amazonaws.com/en.openfoodfacts.org.products.csv.gz",

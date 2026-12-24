@@ -6,7 +6,7 @@ import { sumMacros } from '@/features/food/macros';
 import { progressAgainst } from '@/features/targets/targets';
 import { addDays, dayKey, dayLabel, isDayKey, parseDayKey } from '@/lib/date';
 
-import { useData } from '../data/store';
+import { useData } from '../data/DataProvider';
 import type { Entry } from '../data/types';
 import { useRouter } from '../router';
 import { Dialog } from '../ui/Dialog';
@@ -41,7 +41,7 @@ export function TodayPage() {
           <IconButton icon={<Icon name="right" />} label="Next day" onPress={() => goTo(addDays(date, 1))} />
         </div>
       </div>
-      <DayTotals items={items} />
+      <DayTotals items={items} date={date} />
       <div className="tiles">
         {groupByMeal(items).map(({ meal, entries: list }) => <MealTile key={meal} meal={meal} items={list} onOpen={() => setOpen(meal)} />)}
       </div>
@@ -56,8 +56,8 @@ const MACROS = [
   { key: 'fatG', label: 'Fat' },
 ] as const;
 
-function DayTotals({ items }: { items: Entry[] }) {
-  const { target } = useData();
+function DayTotals({ items, date }: { items: Entry[]; date: string }) {
+  const target = useData().targetOn(date);
   const [isEditing, setEditing] = useState(false);
   const totals = sumMacros(items);
   const progress = target ? progressAgainst(totals, target) : null;
@@ -118,8 +118,9 @@ function MealDialog({ meal, date, items, onClose }: { meal: Meal; date: string; 
   return (
     <Dialog title={MEAL_LABELS[meal]} onClose={onClose}>
       <p className="oev-muted">{totals.kcal} kcal · P {totals.proteinG} · C {totals.carbsG} · F {totals.fatG}</p>
-      <div>
+      <div className="row">
         <Button icon={<Icon name="search" size={18} />} label="Search food" onPress={() => navigate(`/foods?meal=${meal}&date=${date}`)} />
+        <Button variant="secondary" icon={<Icon name="camera" size={18} />} label="From a photo" onPress={() => navigate(`/photo?meal=${meal}&date=${date}`)} />
       </div>
       {items.length === 0 ? <p className="oev-muted">Nothing here yet. Search for a food or a recipe to add it.</p> : (
         <ul className="rows">

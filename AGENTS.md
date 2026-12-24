@@ -47,7 +47,7 @@ Docs: https://docs.expo.dev/eas/index.md
 - `src/` is the iPhone app (iOS 18+). Don't add Android or web code paths there.
 - `web/` is the web app: Vite and React, with `oev-design-system/web`. It imports only plain TypeScript from `src/` through `@/`, never React Native, Expo or the phone's database.
 - Two databases: `foods.db` (read-only catalogue built by `tools/food-import`, bundled as an asset) and `user.db` (Drizzle, `src/db/user/schema.ts`). Never write user data into `foods.db`.
-- Accounts and server functions belong to [oevDB](https://github.com/oevadee/oevDB), shared with Adi's other apps. Change them there. Food, training and weight never leave the phone, except what the coach and photo logging send.
+- Accounts and server functions belong to [oevDB](https://github.com/oevadee/oevDB), shared with Adi's other apps. Change them there. Food and training on the web are saved in the account. On the iPhone they stay on the phone, except what the coach and photo logging send, until its sync is built (Adi chose to sync both through the account).
 - After changing `src/db/user/schema.ts`, run `pnpm db:generate` and commit the new files in `drizzle/`.
 - Macros are always computed from catalogue values × amount; log rows store a snapshot.
 - Before finishing: `pnpm check` (typecheck, lint, tests). The Husky pre-commit hook runs it too.

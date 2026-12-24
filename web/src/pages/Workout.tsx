@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { formatSet, formatTarget, nextSetPrefill, parseSet, volumeKg, type PlannedExercise } from '@/features/training/plan';
 import { dayLabel } from '@/lib/date';
 
-import { useData } from '../data/store';
+import { useData } from '../data/DataProvider';
 import type { Workout } from '../data/types';
 import { useRouter } from '../router';
 import { BackLink } from '../ui/BackLink';
@@ -24,7 +24,7 @@ export function WorkoutPage({ id }: { id: string }) {
   }
 
   // In the order of the plan, then what was added. A finished workout shows only what was done.
-  const planned = plan[workout.weekday]?.exercises ?? [];
+  const planned = (workout.weekday ? plan[workout.weekday] : undefined)?.exercises ?? [];
   const names = [...(workout.finished ? [] : planned.map((e) => e.name)), ...workout.sets.map((s) => s.exercise), ...added];
   const exercises = names.filter((n, i) => names.findIndex((other) => same(n, other)) === i);
   const volume = volumeKg(workout.sets);
@@ -59,7 +59,7 @@ export function WorkoutPage({ id }: { id: string }) {
       </div>
       {workout.finished ? null : (
         <form className="row" onSubmit={addExercise}>
-          <TextField className="grow" aria-label="Another exercise" placeholder="Another exercise" autoCapitalize="sentences" value={name} onChangeText={setName} />
+          <TextField className="grow" aria-label="Another exercise" placeholder="Another exercise" autoCapitalize="sentences" maxLength={200} value={name} onChangeText={setName} />
           <Button type="submit" variant="secondary" label="Add exercise" />
         </form>
       )}
@@ -107,7 +107,7 @@ function ExerciseCard({ workout, name, planned }: { workout: Workout; name: stri
               <span className="number">{i + 1}</span>
               <span className="grow">{formatSet(s)}</span>
               {workout.finished ? null : (
-                <IconButton size={32} icon={<Icon name="close" size={16} />} label={`Delete set ${i + 1} of ${name}`} onPress={() => deleteSet(workout.id, s.id)} />
+                <IconButton size={32} icon={<Icon name="close" size={16} />} label={`Delete set ${i + 1} of ${name}`} onPress={() => deleteSet(s.id)} />
               )}
             </li>
           ))}
