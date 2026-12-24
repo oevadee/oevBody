@@ -261,7 +261,7 @@ importers:
         specifier: ~58.1.0
         version: 58.1.0(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.20(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.20(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))
       oev-design-system:
-        specifier: github:oevadee/oevDesignSystem#39bc42f
+        specifier: github:oevadee/oevDesignSystem#v0.3.0
         version: https://codeload.github.com/oevadee/oevDesignSystem/tar.gz/39bc42f677edb141474128e11858d6ee17adebfe(a565be97f74e6c8f592a7b680c557304)
       react:
         specifier: 19.3.0
