@@ -1,6 +1,6 @@
 module.exports = {
   preset: 'jest-expo/ios',
-  testPathIgnorePatterns: ['/node_modules/', '/tools/', '/supabase/'],
+  testPathIgnorePatterns: ['/node_modules/', '/tools/', '/web/', '/supabase/'],
   // jest-expo's own list, plus the design system, which ships TypeScript source.
   transformIgnorePatterns: [
     '/node_modules/(?!(.pnpm|react-native|@react-native|@react-native-community|expo|@expo|@expo-google-fonts|react-navigation|@react-navigation|standard-navigation|oev-design-system))',

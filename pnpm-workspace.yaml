@@ -1,3 +1,7 @@
+packages:
+  - .
+  - web
+
 # Expo / React Native expect a flat node_modules (like npm's), so don't use pnpm's symlinked layout.
 nodeLinker: hoisted
 

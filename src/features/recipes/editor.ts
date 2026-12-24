@@ -1,7 +1,7 @@
 import type { Macros } from '@/features/food/macros';
 
+import type { RecipeDraft } from './draft';
 import { ingredientGrams, recipeTotals, type RecipeTotals, type ResolvedIngredient } from './macros';
-import type { RecipeDraft } from './repo';
 
 /** One ingredient row in the editor; grams stays a string while typing. */
 export interface EditorItem {

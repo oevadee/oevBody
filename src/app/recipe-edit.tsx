@@ -11,8 +11,9 @@ import { ListRow } from '@/components/list-row';
 import { MacroRow } from '@/components/macro-row';
 import { loadRecipeTotals, resolveFood, searchLoggable, type FoodHit } from '@/features/diet/foods';
 import { addItem, EMPTY_RECIPE_FORM, formToDraft, formTotals, rawWeight, type EditorForm } from '@/features/recipes/editor';
+import { validateRecipe } from '@/features/recipes/draft';
 import { ingredientGrams } from '@/features/recipes/macros';
-import { saveRecipe, validateRecipe } from '@/features/recipes/repo';
+import { saveRecipe } from '@/features/recipes/repo';
 import { useConfirmDiscard } from '@/hooks/use-confirm-discard';
 
 /** Modal: create a recipe, or edit one when opened with ?id=. */
