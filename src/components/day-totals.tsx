@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 import { radius, spacing, Text, useTheme } from 'oev-design-system/native';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Label } from '@/components/label';
 import { ProgressRing } from '@/components/progress-ring';
+import { Tap } from '@/components/tap';
 import { figures } from '@/constants/figures';
 import type { Macros } from '@/features/food/macros';
 import { useDailyTarget } from '@/features/targets/store';
@@ -26,11 +27,11 @@ export function DayTotals({ totals, date }: { totals: Macros; date: string }) {
   const kcalOver = !!kcal && kcal.remaining < 0;
 
   return (
-    <Pressable
+    <Tap
       onPress={() => router.push('/targets')}
       accessibilityLabel={target ? 'Edit daily targets' : 'Set daily targets'}
       style={[styles.card, { backgroundColor: colors.surface }]}>
-      <ProgressRing size={112} stroke={10} ratio={kcal?.ratio ?? 0} color={kcalOver ? colors.danger : colors.accent} track={colors.line}>
+      <ProgressRing size={112} stroke={10} ratio={kcal?.ratio ?? 0} color={kcalOver ? colors.danger : colors.accentText} track={colors.line}>
         <Text style={figures.ring}>{fmt(kcal ? Math.abs(kcal.remaining) : totals.kcal)}</Text>
         <Text variant="caption" color={kcalOver ? 'danger' : 'textMuted'} style={figures.ringLabel}>
           {!kcal ? 'kcal eaten' : kcalOver ? 'kcal over' : 'kcal left'}
@@ -61,7 +62,7 @@ export function DayTotals({ totals, date }: { totals: Macros; date: string }) {
                   <View
                     style={[
                       styles.fill,
-                      { width: `${Math.min(p.ratio, 1) * 100}%`, backgroundColor: over ? colors.danger : colors.accent },
+                      { width: `${Math.min(p.ratio, 1) * 100}%`, backgroundColor: over ? colors.danger : colors.accentText },
                     ]}
                   />
                 )}
@@ -70,7 +71,7 @@ export function DayTotals({ totals, date }: { totals: Macros; date: string }) {
           );
         })}
       </View>
-    </Pressable>
+    </Tap>
   );
 }
 

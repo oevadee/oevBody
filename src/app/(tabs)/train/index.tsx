@@ -2,12 +2,13 @@ import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { router, Stack } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { Button, IconButton, minTouch, radius, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Button, EmptyState, IconButton, minTouch, radius, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Label, SectionLabel } from '@/components/label';
 import { Card } from '@/components/card';
 import { CoachIntro } from '@/components/coach-intro';
+import { Tap } from '@/components/tap';
 import { BottomTabInset } from '@/constants/layout';
 import { figures } from '@/constants/figures';
 import { userDb } from '@/db/user/client';
@@ -16,6 +17,7 @@ import { useCoachProfile } from '@/features/coach/repo';
 import { supportsFormCheck } from '@/features/form-check/exercises';
 import { formatTarget, WEEKDAYS, weekdayName, weekdayOf } from '@/features/training/plan';
 import { startWorkout } from '@/features/training/repo';
+import { alertFailed } from '@/lib/alert-failed';
 import { dayKey, dayLabel } from '@/lib/date';
 
 /** Intro chat with the coach first; then Ask coach, today's workout, the week strip and recent workouts. */
@@ -76,7 +78,7 @@ export default function TrainScreen() {
       const id = openId ?? (await startWorkout(today));
       router.push({ pathname: '/train/[id]' as never, params: { id } });
     } catch (e) {
-      Alert.alert('Couldn’t start workout', e instanceof Error ? e.message : String(e));
+      alertFailed('Couldn’t start workout', e);
     }
   }
 
@@ -84,7 +86,7 @@ export default function TrainScreen() {
   if (profile === null) {
     return (
       <View style={[styles.container, { backgroundColor: colors.background }]}>
-        <Stack.Screen options={{ title: 'Meet your coach', headerLargeTitle: false }} />
+        <Stack.Screen options={{ title: 'Meet your coach', headerShown: true }} />
         <CoachIntro />
       </View>
     );
@@ -106,14 +108,16 @@ export default function TrainScreen() {
         },
       });
     } catch (e) {
-      Alert.alert('Couldn’t start workout', e instanceof Error ? e.message : String(e));
+      alertFailed('Couldn’t start workout', e);
     }
   }
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
-        <Pressable
+        <Text variant="title">Training</Text>
+
+        <Tap
           onPress={() => router.push('/coach')}
           style={[styles.coachButton, { backgroundColor: colors.accent }]}
           accessibilityLabel="Ask the AI coach">
@@ -129,7 +133,7 @@ export default function TrainScreen() {
             </Text>
           </View>
           <SymbolView name="chevron.right" size={16} weight="bold" tintColor={colors.onAccent} />
-        </Pressable>
+        </Tap>
 
         <Card>
           <SectionLabel>TODAY · {weekdayName(weekday).toUpperCase()}</SectionLabel>
@@ -176,7 +180,7 @@ export default function TrainScreen() {
             const isToday = d.weekday === weekday;
             const fg = isToday ? colors.onAccent : plan ? colors.text : colors.textMuted;
             return (
-              <Pressable
+              <Tap
                 key={d.weekday}
                 onPress={() => router.push({ pathname: '/plan-day-edit', params: { weekday: d.weekday } })}
                 accessibilityLabel={`Edit ${d.long}: ${plan ? plan.title : 'rest'}`}
@@ -190,19 +194,17 @@ export default function TrainScreen() {
                 <Text style={[figures.dayTag, { color: fg }]} numberOfLines={1}>
                   {plan ? plan.title : 'Rest'}
                 </Text>
-              </Pressable>
+              </Tap>
             );
           })}
         </View>
 
         <SectionLabel>RECENT</SectionLabel>
         {(history ?? []).length === 0 ? (
-          <Text variant="caption" color="textMuted">
-            No workouts yet. Start today’s workout above.
-          </Text>
+          <EmptyState title="No workouts yet" body="Start a workout above, and it shows up here." />
         ) : (
           (history ?? []).map((h) => (
-            <Pressable
+            <Tap
               key={h.id}
               onPress={() => router.push({ pathname: '/train/[id]' as never, params: { id: h.id } })}
               style={[styles.history, { backgroundColor: colors.surface }]}>
@@ -219,7 +221,7 @@ export default function TrainScreen() {
                 {h.sets} {h.sets === 1 ? 'set' : 'sets'}
                 {h.volume > 0 ? ` · ${Math.round(h.volume).toLocaleString('en-US')} kg` : ''}
               </Label>
-            </Pressable>
+            </Tap>
           ))
         )}
       </ScrollView>

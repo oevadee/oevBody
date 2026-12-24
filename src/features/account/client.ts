@@ -142,8 +142,9 @@ export async function callFunction(name: 'coach' | 'food-photo', body: unknown):
     method: 'POST',
     headers: { 'content-type': 'application/json', apikey: KEY!, Authorization: `Bearer ${data.session.access_token}` },
     body: JSON.stringify(body),
-  });
+  }).catch(() => null);
+  if (!res) throw new Error('No answer. Check your connection and try again.');
   const answer = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(answer?.error ?? `That didn’t work (HTTP ${res.status}). Try again.`);
+  if (!res.ok) throw new Error(answer?.error ?? 'That didn’t work. Wait a minute and try again.');
   return answer;
 }

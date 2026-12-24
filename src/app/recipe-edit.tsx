@@ -2,17 +2,19 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { Button, IconButton, minTouch, Screen, spacing, Text } from 'oev-design-system/native';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Card } from '@/components/card';
 import { Input } from '@/components/input';
 import { Label } from '@/components/label';
+import { ListRow } from '@/components/list-row';
 import { MacroRow } from '@/components/macro-row';
 import { loadRecipeTotals, resolveFood, searchLoggable, type FoodHit } from '@/features/diet/foods';
 import { addItem, EMPTY_RECIPE_FORM, formToDraft, formTotals, rawWeight, type EditorForm } from '@/features/recipes/editor';
 import { validateRecipe } from '@/features/recipes/draft';
 import { ingredientGrams } from '@/features/recipes/macros';
 import { saveRecipe } from '@/features/recipes/repo';
+import { useConfirmDiscard } from '@/hooks/use-confirm-discard';
 
 /** Modal: create a recipe, or edit one when opened with ?id=. */
 export default function RecipeEditScreen() {
@@ -20,6 +22,8 @@ export default function RecipeEditScreen() {
   const recipeId = id ? Number(id) : undefined;
   const db = useSQLiteContext();
   const [form, setForm] = useState<EditorForm>(EMPTY_RECIPE_FORM);
+  const [saved, setSaved] = useState<EditorForm>(EMPTY_RECIPE_FORM);
+  const leave = useConfirmDiscard(JSON.stringify(form) !== JSON.stringify(saved));
   const [errors, setErrors] = useState<string[]>([]);
   const [query, setQuery] = useState('');
   const [hits, setHits] = useState<FoodHit[]>([]);
@@ -30,12 +34,14 @@ export default function RecipeEditScreen() {
       if (!r) return;
       // Leave the field empty when the weight is just the ingredients' sum, so it keeps following edits.
       const weightMatches = r.totalGrams === ingredientGrams(r.items);
-      setForm({
+      const stored = {
         name: r.name,
         servings: String(r.servings),
         totalGrams: weightMatches ? '' : String(r.totalGrams),
         items: r.items.map((i) => ({ foodKey: i.foodKey, name: i.name, per100: i.per100, grams: String(i.grams) })),
-      });
+      };
+      setForm(stored);
+      setSaved(stored);
     });
   }, [db, recipeId]);
 
@@ -70,8 +76,10 @@ export default function RecipeEditScreen() {
     setErrors(problems);
     if (problems.length) return;
     const savedId = await saveRecipe(draft, recipeId);
-    router.back();
-    if (recipeId == null) router.push({ pathname: '/foods/recipes/[id]' as never, params: { id: savedId } });
+    leave(() => {
+      router.back();
+      if (recipeId == null) router.push({ pathname: '/foods/recipes/[id]' as never, params: { id: savedId } });
+    });
   };
 
   const totals = formTotals(form);
@@ -114,12 +122,7 @@ export default function RecipeEditScreen() {
         clearButtonMode="while-editing"
       />
       {hits.map((hit) => (
-        <Pressable key={hit.key} onPress={() => pick(hit)} style={styles.hit}>
-          <Text numberOfLines={1}>{hit.name}</Text>
-          <Text variant="caption" color="textMuted" numberOfLines={1}>
-            {hit.subtitle}
-          </Text>
-        </Pressable>
+        <ListRow key={hit.key} title={hit.name} subtitle={hit.subtitle} onPress={() => pick(hit)} />
       ))}
 
       <View style={styles.pair}>
@@ -183,5 +186,4 @@ const styles = StyleSheet.create({
   itemRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   itemName: { flex: 1 },
   gramsInput: { width: 80, textAlign: 'right' },
-  hit: { minHeight: minTouch, justifyContent: 'center' },
 });

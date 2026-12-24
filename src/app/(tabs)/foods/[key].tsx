@@ -1,6 +1,6 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { Button, Chip, Screen, spacing, Text } from 'oev-design-system/native';
+import { Button, Chip, EmptyState, Screen, spacing, Text } from 'oev-design-system/native';
 import { useEffect, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
@@ -40,7 +40,11 @@ export default function FoodScreen() {
   if (food === null) {
     return (
       <Screen>
-        <Text>This food is no longer available.</Text>
+        <EmptyState
+          title="This food is gone"
+          body="It is not in the food list any more."
+          action={{ label: 'Search foods', onPress: () => router.navigate('/foods') }}
+        />
       </Screen>
     );
   }

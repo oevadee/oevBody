@@ -1,9 +1,10 @@
 import { desc } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
-import { Link } from 'expo-router';
-import { EmptyState, minTouch, spacing, Text, useTheme } from 'oev-design-system/native';
-import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
+import { EmptyState, spacing, useTheme } from 'oev-design-system/native';
+import { FlatList, StyleSheet, View } from 'react-native';
 
+import { ListRow } from '@/components/list-row';
 import { BottomTabInset } from '@/constants/layout';
 import { userDb } from '@/db/user/client';
 import { recipe } from '@/db/user/schema';
@@ -21,17 +22,18 @@ export default function RecipeListScreen() {
         data={data ?? []}
         keyExtractor={(r) => String(r.id)}
         ListEmptyComponent={
-          <EmptyState title="No recipes yet" body="Tap New to combine foods into a dish you eat often." />
+          <EmptyState
+            title="No recipes yet"
+            body="Combine foods into a dish you eat often."
+            action={{ label: 'Create a recipe', onPress: () => router.navigate('/recipe-edit') }}
+          />
         }
         renderItem={({ item }) => (
-          <Link href={{ pathname: '/foods/recipes/[id]' as never, params: { id: item.id } }} asChild>
-            <Pressable style={styles.row}>
-              <Text numberOfLines={1}>{item.name}</Text>
-              <Text variant="caption" color="textMuted">
-                {item.servings} {item.servings === 1 ? 'serving' : 'servings'} · {item.totalGrams} g
-              </Text>
-            </Pressable>
-          </Link>
+          <ListRow
+            title={item.name}
+            subtitle={`${item.servings} ${item.servings === 1 ? 'serving' : 'servings'} · ${item.totalGrams} g`}
+            onPress={() => router.push({ pathname: '/foods/recipes/[id]' as never, params: { id: item.id } })}
+          />
         )}
       />
     </View>
@@ -40,6 +42,5 @@ export default function RecipeListScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  list: { padding: spacing.md, gap: spacing.sm, paddingBottom: BottomTabInset + spacing.md },
-  row: { minHeight: minTouch, justifyContent: 'center', paddingVertical: spacing.sm },
+  list: { flexGrow: 1, padding: spacing.md, paddingBottom: BottomTabInset + spacing.md },
 });

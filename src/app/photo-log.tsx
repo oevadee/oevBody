@@ -3,14 +3,15 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { Button, minTouch, radius, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
+import { Button, EmptyState, minTouch, radius, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
 
 import { Input } from '@/components/input';
 import { Label } from '@/components/label';
 import { MealPicker } from '@/components/meal-picker';
 import { SignInHint } from '@/components/sign-in-hint';
+import { Tap } from '@/components/tap';
 import { defaultMeal, isMeal, type Meal } from '@/features/diet/meals';
 import { logEstimatedFoods } from '@/features/diet/repo';
 import { sumMacros } from '@/features/food/macros';
@@ -23,10 +24,14 @@ const MAX_SIDE = 1024;
 
 async function toJpegBase64(asset: ImagePicker.ImagePickerAsset): Promise<string> {
   const size = asset.width >= asset.height ? { width: Math.min(asset.width, MAX_SIDE) } : { height: Math.min(asset.height, MAX_SIDE) };
-  const image = await ImageManipulator.manipulate(asset.uri).resize(size).renderAsync();
-  const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.7, base64: true });
-  if (!saved.base64) throw new Error('Could not read the photo.');
-  return saved.base64;
+  try {
+    const image = await ImageManipulator.manipulate(asset.uri).resize(size).renderAsync();
+    const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.7, base64: true });
+    if (saved.base64) return saved.base64;
+  } catch (e) {
+    console.warn('Photo did not open', e);
+  }
+  throw new Error('This photo did not open. Choose another one.');
 }
 
 /** Modal: take or pick a meal photo, let Claude estimate it, then check amounts and log. */
@@ -35,7 +40,8 @@ export default function PhotoLogScreen() {
   const params = useLocalSearchParams<{ meal?: string; date?: string }>();
   const date = isDayKey(params.date) ? params.date : dayKey();
   const [meal, setMeal] = useState<Meal>(isMeal(params.meal) ? params.meal : defaultMeal());
-  const [photoUri, setPhotoUri] = useState<string | null>(null);
+  const [photo, setPhoto] = useState<ImagePicker.ImagePickerAsset | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [aiNote, setAiNote] = useState('');
@@ -52,17 +58,21 @@ export default function PhotoLogScreen() {
     }
     const result = source === 'camera' ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
     if (result.canceled || !result.assets[0]) return;
-    const asset = result.assets[0];
-    setPhotoUri(asset.uri);
+    await estimate(result.assets[0]);
+  };
+
+  const estimate = async (asset: ImagePicker.ImagePickerAsset) => {
+    setPhoto(asset);
+    setProblem(null);
     setDrafts(null);
     setAiNote('');
     setBusy(true);
     try {
-      const estimate = await estimateFromPhoto(await toJpegBase64(asset), note);
-      setDrafts(toDrafts(estimate));
-      setAiNote(estimate.note || (estimate.items.length ? '' : 'No food found in this photo.'));
+      const answer = await estimateFromPhoto(await toJpegBase64(asset), note);
+      setDrafts(toDrafts(answer));
+      setAiNote(answer.note || (answer.items.length ? '' : 'No food found in this photo.'));
     } catch (e) {
-      Alert.alert('Photo estimate failed', e instanceof Error ? e.message : String(e));
+      setProblem(e instanceof Error ? e.message : String(e));
     } finally {
       setBusy(false);
     }
@@ -98,11 +108,11 @@ export default function PhotoLogScreen() {
       />
 
       <View style={styles.row}>
-        <Button label={photoUri ? 'Retake' : 'Take photo'} onPress={() => pick('camera')} disabled={busy} style={styles.flex} />
+        <Button label={photo ? 'Retake' : 'Take photo'} variant={photo ? 'secondary' : 'primary'} onPress={() => pick('camera')} disabled={busy} style={styles.flex} />
         <Button label="Choose photo" onPress={() => pick('library')} disabled={busy} variant="secondary" style={styles.flex} />
       </View>
 
-      {photoUri ? <Image source={{ uri: photoUri }} style={styles.photo} contentFit="cover" /> : null}
+      {photo ? <Image source={{ uri: photo.uri }} style={styles.photo} contentFit="cover" /> : null}
 
       {busy ? (
         <View style={styles.row}>
@@ -111,6 +121,10 @@ export default function PhotoLogScreen() {
             Looking at your plate…
           </Text>
         </View>
+      ) : null}
+
+      {problem && photo ? (
+        <EmptyState title="No estimate yet" body={problem} action={{ label: 'Try again', onPress: () => estimate(photo) }} />
       ) : null}
 
       {aiNote ? (
@@ -124,7 +138,7 @@ export default function PhotoLogScreen() {
         return (
           <View key={i} style={[styles.item, { borderTopColor: colors.line, opacity: d.include ? 1 : 0.4 }]}>
             <View style={styles.row}>
-              <Pressable
+              <Tap
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: d.include }}
                 accessibilityLabel={`Include ${d.name}`}
@@ -135,7 +149,7 @@ export default function PhotoLogScreen() {
                   size={24}
                   tintColor={d.include ? colors.accentText : colors.textMuted}
                 />
-              </Pressable>
+              </Tap>
               <Input value={d.name} onChangeText={(name) => update(i, { name })} accessibilityLabel="Food name" style={styles.flex} />
             </View>
             <View style={styles.row}>

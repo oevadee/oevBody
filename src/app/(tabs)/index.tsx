@@ -4,10 +4,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { IconButton, minTouch, radius, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Label, SectionLabel } from '@/components/label';
 import { DayTotals } from '@/components/day-totals';
+import { Tap } from '@/components/tap';
 import { userDb } from '@/db/user/client';
 import { mealLog } from '@/db/user/schema';
 import { groupByMeal, MEAL_ICONS, MEAL_LABELS, mealSummary, type Meal } from '@/features/diet/meals';
@@ -40,11 +41,11 @@ export default function TodayScreen() {
           <SectionLabel>{DATE_FMT.format(parseDayKey(date)).toUpperCase()}</SectionLabel>
           <View style={styles.dayRow}>
             <IconButton icon="chevron.left" label="Previous day" size={minTouch} onPress={() => goTo(addDays(date, -1))} />
-            <Pressable onPress={() => goTo(today)} accessibilityLabel="Go to today" style={styles.dayTitleWrap}>
+            <Tap onPress={() => goTo(today)} accessibilityLabel="Go to today" style={styles.dayTitleWrap}>
               <Text variant="title" numberOfLines={1} adjustsFontSizeToFit>
                 {dayLabel(date, today)}
               </Text>
-            </Pressable>
+            </Tap>
             <IconButton icon="chevron.right" label="Next day" size={minTouch} onPress={() => goTo(addDays(date, 1))} />
           </View>
         </View>
@@ -70,10 +71,10 @@ function MealTile({ meal, date, items }: { meal: Meal; date: string; items: Entr
   const kcal = sumMacros(items).kcal;
 
   return (
-    <Pressable
+    <Tap
       onPress={() => router.push({ pathname: '/meal', params: { meal, date } })}
       accessibilityLabel={`${label}, ${items.length ? `${kcal} kcal, ${summary.count}` : 'nothing logged'}`}
-      style={({ pressed }) => [styles.tile, { backgroundColor: colors.surface, opacity: pressed ? 0.7 : 1 }]}>
+      style={[styles.tile, { backgroundColor: colors.surface }]}>
       <View style={styles.tileTop}>
         <View style={[styles.tileIcon, { backgroundColor: colors.accentSoft }]}>
           <SymbolView name={MEAL_ICONS[meal]} size={20} tintColor={colors.accentText} />
@@ -87,7 +88,7 @@ function MealTile({ meal, date, items }: { meal: Meal; date: string; items: Entr
       <Text variant="caption" color="textMuted" numberOfLines={1}>
         {summary.names}
       </Text>
-    </Pressable>
+    </Tap>
   );
 }
 
