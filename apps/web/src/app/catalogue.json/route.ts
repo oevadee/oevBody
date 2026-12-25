@@ -6,7 +6,7 @@ export const dynamic = 'force-static';
 
 /** One food: key, name, brand, basis, kcal, protein, carbs, fat, quality flags, servings. See data/catalogue.ts. */
 function readCatalogue(): string {
-  const db = new DatabaseSync(join(process.cwd(), '../assets/db/foods.db'), { readOnly: true });
+  const db = new DatabaseSync(join(process.cwd(), '../mobile/assets/db/foods.db'), { readOnly: true });
   const servings = new Map<number, [string, number][]>();
   for (const s of db.prepare('SELECT food_id, label, grams FROM serving ORDER BY is_default DESC, grams').all()) {
     const list = servings.get(Number(s.food_id)) ?? [];

@@ -1,10 +1,10 @@
 /**
- * Builds assets/db/foods.db, the food catalogue bundled with the app.
+ * Builds apps/mobile/assets/db/foods.db, the food catalogue bundled with the app.
  *
- *   npm run foods:build                                   # sample foods only (dev)
- *   npm run foods:build -- --off tools/food-import/data/en.openfoodfacts.org.products.csv.gz
+ *   pnpm foods:build                                   # sample foods only (dev)
+ *   pnpm foods:build --off tools/food-import/data/en.openfoodfacts.org.products.csv.gz
  *
- * Get the Open Food Facts export with `npm run foods:download` (~0.9 GB).
+ * Get the Open Food Facts export with `pnpm foods:download` (~0.9 GB).
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
@@ -28,8 +28,8 @@ const { values } = parseArgs({
   options: {
     off: { type: 'string' },
     sample: { type: 'string', default: 'tools/food-import/sample-foods.json' },
-    out: { type: 'string', default: 'assets/db/foods.db' },
-    'version-file': { type: 'string', default: 'src/db/foods/version.ts' },
+    out: { type: 'string', default: 'apps/mobile/assets/db/foods.db' },
+    'version-file': { type: 'string', default: 'apps/mobile/src/db/foods/version.ts' },
   },
 });
 

@@ -4,7 +4,7 @@
 import { existsSync, rmSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 
-import { foldForSearch } from '../../src/features/food/fold.ts';
+import { foldForSearch } from '../../apps/mobile/src/features/food/fold.ts';
 import type { FoodRow } from './normalize.ts';
 
 const SCHEMA = `
