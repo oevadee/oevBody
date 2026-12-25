@@ -108,7 +108,8 @@ function EntryRow({ entry }: { entry: Entry }) {
     <Row
       title={entry.name}
       lines={[details]}
-      label={`${entry.name}, ${entry.kcal} kcal, ${details}. Move or delete`}
+      label={`${entry.name}, ${entry.kcal} kcal, ${details}`}
+      hint="Move or delete"
       onPress={openActions}
     >
       <Text>{entry.kcal} kcal</Text>

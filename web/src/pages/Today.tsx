@@ -128,6 +128,7 @@ function MealDialog({ meal, date, items, onClose }: { meal: Meal; date: string; 
               <Row
                 title={entry.name}
                 lines={[`${entry.grams} ${entry.unit} · P ${entry.proteinG} · C ${entry.carbsG} · F ${entry.fatG}`]}
+                isExpanded={chosen === entry.id}
                 onPress={() => setChosen(chosen === entry.id ? null : entry.id)}
               >
                 <strong>{fmt(entry.kcal)}</strong>
