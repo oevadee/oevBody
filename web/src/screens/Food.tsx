@@ -1,3 +1,5 @@
+'use client';
+
 import { Button, Card, Chip, ConfirmDialog, EmptyState, Page, Row, Rows, Segmented, TextField } from 'oev-design-system/web';
 import { useState, type FormEvent } from 'react';
 
@@ -8,10 +10,10 @@ import { dayKey, dayLabel, isDayKey } from '@/lib/date';
 import { useData } from '../data/DataProvider';
 import { totalsOf } from '../data/derive';
 import type { Food } from '../data/types';
-import { useRouter } from '../router';
+import { useRouter } from '../ui/router';
 import { MacroRow } from '../ui/Macros';
 
-export function FoodPage({ foodKey }: { foodKey: string }) {
+export function FoodScreen({ foodKey }: { foodKey: string }) {
   const { findFood, logFoods, deleteFood, deleteRecipe } = useData();
   const { query, navigate } = useRouter();
   const food = findFood(foodKey);
@@ -20,8 +22,10 @@ export function FoodPage({ foodKey }: { foodKey: string }) {
   const date = isDayKey(askedDate) ? askedDate : dayKey();
   const [meal, setMeal] = useState<Meal>(isMeal(askedMeal) ? askedMeal : defaultMeal());
   const [isDeleting, setDeleting] = useState(false);
+  const [isDeleted, setDeleted] = useState(false);
   const [amount, setAmount] = useState(String(food?.servings[0]?.grams ?? 100));
 
+  if (isDeleted) return null; // The list is about to open.
   if (!food) {
     return <EmptyState title="This food is gone" body="It may have been deleted." action={{ label: 'Search foods', onPress: () => navigate('/foods') }} />;
   }
@@ -35,6 +39,7 @@ export function FoodPage({ foodKey }: { foodKey: string }) {
   };
 
   const remove = () => {
+    setDeleted(true);
     if (food.kind === 'recipe') deleteRecipe(recipeId(food));
     else deleteFood(food.key);
     navigate('/foods');

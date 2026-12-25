@@ -1,3 +1,6 @@
+'use client';
+
+import Link from 'next/link';
 import { Button, Card, EmptyState, Page, Row, Rows } from 'oev-design-system/web';
 import { useState } from 'react';
 
@@ -5,11 +8,11 @@ import { formatTarget, volumeKg, WEEKDAYS, weekdayName, weekdayOf } from '@/feat
 import { dayKey, dayLabel } from '@/lib/date';
 
 import { useData } from '../data/DataProvider';
-import { Link, useRouter } from '../router';
+import { useRouter } from '../ui/router';
 import { Icon } from '../ui/icons';
 import { PlanDayDialog } from '../ui/PlanDayDialog';
 
-export function TrainPage() {
+export function TrainScreen() {
   const { plan, workouts, profile, startWorkout } = useData();
   const { navigate } = useRouter();
   const today = dayKey();
@@ -34,7 +37,7 @@ export function TrainPage() {
           <button
             key={d.weekday} type="button" aria-pressed={chosen === d.weekday}
             className={d.weekday === weekday ? 'day today' : 'day'}
-            aria-label={`${d.long}${d.weekday === weekday ? ', today' : ''}: ${plan[d.weekday]?.title ?? 'rest'}`}
+            aria-current={d.weekday === weekday ? 'date' : undefined}
             onClick={() => setChosen(d.weekday)}
           >
             <span>{d.short}</span>

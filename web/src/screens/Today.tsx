@@ -1,3 +1,5 @@
+'use client';
+
 import { Button, IconButton, Page, Row, Rows } from 'oev-design-system/web';
 import { useState } from 'react';
 
@@ -8,7 +10,7 @@ import { addDays, dayKey, dayLabel, isDayKey, parseDayKey } from '@/lib/date';
 
 import { useData } from '../data/DataProvider';
 import type { Entry } from '../data/types';
-import { useRouter } from '../router';
+import { useRouter } from '../ui/router';
 import { Dialog } from '../ui/Dialog';
 import { Icon, type IconName } from '../ui/icons';
 import { Bar, Ring } from '../ui/Macros';
@@ -18,7 +20,7 @@ const DATE = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric',
 const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
 const ICONS: Record<Meal, IconName> = { breakfast: 'breakfast', lunch: 'lunch', dinner: 'dinner', snack: 'snack' };
 
-export function TodayPage() {
+export function TodayScreen() {
   const { entries } = useData();
   const { query, navigate } = useRouter();
   const [open, setOpen] = useState<Meal | null>(null);

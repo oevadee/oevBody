@@ -1,3 +1,5 @@
+'use client';
+
 import { Button, Card, Page, Profile, ProfileForm, Settings } from 'oev-design-system/web';
 import { useState } from 'react';
 
@@ -13,9 +15,9 @@ import { Icon } from '../ui/icons';
 import { MacroRow } from '../ui/Macros';
 import { TargetsDialog } from '../ui/TargetsDialog';
 
-export function SettingsPage({ email }: { email: string }) {
+export function SettingsScreen() {
   const { targetOn, workouts, entries } = useData();
-  const { person, save } = usePerson();
+  const { email, person, save } = usePerson();
   const photo = usePicture();
   const today = dayKey();
   const target = targetOn(today);

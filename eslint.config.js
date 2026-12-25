@@ -5,7 +5,7 @@ const expoConfig = require('eslint-config-expo/flat');
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['drizzle/*', 'dist/*', 'web/dist/*', 'supabase/functions/*'],
+    ignores: ['drizzle/*', 'dist/*', 'web/.next/*', 'web/next-env.d.ts', 'supabase/functions/*'],
   },
   {
     // jest.mock factories are hoisted above imports, so they have to require() what they use.

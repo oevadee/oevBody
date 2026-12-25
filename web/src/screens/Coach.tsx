@@ -1,3 +1,5 @@
+'use client';
+
 import { Button, Card, Loading, Page, Row, Rows, TextArea } from 'oev-design-system/web';
 import { useState, type FormEvent } from 'react';
 
@@ -8,12 +10,12 @@ import { dayKey } from '@/lib/date';
 import { callFunction } from '../account/client';
 import { useData } from '../data/DataProvider';
 import { coachRequest } from '../data/derive';
-import { useRouter } from '../router';
+import { useRouter } from '../ui/router';
 import { CoachIntro } from '../ui/CoachIntro';
 
 const BACK = { href: '/train', label: 'Train' };
 
-export function CoachPage() {
+export function CoachScreen() {
   const { plan, workouts, profile, saveProfile, usePlan: replacePlan } = useData();
   const { navigate } = useRouter();
   const [isIntroducing, setIntroducing] = useState(false);

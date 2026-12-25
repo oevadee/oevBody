@@ -4,9 +4,9 @@ import { useEffect, useState } from 'react';
 import { accountCalls, LIVE_KEY, LIVE_URL } from '@/features/account/calls';
 import { keepSession } from '@/features/account/keep-session';
 
-/** The live database, or a local one for development. */
-const URL = import.meta.env.VITE_SUPABASE_URL || LIVE_URL;
-const KEY = import.meta.env.VITE_SUPABASE_KEY || LIVE_KEY;
+/** The live database, or a local one for development. Written out in full: Next.js replaces each name while it builds. */
+const URL = process.env.NEXT_PUBLIC_SUPABASE_URL || LIVE_URL;
+const KEY = process.env.NEXT_PUBLIC_SUPABASE_KEY || LIVE_KEY;
 
 export const supabase = createClient<any, 'body'>(URL, KEY, {
   db: { schema: 'body' },

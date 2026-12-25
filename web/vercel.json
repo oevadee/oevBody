@@ -1,9 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "vite",
+  "framework": "nextjs",
   "installCommand": "npx --yes pnpm@11.29.1 install --frozen-lockfile --filter oevbody-web...",
   "buildCommand": "npx --yes pnpm@11.29.1 run build",
-  "outputDirectory": "dist",
+  "outputDirectory": ".next",
+  "regions": ["fra1"],
   "headers": [
     {
       "source": "/(.*)",
@@ -13,6 +14,5 @@
         { "key": "Referrer-Policy", "value": "no-referrer" }
       ]
     }
-  ],
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  ]
 }

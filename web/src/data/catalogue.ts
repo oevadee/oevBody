@@ -2,7 +2,7 @@ import { foldForSearch } from '@/features/food/fold';
 
 import type { Food } from './types';
 
-/** As `catalogue.ts` beside vite.config.ts writes it. */
+/** As `app/catalogue.json/route.ts` writes it. */
 type Packed = [
   key: string, name: string, brand: string, basis: 'g' | 'ml', kcal: number, protein: number, carbs: number, fat: number, flags: string,
   servings: [label: string, grams: number][],

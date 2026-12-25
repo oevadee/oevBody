@@ -1,3 +1,5 @@
+'use client';
+
 import { Button, Card, EmptyState, Page, Row, Rows, SearchField, Segmented } from 'oev-design-system/web';
 import { useMemo, useState } from 'react';
 
@@ -6,7 +8,7 @@ import { isMeal, MEAL_LABELS } from '@/features/diet/meals';
 import { matches } from '../data/catalogue';
 import { useData } from '../data/DataProvider';
 import type { Food } from '../data/types';
-import { useRouter } from '../router';
+import { useRouter } from '../ui/router';
 import { Icon } from '../ui/icons';
 import { NewFoodDialog } from '../ui/NewFoodDialog';
 
@@ -22,7 +24,7 @@ const describe = (f: Food) =>
     .filter(Boolean)
     .join(' · ');
 
-export function FoodsPage() {
+export function FoodsScreen() {
   const { ownFoods, search } = useData();
   const { query, navigate } = useRouter();
   const [text, setText] = useState('');
