@@ -1,10 +1,9 @@
 'use client';
 
+import { dayKey } from '@oevbody/core/date';
+import { streak } from '@oevbody/core/streak';
 import { Button, Card, Page, Profile, ProfileForm, Settings } from 'oev-design-system/web';
 import { useState } from 'react';
-
-import { dayKey } from '@/lib/date';
-import { streak } from '@/lib/streak';
 
 import { deleteAccount, otherApps, signOut } from '../account/client';
 import { usePerson } from '../account/person';

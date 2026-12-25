@@ -1,4 +1,6 @@
-import { asProfile, historyToText, INTRO_STEPS, parseCoachReply, parseIntroAnswer, planToText, profileLine } from '../coach';
+import { describe, expect, it } from 'vitest';
+
+import { asProfile, historyToText, INTRO_STEPS, parseCoachReply, parseIntroAnswer, planToText, profileLine } from './coach';
 
 describe('historyToText', () => {
   it('groups sets by exercise, one line per workout', () => {

@@ -26,31 +26,31 @@ pnpm install
 pnpm ios:device         # builds a release build and installs it on the connected iPhone
 ```
 
-The first time, Xcode needs a signing team: open `ios/oevbody.xcworkspace`, select the `oevbody` target → Signing & Capabilities → Team → your Apple ID.
+The first time, Xcode needs a signing team: open `apps/mobile/ios/oevbody.xcworkspace`, select the `oevbody` target → Signing & Capabilities → Team → your Apple ID.
 On the iPhone, trust the developer profile under Settings → General → VPN & Device Management.
 With a free Apple ID the install expires after 7 days; just run `pnpm ios:device` again.
 
-After changing `app.json` (app icon, splash, name, plugins), run `pnpm ios:release` instead.
-`ios:device` reuses the existing `ios/` folder, so those changes don't show up otherwise.
-The rebuild recreates `ios/`, so set the signing team in Xcode again (step above).
+After changing `apps/mobile/app.json` (app icon, splash, name, plugins), run `pnpm ios:release` instead.
+`ios:device` reuses the existing `apps/mobile/ios/` folder, so those changes don't show up otherwise.
+The rebuild recreates it, so set the signing team in Xcode again (step above).
 If the old icon still shows on the phone, delete the app from the home screen and run it once more.
 
 For day-to-day development: `pnpm ios` (simulator or device dev build), then `pnpm start`.
 
 ## Web app
 
-`web/` holds the web app: `pnpm web` starts it on http://localhost:5175. It shares the rules for macros, plans and dates with the iPhone app. 
+`apps/web/` holds the web app: `pnpm web` starts it on http://localhost:5175. It shares the rules for macros, plans and dates with the iPhone app, in `packages/core/`.
 Everything in it belongs to the oev account and is kept in the schema `body` of [oevDB](https://github.com/oevadee/oevDB): a change shows at once, is then sent, and is taken back when that fails. The iPhone app syncs with the same tables once you sign in.
 
 ## Sync
 
-The iPhone app works on its own database and without a connection. Signed in, `src/features/sync` compares that database with how it looked before, sends what changed, and takes over what changed on the web: when the app opens, and a second after each change. The newest change of a row wins. The first time, when the phone and the account have different weekly plans, the app asks which one to keep. Weight and your onboarding stay on the phone.
+The iPhone app works on its own database and without a connection. Signed in, `apps/mobile/src/features/sync` compares that database with how it looked before, sends what changed, and takes over what changed on the web: when the app opens, and a second after each change. The newest change of a row wins. The first time, when the phone and the account have different weekly plans, the app asks which one to keep. Weight and your onboarding stay on the phone.
 
-Without settings it talks to the live oevDB. For a local one (`pnpm db:start` in oevDB), copy `web/.env.example` to `web/.env.local` and fill in the key.
+Without settings it talks to the live oevDB. For a local one (`pnpm db:start` in oevDB), copy `apps/web/.env.example` to `apps/web/.env.local` and fill in the key.
 
-The food search uses `assets/db/foods.db` too: `web/src/app/catalogue.json/route.ts` turns it into one file that the browser loads. Vercel builds the site with `web` as its root directory, see `web/vercel.json`.
+The food search uses `apps/mobile/assets/db/foods.db` too: `apps/web/src/app/catalogue.json/route.ts` turns it into one file that the browser loads. Vercel builds the site with `apps/web` as its root directory, see `apps/web/vercel.json`.
 
-`pnpm test:web` opens the website in a browser and tests it, without a database. It needs Chromium once: `pnpm --filter oevbody-web exec playwright install chromium`.
+`pnpm test:web` opens the website in a browser and tests it, without a database. It needs Chromium once: `pnpm --filter @oevbody/web exec playwright install chromium`.
 
 ## Food catalogue
 
@@ -61,7 +61,7 @@ pnpm foods:build --off tools/food-import/data/en.openfoodfacts.org.products.csv.
 
 The build keeps products whose `countries_tags` include Poland and that have a valid barcode plus kcal, protein, carbs and fat.
 It normalises everything to per 100 g / 100 ml, drops impossible values, flags labels whose kcal disagree with 4P + 4C + 9F by more than 20%,
-and keeps one record per barcode. It writes `assets/db/foods.db` and bumps `src/db/foods/version.ts`, so the app copies the new file on next launch.
+and keeps one record per barcode. It writes `apps/mobile/assets/db/foods.db` and bumps `apps/mobile/src/db/foods/version.ts`, so the app copies the new file on next launch.
 
 Open Food Facts data is © Open Food Facts contributors, under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
 The web app credits Open Food Facts on its Foods page, and the derived food table is in this repository.
@@ -74,7 +74,7 @@ The coach and photo logging need an account: sign in on the first start, on your
 
 One-time setup: put the database and the functions online as [oevDB](https://github.com/oevadee/oevDB) says, with an Anthropic API key from platform.claude.com (Settings → API keys) as the secret `ANTHROPIC_API_KEY`. A plan costs well under a cent with Haiku.
 
-A build talks to the live oevDB without any setup. For another database, put its values in `.env.local` in the repo root (git-ignored) and rebuild, as they are baked in. Never put a secret key there:
+A build talks to the live oevDB without any setup. For another database, put its values in `apps/mobile/.env.local` (git-ignored) and rebuild, as they are baked in. Never put a secret key there:
 
 ```
 EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
@@ -93,13 +93,13 @@ On a workout, any squat exercise (e.g. "Back squat", "Przysiady") shows **Count 
 
 - Each rep is counted out loud, followed by the main thing to fix: "Go deeper" (hip not down to about knee height), "Keep your chest up" (torso leans past 55°), or "Push your knees out" (knees cave in, front view only).
 - **Log N reps** adds the set to the workout with the weight you type.
-- Native code lives in `modules/pose-camera` (local Expo module); rep and cue logic is in `src/features/form-check/squat.ts`. Rebuild the app (`pnpm ios:release`) after pulling this.
+- Native code lives in `apps/mobile/modules/pose-camera` (local Expo module); rep and cue logic is in `apps/mobile/src/features/form-check/squat.ts`. Rebuild the app (`pnpm ios:release`) after pulling this.
 
 ## Themes and appearance
 
 The button at the top right of every tab opens your **profile**: picture, name, username and three numbers, the same picture and name as in oevFits and oevPets. **Settings** is one step further: **Dark / Light / System** and seven color themes (Ultraviolet, Hot Pink, Electric Lime, Cyber Aqua, Tangerine, Cobalt, Sunshine). The default is Ultraviolet, dark. Signed in, the choice goes to your account and applies in oevFits and oevPets too, and theirs applies here. Signed out, it stays on the phone. The app icon follows the theme; iOS shows its own alert when it changes.
 
-The themes, text sizes, spacing and shared components come from [oevDesignSystem](https://github.com/oevadee/oevDesignSystem), the same ones oevFits uses. Its `GUIDE.md` says which color and component to use when. The app icons are in `assets/icons`: a light and a dark one for each theme, and one that iOS tints.
+The themes, text sizes, spacing and shared components come from [oevDesignSystem](https://github.com/oevadee/oevDesignSystem), the same ones oevFits uses. Its `GUIDE.md` says which color and component to use when. The app icons are in `apps/mobile/assets/icons`: a light and a dark one for each theme, and one that iOS tints.
 
 ## Scripts
 
@@ -107,9 +107,9 @@ The themes, text sizes, spacing and shared components come from [oevDesignSystem
 | --- | --- |
 | `pnpm typecheck` | TypeScript |
 | `pnpm lint` | ESLint (Expo rules), the website included |
-| `pnpm test` | Jest (app logic) + Node test runner (food import) |
+| `pnpm test` | Jest (iPhone app), Vitest (website and shared rules) and Node test runner (food import) |
 | `pnpm check` | All three above (what the pre-push hook runs) |
-| `pnpm db:generate` | New Drizzle migration after editing `src/db/user/schema.ts` |
+| `pnpm db:generate` | New Drizzle migration after editing `apps/mobile/src/db/user/schema.ts` |
 
 ## Git hooks and commit messages
 
@@ -125,9 +125,11 @@ Skip them in an emergency with `git commit --no-verify`. CI runs the same checks
 ## Layout
 
 ```
-src/app/            screens (Expo Router)
-src/db/user/        Drizzle schema + client for user.db; migrations in drizzle/
-src/db/foods/       opens the bundled foods.db
-src/features/food/  search, macro maths, text folding
+apps/mobile/        the iPhone app (Expo)
+  src/app/          screens (Expo Router)
+  src/db/user/      Drizzle schema + client for user.db; migrations in drizzle/
+  src/db/foods/     opens the bundled foods.db
+apps/web/           the website (Next.js)
+packages/core/      rules and calls that both share: macros, plans, dates, account
 tools/food-import/  Open Food Facts → foods.db pipeline (runs on Node, not in the app)
 ```

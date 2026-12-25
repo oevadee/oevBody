@@ -1,3 +1,4 @@
+import { parseSet } from '@oevbody/core/training/plan';
 import * as ImagePicker from 'expo-image-picker';
 import { useKeepAwake } from 'expo-keep-awake';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
@@ -11,7 +12,6 @@ import { Label } from '@/components/label';
 import { Tap } from '@/components/tap';
 import { figures } from '@/constants/figures';
 import { FAULT_CUES, INITIAL_SQUAT, repCue, stepSquat, type SquatState } from '@/features/form-check/squat';
-import { parseSet } from '@/features/training/plan';
 import { logSet } from '@/features/training/repo';
 import { alertFailed } from '@/lib/alert-failed';
 import { PoseCameraView, type PoseEventPayload } from '../../modules/pose-camera';

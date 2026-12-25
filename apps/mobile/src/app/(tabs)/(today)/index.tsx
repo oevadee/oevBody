@@ -1,3 +1,6 @@
+import { addDays, dayKey, isDayKey, parseDayKey } from '@oevbody/core/date';
+import { groupByMeal, MEAL_ICONS, MEAL_LABELS, mealSummary, type Meal } from '@oevbody/core/diet/meals';
+import { sumMacros } from '@oevbody/core/food/macros';
 import { eq } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -10,9 +13,6 @@ import { DayTotals } from '@/components/day-totals';
 import { Tap } from '@/components/tap';
 import { userDb } from '@/db/user/client';
 import { mealLog } from '@/db/user/schema';
-import { groupByMeal, MEAL_ICONS, MEAL_LABELS, mealSummary, type Meal } from '@/features/diet/meals';
-import { sumMacros } from '@/features/food/macros';
-import { addDays, dayKey, isDayKey, parseDayKey } from '@/lib/date';
 
 type Entry = typeof mealLog.$inferSelect;
 

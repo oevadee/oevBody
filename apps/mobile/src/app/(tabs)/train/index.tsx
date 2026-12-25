@@ -1,3 +1,5 @@
+import { dayKey, dayLabel } from '@oevbody/core/date';
+import { formatTarget, WEEKDAYS, weekdayName, weekdayOf } from '@oevbody/core/training/plan';
 import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { router, Stack } from 'expo-router';
@@ -16,10 +18,8 @@ import { userDb } from '@/db/user/client';
 import { planDay, planExercise, setLog, workoutSession } from '@/db/user/schema';
 import { useCoachProfile } from '@/features/coach/repo';
 import { supportsFormCheck } from '@/features/form-check/exercises';
-import { formatTarget, WEEKDAYS, weekdayName, weekdayOf } from '@/features/training/plan';
 import { startWorkout } from '@/features/training/repo';
 import { alertFailed } from '@/lib/alert-failed';
-import { dayKey, dayLabel } from '@/lib/date';
 
 export default function TrainScreen() {
   const [attempt, setAttempt] = useState(0);

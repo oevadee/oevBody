@@ -1,10 +1,10 @@
+import { dayKey } from '@oevbody/core/date';
+import { weekdayOf, type LoggedSet, type PlanDayDraft, type PlannedExercise } from '@oevbody/core/training/plan';
 import { and, asc, desc, eq, isNotNull, sql } from 'drizzle-orm';
 
 import { userDb } from '@/db/user/client';
 import { planDay, planExercise, setLog, workoutSession } from '@/db/user/schema';
-import { dayKey } from '@/lib/date';
 
-import { weekdayOf, type LoggedSet, type PlanDayDraft, type PlannedExercise } from './plan';
 
 export type PlanDayRow = typeof planDay.$inferSelect;
 export type SetRow = typeof setLog.$inferSelect;

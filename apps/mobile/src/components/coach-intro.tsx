@@ -1,3 +1,4 @@
+import { INTRO_STEPS, parseIntroAnswer, type CoachProfile, type CoachReply } from '@oevbody/core/coach/coach';
 import { Button, Loading, Chip, radius, spacing, Text, useTheme } from 'oev-design-system/native';
 import { useRef, useState } from 'react';
 import {
@@ -15,7 +16,6 @@ import { Input } from '@/components/input';
 import { CoachPlanPreview } from '@/components/coach-plan-preview';
 import { SignInHint } from '@/components/sign-in-hint';
 import { BottomTabInset } from '@/constants/layout';
-import { INTRO_STEPS, parseIntroAnswer, type CoachProfile, type CoachReply } from '@/features/coach/coach';
 import { askCoach } from '@/features/coach/client';
 import { chatPadding } from '@/features/coach/chat-layout';
 import { acceptCoachPlan, buildCoachRequest } from '@/features/coach/repo';

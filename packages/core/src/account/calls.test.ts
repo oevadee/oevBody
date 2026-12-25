@@ -1,12 +1,14 @@
-import { accountCalls } from '../calls';
+import { beforeEach, expect, it, vi } from 'vitest';
 
-const mockRpc = jest.fn();
-const upload = jest.fn();
-const remove = jest.fn(async (_paths: string[]) => ({ error: null }));
-const auth = { signInWithPassword: jest.fn() };
+import { accountCalls } from './calls';
+
+const mockRpc = vi.fn();
+const upload = vi.fn();
+const remove = vi.fn(async (_paths: string[]) => ({ error: null }));
+const auth = { signInWithPassword: vi.fn() };
 const calls = accountCalls({ rpc: mockRpc, auth, storage: { from: () => ({ upload, remove }) } } as never, 'https://db.example');
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => vi.clearAllMocks());
 
 it('tells a wrong password from no connection and a server in trouble', async () => {
   const answer = async (error: object) => {

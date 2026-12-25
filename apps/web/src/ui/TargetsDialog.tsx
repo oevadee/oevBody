@@ -1,8 +1,7 @@
+import { dayKey } from '@oevbody/core/date';
+import { kcalFromMacros, parseTargetForm, targetToForm, type MacroKey } from '@oevbody/core/targets/targets';
 import { Button, TextField } from 'oev-design-system/web';
 import { useState, type FormEvent } from 'react';
-
-import { kcalFromMacros, parseTargetForm, targetToForm, type MacroKey } from '@/features/targets/targets';
-import { dayKey } from '@/lib/date';
 
 import { useData } from '../data/DataProvider';
 

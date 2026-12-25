@@ -1,5 +1,8 @@
-import { EMPTY_FORM, validateCustomFood } from '../custom-food';
-import { parseFoodKey } from '../food-ref';
+import { describe, expect, it } from 'vitest';
+
+import { EMPTY_FORM, validateCustomFood } from './custom-food';
+import { parseFoodKey } from './food-ref';
+import { kcalFromMacrosHint } from './kcal-hint';
 
 const filled = { ...EMPTY_FORM, name: ' Owsianka babci ', kcal: '380', proteinG: '12,5', carbsG: '60', fatG: '7' };
 
@@ -41,8 +44,6 @@ describe('parseFoodKey', () => {
 });
 
 describe('kcalFromMacrosHint', () => {
-  const { kcalFromMacrosHint } = require('../kcal-hint') as typeof import('../kcal-hint');
-
   it('stays quiet when calories match or fields are missing', () => {
     expect(kcalFromMacrosHint({ kcal: '380', proteinG: '12.5', carbsG: '60', fatG: '7' })).toBeNull();
     expect(kcalFromMacrosHint({ kcal: '380', proteinG: '', carbsG: '60', fatG: '7' })).toBeNull();

@@ -1,4 +1,4 @@
-import type { Macros } from '@/features/food/macros';
+import type { Macros } from '@oevbody/core/food/macros';
 
 const number = (n: number) => n.toLocaleString('en-US');
 

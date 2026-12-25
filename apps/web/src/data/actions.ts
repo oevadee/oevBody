@@ -1,4 +1,4 @@
-import { weekdayOf } from '@/features/training/plan';
+import { weekdayOf } from '@oevbody/core/training/plan';
 
 import { columnsOf } from './derive';
 import type { Change, Store } from './store';

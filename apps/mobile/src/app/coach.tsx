@@ -1,3 +1,4 @@
+import { profileLine, type CoachReply } from '@oevbody/core/coach/coach';
 import { router } from 'expo-router';
 import { Button, Card, ErrorText, Loading, Screen, spacing, Text } from 'oev-design-system/native';
 import { useState } from 'react';
@@ -6,7 +7,6 @@ import { Alert, StyleSheet } from 'react-native';
 import { Input } from '@/components/input';
 import { CoachPlanPreview } from '@/components/coach-plan-preview';
 import { SignInHint } from '@/components/sign-in-hint';
-import { profileLine, type CoachReply } from '@/features/coach/coach';
 import { askCoach } from '@/features/coach/client';
 import { acceptCoachPlan, buildCoachRequest, resetCoachProfile, useCoachProfile } from '@/features/coach/repo';
 import { alertFailed } from '@/lib/alert-failed';

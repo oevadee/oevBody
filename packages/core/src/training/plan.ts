@@ -1,5 +1,5 @@
 /** Pure helpers for the weekly training plan and set logging (no DB access, so they're unit tested). */
-import { parseDayKey } from '@/lib/date';
+import { parseDayKey } from '../date';
 
 export const WEEKDAYS = [
   { weekday: 1, short: 'Mon', long: 'Monday' },

@@ -1,3 +1,5 @@
+import type { Macros } from '@oevbody/core/food/macros';
+import { kcalFromMacros, parseTargetForm, targetToForm, type MacroKey, type TargetForm } from '@oevbody/core/targets/targets';
 import { router } from 'expo-router';
 import { Button, Screen, spacing, Text } from 'oev-design-system/native';
 import { useConfirmDiscard } from 'oev-design-system/navigation';
@@ -6,8 +8,6 @@ import { StyleSheet } from 'react-native';
 
 import { Input } from '@/components/input';
 import { saveDailyTarget, useDailyTarget } from '@/features/targets/store';
-import { kcalFromMacros, parseTargetForm, targetToForm, type MacroKey, type TargetForm } from '@/features/targets/targets';
-import type { Macros } from '@/features/food/macros';
 import { alertFailed } from '@/lib/alert-failed';
 
 const FIELDS: { key: MacroKey; label: string; unit: string }[] = [

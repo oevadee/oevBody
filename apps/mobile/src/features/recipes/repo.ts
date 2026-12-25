@@ -1,9 +1,9 @@
+import { validateRecipe, type RecipeDraft } from '@oevbody/core/recipes/draft';
 import { asc, eq } from 'drizzle-orm';
 
 import { userDb } from '@/db/user/client';
 import { recipe, recipeItem } from '@/db/user/schema';
 
-import { validateRecipe, type RecipeDraft } from './draft';
 
 export type RecipeRow = typeof recipe.$inferSelect;
 export type RecipeItemRow = typeof recipeItem.$inferSelect;

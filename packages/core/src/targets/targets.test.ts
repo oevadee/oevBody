@@ -1,4 +1,6 @@
-import { kcalFromMacros, parseTargetForm, progressAgainst, targetToForm } from '../targets';
+import { describe, expect, it } from 'vitest';
+
+import { kcalFromMacros, parseTargetForm, progressAgainst, targetToForm } from './targets';
 
 const target = { kcal: 2400, proteinG: 160, carbsG: 260, fatG: 80 };
 

@@ -1,11 +1,10 @@
 'use client';
 
+import { dayKey, dayLabel } from '@oevbody/core/date';
+import { formatTarget, volumeKg, WEEKDAYS, weekdayName, weekdayOf } from '@oevbody/core/training/plan';
 import Link from 'next/link';
 import { Button, Card, EmptyState, Page, Row, Rows } from 'oev-design-system/web';
 import { useState } from 'react';
-
-import { formatTarget, volumeKg, WEEKDAYS, weekdayName, weekdayOf } from '@/features/training/plan';
-import { dayKey, dayLabel } from '@/lib/date';
 
 import { useData } from '../data/DataProvider';
 import { useRouter } from '../ui/router';

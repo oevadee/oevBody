@@ -1,8 +1,7 @@
+import { EMPTY_FORM, validateCustomFood, type CustomFoodForm } from '@oevbody/core/diet/custom-food';
+import { kcalFromMacrosHint } from '@oevbody/core/diet/kcal-hint';
 import { Button, Segmented, TextField } from 'oev-design-system/web';
 import { useState, type FormEvent } from 'react';
-
-import { EMPTY_FORM, validateCustomFood, type CustomFoodForm } from '@/features/diet/custom-food';
-import { kcalFromMacrosHint } from '@/features/diet/kcal-hint';
 
 import { useData } from '../data/DataProvider';
 

@@ -1,9 +1,9 @@
+import { stampOf, TABLES, type AnyRow, type Table } from '@oevbody/core/sync/rows';
 import { readdirSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 
 import { noteChanges, PAGE, Refused, sync, type Cloud, type Plan, type SyncOptions } from '../engine';
 import type { Sql } from '../local';
-import { stampOf, TABLES, type AnyRow, type Table } from '../rows';
 
 /** Behaves as oevDB does: the newest version of a row wins, and each accepted one gets the next rev. */
 function fakeCloud() {

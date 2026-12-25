@@ -1,3 +1,7 @@
+import { dayKey, dayLabel, isDayKey } from '@oevbody/core/date';
+import { parseFoodKey } from '@oevbody/core/diet/food-ref';
+import { defaultMeal, isMeal, MEAL_LABELS, type Meal } from '@oevbody/core/diet/meals';
+import { macrosForAmount } from '@oevbody/core/food/macros';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { Button, Card, Chip, EmptyState, Loading, Screen, spacing, Text } from 'oev-design-system/native';
@@ -8,13 +12,9 @@ import { Field } from '@/components/field';
 import { Input } from '@/components/input';
 import { MacroRow } from '@/components/macro-row';
 import { MealPicker } from '@/components/meal-picker';
-import { parseFoodKey } from '@/features/diet/food-ref';
 import { resolveFood, type LoggableFood } from '@/features/diet/foods';
-import { defaultMeal, isMeal, MEAL_LABELS, type Meal } from '@/features/diet/meals';
 import { deleteCustomFood, logFood } from '@/features/diet/repo';
-import { macrosForAmount } from '@/features/food/macros';
 import { alertFailed } from '@/lib/alert-failed';
-import { dayKey, dayLabel, isDayKey } from '@/lib/date';
 
 /**
  * The food page: per-100 values, an amount, a meal and an Add button.

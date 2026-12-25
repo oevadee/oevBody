@@ -13,8 +13,8 @@ Expo ships breaking changes every SDK release. APIs you remember are likely rena
 This project uses **pnpm** (`pnpm-lock.yaml`, hoisted `node_modules`). Use `pnpm` for scripts and `pnpm exec`/`pnpm dlx` instead of `npx`; never commit a `package-lock.json`.
 
 ```bash
-pnpm expo install <package> # ALWAYS use instead of pnpm add — resolves SDK-compatible versions
-pnpm expo start             # start the dev server
+pnpm expo install <package> # in apps/mobile. ALWAYS use instead of pnpm add — resolves SDK-compatible versions
+pnpm start                  # start the dev server
 pnpm lint                   # lint
 pnpm typecheck              # typecheck
 pnpm dlx expo-doctor        # diagnose dependency and config issues
@@ -25,7 +25,7 @@ Run lint and typecheck before declaring any task done.
 
 ## Navigation & Routing
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
+- Use **Expo Router** for all navigation. In `apps/mobile`, routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
 - Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
 - Docs: https://docs.expo.dev/router/introduction.md
 
@@ -44,14 +44,15 @@ Docs: https://docs.expo.dev/eas/index.md
 
 - The design comes from [oevDesignSystem](https://github.com/oevadee/oevDesignSystem), shared with oevFits. Read `node_modules/oev-design-system/GUIDE.md` before any UI work. Change a shared component there, not here.
 - `src/components/` holds what only oevBody needs: `Input` (a text field with normal capitals and autocorrect), `Field` (a label above something else than a text field), `Label` (a small bold line), `Tap` (a pressable that fades) and `TabStack` (the header of every tab, with the profile). Cards, rows, search, loading, long forms and modals come from the design system. Sizes the shared scale lacks are named in `src/constants/figures.ts`; don't add others in a screen.
-- `src/` is the iPhone app (iOS 27+). Don't add Android or web code paths there.
-- `web/` is the web app: Next.js (App Router), with `oev-design-system/web`. It imports only plain TypeScript from `src/` through `@/`, never React Native, Expo or the phone's database. The session is only in the browser, so a page is a small file in `web/src/app/` that shows a client component from `web/src/screens/`.
+- `apps/mobile/` is the iPhone app (iOS 27+). Don't add Android or web code paths there. Paths below that start with `src/` are in it.
+- `apps/web/` is the web app: Next.js (App Router), with `oev-design-system/web`. The session is only in the browser, so a page is a small file in `apps/web/src/app/` that shows a client component from `apps/web/src/screens/`.
+- `packages/core/` holds the rules and calls that both apps share, imported as `@oevbody/core/<file>`. It never imports React, React Native, Expo or the phone's database.
 - Next.js changes often: check `node_modules/next/dist/docs/` before using an API from memory.
 - `src/app/(tabs)/` holds only the first screen of each tab. Everything that opens from one lives beside `(tabs)`, over the tab bar, as in oevFits.
-- What the iPhone and the web ask of the account is in `src/features/account/calls.ts`, once for both. Name, username and picture are shared by every oev app.
+- What the iPhone and the web ask of the account is in `packages/core/src/account/calls.ts`, once for both. Name, username and picture are shared by every oev app.
 - Two databases: `foods.db` (read-only catalogue built by `tools/food-import`, bundled as an asset) and `user.db` (Drizzle, `src/db/user/schema.ts`). Never write user data into `foods.db`.
-- Accounts and server functions belong to [oevDB](https://github.com/oevadee/oevDB), shared with Adi's other apps. Change them there. Food and training on the web are saved in the account. On the iPhone they are in `user.db`, and `src/features/sync` keeps that and the account the same. Screens only read and write `user.db`. After adding a column or table that should sync, change `sync/rows.ts` and `sync/local.ts` too, and oevDB first. A `DELETE` on a whole table needs a `WHERE`, or no listener hears of it.
-- After changing `src/db/user/schema.ts`, run `pnpm db:generate` and commit the new files in `drizzle/`.
+- Accounts and server functions belong to [oevDB](https://github.com/oevadee/oevDB), shared with Adi's other apps. Change them there. Food and training on the web are saved in the account. On the iPhone they are in `user.db`, and `src/features/sync` keeps that and the account the same. Screens only read and write `user.db`. After adding a column or table that should sync, change `packages/core/src/sync/rows.ts` and `src/features/sync/local.ts` too, and oevDB first. A `DELETE` on a whole table needs a `WHERE`, or no listener hears of it.
+- After changing `src/db/user/schema.ts`, run `pnpm db:generate` and commit the new files in `apps/mobile/drizzle/`.
 - Macros are always computed from catalogue values × amount; log rows store a snapshot.
 - Node 26 (`.nvmrc`). Expo SDK 58 pins React Native, React, Reanimated etc.; only bump those with an SDK upgrade. ESLint stays on 9 until eslint-plugin-react supports 10.
 

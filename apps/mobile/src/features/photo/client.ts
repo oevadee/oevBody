@@ -1,6 +1,7 @@
+import { parsePhotoEstimate, type PhotoEstimate } from '@oevbody/core/photo/estimate';
+
 import { callFunction } from '@/features/account/client';
 
-import { parsePhotoEstimate, type PhotoEstimate } from './estimate';
 
 /** Sends a JPEG (base64) to the `food-photo` server function, which asks Claude what's on the plate. */
 export async function estimateFromPhoto(imageBase64: string, note: string): Promise<PhotoEstimate> {

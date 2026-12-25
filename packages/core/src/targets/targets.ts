@@ -1,4 +1,4 @@
-import type { Macros } from '@/features/food/macros';
+import type { Macros } from '../food/macros';
 
 /** kcal per gram of each macro (Atwater factors). */
 export const KCAL_PER_G = { proteinG: 4, carbsG: 4, fatG: 9 } as const;

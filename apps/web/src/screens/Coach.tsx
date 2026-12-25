@@ -1,11 +1,10 @@
 'use client';
 
+import { parseCoachReply, profileLine, type CoachReply } from '@oevbody/core/coach/coach';
+import { dayKey } from '@oevbody/core/date';
+import { formatTarget, weekdayName } from '@oevbody/core/training/plan';
 import { Button, Card, Loading, Page, Row, Rows, TextArea } from 'oev-design-system/web';
 import { useState, type FormEvent } from 'react';
-
-import { parseCoachReply, profileLine, type CoachReply } from '@/features/coach/coach';
-import { formatTarget, weekdayName } from '@/features/training/plan';
-import { dayKey } from '@/lib/date';
 
 import { callFunction } from '../account/client';
 import { useData } from '../data/DataProvider';

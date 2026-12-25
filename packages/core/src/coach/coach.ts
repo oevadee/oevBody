@@ -3,7 +3,7 @@
  * The app sends a CoachRequest to the `coach` Supabase Edge Function, which asks Claude
  * and returns a CoachReply. The reply is validated here before it can replace the plan.
  */
-import { exerciseToForm, parsePlanDay, type LoggedSet, type PlanDayDraft, type PlannedExercise } from '@/features/training/plan';
+import { exerciseToForm, parsePlanDay, type LoggedSet, type PlanDayDraft, type PlannedExercise } from '../training/plan';
 
 export interface CoachProfile {
   /** Free text, e.g. "Build muscle, bench 100 kg by summer". */

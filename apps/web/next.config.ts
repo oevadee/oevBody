@@ -1,8 +1,8 @@
 import type { NextConfig } from 'next';
 
 const config: NextConfig = {
-  // It ships TypeScript source.
-  transpilePackages: ['oev-design-system'],
+  // They ship TypeScript source.
+  transpilePackages: ['oev-design-system', '@oevbody/core'],
   // AGENTS.md at the root is ours.
   agentRules: false,
 };

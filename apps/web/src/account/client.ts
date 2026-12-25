@@ -1,8 +1,8 @@
+import { accountCalls, LIVE_KEY, LIVE_URL } from '@oevbody/core/account/calls';
+import { keepSession } from '@oevbody/core/account/keep-session';
 import { createClient, type Session } from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
 
-import { accountCalls, LIVE_KEY, LIVE_URL } from '@/features/account/calls';
-import { keepSession } from '@/features/account/keep-session';
 
 /** The live database, or a local one for development. Written out in full: Next.js replaces each name while it builds. */
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL || LIVE_URL;

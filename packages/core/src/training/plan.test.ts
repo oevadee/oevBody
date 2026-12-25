@@ -1,4 +1,6 @@
-import { formatSet, formatTarget, nextSetPrefill, parsePlanDay, parseSet, volumeKg, weekdayOf } from '../plan';
+import { describe, expect, it } from 'vitest';
+
+import { formatSet, formatTarget, nextSetPrefill, parsePlanDay, parseSet, volumeKg, weekdayOf } from './plan';
 
 describe('weekdayOf', () => {
   it('maps to 1 = Monday … 7 = Sunday', () => {

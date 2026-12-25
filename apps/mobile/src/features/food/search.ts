@@ -1,7 +1,7 @@
+import { foldForSearch } from '@oevbody/core/food/fold';
+import type { Macros } from '@oevbody/core/food/macros';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { foldForSearch } from './fold';
-import type { Macros } from './macros';
 
 export interface CatalogFood extends Macros {
   id: number;

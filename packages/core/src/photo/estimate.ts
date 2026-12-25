@@ -4,7 +4,7 @@
  * foods, an estimated amount for each and macros per 100 g / ml. Adi checks and edits the
  * amounts before anything is logged; macros are recomputed from per-100 values × amount.
  */
-import { macrosForAmount, type Macros } from '@/features/food/macros';
+import { macrosForAmount, type Macros } from '../food/macros';
 
 export interface PhotoItem {
   name: string;

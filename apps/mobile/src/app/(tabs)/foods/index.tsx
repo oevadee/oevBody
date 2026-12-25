@@ -1,12 +1,12 @@
+import { parseFoodKey } from '@oevbody/core/diet/food-ref';
+import { MEAL_LABELS, isMeal } from '@oevbody/core/diet/meals';
 import { router, useFocusEffect, useLocalSearchParams, type Href } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { Button, EmptyState, Loading, Row, RowPlace, Screen, SearchField, spacing, Text } from 'oev-design-system/native';
 import { useCallback, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 
-import { parseFoodKey } from '@/features/diet/food-ref';
 import { searchLoggable, type FoodHit } from '@/features/diet/foods';
-import { MEAL_LABELS, isMeal } from '@/features/diet/meals';
 
 /** Where a hit opens. Recipes have their own detail screen; everything else the food page. */
 function hrefFor(hit: FoodHit, params: { meal?: string; date?: string }): Href {

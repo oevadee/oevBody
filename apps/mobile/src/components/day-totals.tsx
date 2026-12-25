@@ -1,3 +1,5 @@
+import type { Macros } from '@oevbody/core/food/macros';
+import { progressAgainst, type MacroKey } from '@oevbody/core/targets/targets';
 import { router } from 'expo-router';
 import { Card, radius, spacing, Text, useTheme } from 'oev-design-system/native';
 import { StyleSheet, View } from 'react-native';
@@ -5,9 +7,7 @@ import { StyleSheet, View } from 'react-native';
 import { Label } from '@/components/label';
 import { ProgressRing } from '@/components/progress-ring';
 import { figures } from '@/constants/figures';
-import type { Macros } from '@/features/food/macros';
 import { useDailyTarget } from '@/features/targets/store';
-import { progressAgainst, type MacroKey } from '@/features/targets/targets';
 
 const MACROS: { key: Exclude<MacroKey, 'kcal'>; label: string }[] = [
   { key: 'proteinG', label: 'Protein' },

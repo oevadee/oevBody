@@ -1,5 +1,5 @@
-import { foldForSearch } from '@/features/food/fold';
-import { ZERO_MACROS, type Macros } from '@/features/food/macros';
+import { foldForSearch } from '../food/fold';
+import { ZERO_MACROS, type Macros } from '../food/macros';
 
 /** One ingredient with its per-100 values resolved (null when the food is gone from the catalogue). */
 export interface ResolvedIngredient {

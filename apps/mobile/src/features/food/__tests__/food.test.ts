@@ -1,7 +1,7 @@
-import { dayKey } from '@/lib/date';
+import { dayKey } from '@oevbody/core/date';
+import { foldForSearch } from '@oevbody/core/food/fold';
+import { macrosForAmount, sumMacros, ZERO_MACROS } from '@oevbody/core/food/macros';
 
-import { foldForSearch } from '../fold';
-import { macrosForAmount, sumMacros, ZERO_MACROS } from '../macros';
 import { buildFtsQuery } from '../search';
 
 const oats = { kcal: 372, proteinG: 13.5, carbsG: 58.7, fatG: 7 };

@@ -1,4 +1,6 @@
-import { draftMacros, draftsToLog, parsePhotoEstimate, toDrafts } from '../estimate';
+import { describe, expect, it } from 'vitest';
+
+import { draftMacros, draftsToLog, parsePhotoEstimate, toDrafts } from './estimate';
 
 const reply = {
   note: 'Oil is hard to see.',

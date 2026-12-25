@@ -1,4 +1,4 @@
-import type { Macros } from '@/features/food/macros';
+import type { Macros } from '../food/macros';
 
 import type { RecipeDraft } from './draft';
 import { ingredientGrams, recipeTotals, type RecipeTotals, type ResolvedIngredient } from './macros';

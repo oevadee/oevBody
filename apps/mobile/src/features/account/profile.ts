@@ -1,9 +1,9 @@
+import { asProfile, type Profile } from '@oevbody/core/account/calls';
 import Storage from 'expo-sqlite/kv-store';
 import type { Person } from 'oev-design-system/tokens';
 import { useEffect, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 
-import { asProfile, type Profile } from './calls';
 import { getAccount, loadProfile, pictureUrl, saveProfile, useAccount } from './client';
 
 const KEY = 'account-profile';

@@ -1,3 +1,4 @@
+import { parseTargetForm, targetToForm, type MacroKey, type TargetForm } from '@oevbody/core/targets/targets';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { SymbolView, type SFSymbol } from 'expo-symbols';
@@ -18,7 +19,6 @@ import {
 import { Label } from '@/components/label';
 import { markOnboardingSeen } from '@/features/onboarding/store';
 import { saveDailyTarget, useDailyTarget } from '@/features/targets/store';
-import { parseTargetForm, targetToForm, type MacroKey, type TargetForm } from '@/features/targets/targets';
 import { alertFailed } from '@/lib/alert-failed';
 
 const PAGES = [

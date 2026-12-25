@@ -1,8 +1,8 @@
+import type { AnyRow } from '@oevbody/core/sync/rows';
 import { expect, test } from 'vitest';
 
 import { makeCatalogue } from './catalogue';
 import { coachRequest, deriveData } from './derive';
-import type { AnyRow } from '@/features/sync/rows';
 import { createStore, type Change } from './store';
 
 const catalogue = makeCatalogue([['off:1', 'Oats', '', 'g', 400, 10, 60, 8, '', []]]);

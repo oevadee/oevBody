@@ -1,10 +1,10 @@
+import { dayKey } from '@oevbody/core/date';
+import { streak } from '@oevbody/core/streak';
 import { count, isNotNull } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 
 import { userDb } from '@/db/user/client';
 import { mealLog, workoutSession } from '@/db/user/schema';
-import { dayKey } from '@/lib/date';
-import { streak } from '@/lib/streak';
 
 /** The three numbers on the profile. The web has the same. */
 export function useProfileStats() {

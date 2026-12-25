@@ -1,8 +1,8 @@
 /** The food and training on this phone, read and written in the shape of the account. */
-import { asProfile } from '@/features/coach/coach';
-import { dayKey } from '@/lib/date';
+import { asProfile } from '@oevbody/core/coach/coach';
+import { dayKey } from '@oevbody/core/date';
+import type { Fields, Table } from '@oevbody/core/sync/rows';
 
-import type { Fields, Table } from './rows';
 
 /** user.db without waiting, so that nothing can change between reading and writing. */
 export type Sql = {

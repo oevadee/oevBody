@@ -1,7 +1,7 @@
+import type { AnyRow } from '@oevbody/core/sync/rows';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { PAGE, Refused, type Cloud } from './engine';
-import type { AnyRow } from './rows';
 
 /** The schema `body` in oevDB. It fills in the person, and keeps the newest version of a row. */
 export function cloudOf(client: SupabaseClient<any, 'body'>, check: () => void): Cloud {

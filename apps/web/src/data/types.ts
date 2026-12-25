@@ -1,8 +1,8 @@
-import type { CoachProfile, CoachReply } from '@/features/coach/coach';
-import type { Meal } from '@/features/diet/meals';
-import type { Macros } from '@/features/food/macros';
-import type { RecipeDraft } from '@/features/recipes/draft';
-import type { LoggedSet, PlanDayDraft } from '@/features/training/plan';
+import type { CoachProfile, CoachReply } from '@oevbody/core/coach/coach';
+import type { Meal } from '@oevbody/core/diet/meals';
+import type { Macros } from '@oevbody/core/food/macros';
+import type { RecipeDraft } from '@oevbody/core/recipes/draft';
+import type { LoggedSet, PlanDayDraft } from '@oevbody/core/training/plan';
 
 /** Anything that can be logged. The keys are "off:590…" from the catalogue, "user:<id>" and "recipe:<id>". */
 export type Food = {

@@ -1,4 +1,4 @@
-import { stampOf, TABLES, type AnyRow, type Fields, type Row, type Table } from '@/features/sync/rows';
+import { stampOf, TABLES, type AnyRow, type Fields, type Row, type Table } from '@oevbody/core/sync/rows';
 
 /** The network half, so that tests need none. */
 export type Cloud = {

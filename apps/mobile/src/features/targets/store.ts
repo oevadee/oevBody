@@ -1,10 +1,10 @@
+import { dayKey } from '@oevbody/core/date';
+import type { Macros } from '@oevbody/core/food/macros';
 import { desc, lte } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 
-import type { Macros } from '@/features/food/macros';
 import { userDb } from '@/db/user/client';
 import { dailyTarget } from '@/db/user/schema';
-import { dayKey } from '@/lib/date';
 
 /**
  * The target in force on `day`: the latest row with effectiveFrom <= day.

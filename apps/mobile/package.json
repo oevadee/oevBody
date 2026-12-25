@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@expo/ui": "~58.2.0",
+    "@oevbody/core": "workspace:*",
     "@supabase/supabase-js": "^2.121.0",
     "drizzle-orm": "^0.45.4",
     "expo": "~58.1.4",

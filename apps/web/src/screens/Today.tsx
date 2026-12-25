@@ -1,12 +1,11 @@
 'use client';
 
+import { addDays, dayKey, dayLabel, isDayKey, parseDayKey } from '@oevbody/core/date';
+import { groupByMeal, MEAL_LABELS, mealSummary, MEALS, type Meal } from '@oevbody/core/diet/meals';
+import { sumMacros } from '@oevbody/core/food/macros';
+import { progressAgainst } from '@oevbody/core/targets/targets';
 import { Button, IconButton, Page, Row, Rows } from 'oev-design-system/web';
 import { useState } from 'react';
-
-import { groupByMeal, MEAL_LABELS, mealSummary, MEALS, type Meal } from '@/features/diet/meals';
-import { sumMacros } from '@/features/food/macros';
-import { progressAgainst } from '@/features/targets/targets';
-import { addDays, dayKey, dayLabel, isDayKey, parseDayKey } from '@/lib/date';
 
 import { useData } from '../data/DataProvider';
 import type { Entry } from '../data/types';

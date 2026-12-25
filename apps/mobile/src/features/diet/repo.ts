@@ -1,12 +1,13 @@
 /** Writes to user.db for the diet features. Reads mostly happen through useLiveQuery in screens. */
+import type { NewCustomFood } from '@oevbody/core/diet/custom-food';
+import type { Meal } from '@oevbody/core/diet/meals';
+import { macrosForAmount, type Macros } from '@oevbody/core/food/macros';
 import { eq } from 'drizzle-orm';
 
 import { userDb } from '@/db/user/client';
 import { customFood, mealLog } from '@/db/user/schema';
-import { macrosForAmount, type Macros } from '@/features/food/macros';
 
 import type { LoggableFood } from './foods';
-import type { Meal } from './meals';
 
 export async function logFood(food: LoggableFood, amount: number, meal: Meal, date: string) {
   const m = macrosForAmount(food.per100, amount);
@@ -28,12 +29,6 @@ export async function deleteLogEntry(id: number) {
 
 export async function moveLogEntry(id: number, meal: Meal) {
   await userDb.update(mealLog).set({ meal }).where(eq(mealLog.id, id));
-}
-
-export interface NewCustomFood extends Macros {
-  name: string;
-  brand: string | null;
-  basis: 'g' | 'ml';
 }
 
 export async function createCustomFood(f: NewCustomFood): Promise<number> {

@@ -1,9 +1,8 @@
 'use client';
 
+import { isMeal, MEAL_LABELS } from '@oevbody/core/diet/meals';
 import { Button, Card, EmptyState, Page, Row, Rows, SearchField, Segmented } from 'oev-design-system/web';
 import { useMemo, useState } from 'react';
-
-import { isMeal, MEAL_LABELS } from '@/features/diet/meals';
 
 import { matches } from '../data/catalogue';
 import { useData } from '../data/DataProvider';

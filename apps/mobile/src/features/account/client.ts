@@ -1,10 +1,10 @@
+import { accountCalls, LIVE_KEY, LIVE_URL } from '@oevbody/core/account/calls';
+import { keepSession } from '@oevbody/core/account/keep-session';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import * as SecureStore from 'expo-secure-store';
 import { useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 
-import { accountCalls, LIVE_KEY, LIVE_URL } from './calls';
-import { keepSession } from './keep-session';
 
 /** The live database, or another one for development. Food and training sync through it too (src/features/sync). */
 const URL = (process.env.EXPO_PUBLIC_SUPABASE_URL || LIVE_URL).replace(/\/+$/, '');

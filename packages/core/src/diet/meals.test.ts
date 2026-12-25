@@ -1,6 +1,8 @@
-import { addDays, dayLabel, isDayKey, parseDayKey } from '@/lib/date';
+import { describe, expect, it } from 'vitest';
 
-import { defaultMeal, groupByMeal, isMeal, mealSummary } from '../meals';
+import { addDays, dayLabel, isDayKey, parseDayKey } from '../date';
+
+import { defaultMeal, groupByMeal, isMeal, mealSummary } from './meals';
 
 describe('dates', () => {
   it('adds days across month and year ends', () => {

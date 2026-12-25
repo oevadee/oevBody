@@ -1,8 +1,8 @@
+import type { CoachReply } from '@oevbody/core/coach/coach';
+import { formatTarget, weekdayName } from '@oevbody/core/training/plan';
 import { Card, Row, Rows, Text } from 'oev-design-system/native';
 import { View } from 'react-native';
 
-import type { CoachReply } from '@/features/coach/coach';
-import { formatTarget, weekdayName } from '@/features/training/plan';
 
 /** The coach's proposed week, one card per training day. */
 export function CoachPlanPreview({ reply }: { reply: CoachReply }) {

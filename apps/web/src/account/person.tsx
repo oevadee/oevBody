@@ -1,7 +1,6 @@
+import type { Profile } from '@oevbody/core/account/calls';
 import type { Person, SaveProfileResult } from 'oev-design-system/tokens';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-
-import type { Profile } from '@/features/account/calls';
 
 import { loadProfile, pictureUrl, saveProfile } from './client';
 

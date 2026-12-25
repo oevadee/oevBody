@@ -1,7 +1,6 @@
+import { EMPTY_EXERCISE, exerciseToForm, parsePlanDay, weekdayName, type ExerciseForm } from '@oevbody/core/training/plan';
 import { Button, ConfirmDialog, IconButton, Rows, TextField } from 'oev-design-system/web';
 import { useState, type FormEvent } from 'react';
-
-import { EMPTY_EXERCISE, exerciseToForm, parsePlanDay, weekdayName, type ExerciseForm } from '@/features/training/plan';
 
 import { useData } from '../data/DataProvider';
 

@@ -1,12 +1,11 @@
 'use client';
 
+import { dayKey, isDayKey } from '@oevbody/core/date';
+import { defaultMeal, isMeal, MEAL_LABELS, MEALS, type Meal } from '@oevbody/core/diet/meals';
+import { macrosForAmount, sumMacros } from '@oevbody/core/food/macros';
+import { draftMacros, draftsToLog, parsePhotoEstimate, toDrafts, type PhotoItemDraft } from '@oevbody/core/photo/estimate';
 import { Button, Card, Loading, Page, Rows, Segmented, TextField } from 'oev-design-system/web';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-
-import { defaultMeal, isMeal, MEAL_LABELS, MEALS, type Meal } from '@/features/diet/meals';
-import { macrosForAmount, sumMacros } from '@/features/food/macros';
-import { draftMacros, draftsToLog, parsePhotoEstimate, toDrafts, type PhotoItemDraft } from '@/features/photo/estimate';
-import { dayKey, isDayKey } from '@/lib/date';
 
 import { callFunction } from '../account/client';
 import { useData } from '../data/DataProvider';

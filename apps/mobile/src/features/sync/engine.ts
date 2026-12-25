@@ -2,8 +2,9 @@
  * Keeps this phone and the account the same. The screens know nothing of it: they read and write user.db, and this
  * compares it with how it looked before (`sync_row`) to find what changed. For each row the newest version wins.
  */
+import { stampOf, TABLES, type AnyRow, type Fields, type Table } from '@oevbody/core/sync/rows';
+
 import { LOCAL, type LocalRow, type Sql } from './local';
-import { stampOf, TABLES, type AnyRow, type Fields, type Table } from './rows';
 
 /** The network half, so that tests need none. */
 export type Cloud = {

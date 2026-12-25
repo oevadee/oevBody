@@ -1,3 +1,13 @@
+import { dayLabel } from '@oevbody/core/date';
+import {
+  formatSet,
+  formatTarget,
+  nextSetPrefill,
+  parseSet,
+  volumeKg,
+  type LoggedSet,
+  type PlannedExercise,
+} from '@oevbody/core/training/plan';
 import { asc, eq } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
@@ -11,15 +21,6 @@ import { userDb } from '@/db/user/client';
 import { planDay, planExercise, setLog, workoutSession } from '@/db/user/schema';
 import { supportsFormCheck } from '@/features/form-check/exercises';
 import {
-  formatSet,
-  formatTarget,
-  nextSetPrefill,
-  parseSet,
-  volumeKg,
-  type LoggedSet,
-  type PlannedExercise,
-} from '@/features/training/plan';
-import {
   deleteSet,
   deleteWorkout,
   finishWorkout,
@@ -30,7 +31,6 @@ import {
   type SetRow,
 } from '@/features/training/repo';
 import { alertFailed } from '@/lib/alert-failed';
-import { dayLabel } from '@/lib/date';
 
 type LastTime = { date: string; sets: LoggedSet[] } | null;
 

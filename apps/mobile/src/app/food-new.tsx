@@ -1,3 +1,6 @@
+import { EMPTY_FORM, validateCustomFood, type CustomFoodForm, type FormErrors } from '@oevbody/core/diet/custom-food';
+import { customFoodKey } from '@oevbody/core/diet/food-ref';
+import { kcalFromMacrosHint } from '@oevbody/core/diet/kcal-hint';
 import { router } from 'expo-router';
 import { FooterScreen, Segmented, Text } from 'oev-design-system/native';
 import { useConfirmDiscard } from 'oev-design-system/navigation';
@@ -6,10 +9,7 @@ import type { KeyboardTypeOptions } from 'react-native';
 
 import { Field } from '@/components/field';
 import { Input } from '@/components/input';
-import { EMPTY_FORM, validateCustomFood, type CustomFoodForm, type FormErrors } from '@/features/diet/custom-food';
-import { customFoodKey } from '@/features/diet/food-ref';
 import { createCustomFood } from '@/features/diet/repo';
-import { kcalFromMacrosHint } from '@/features/diet/kcal-hint';
 import { alertFailed } from '@/lib/alert-failed';
 
 const BASES = [

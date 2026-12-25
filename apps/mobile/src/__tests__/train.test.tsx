@@ -1,11 +1,11 @@
+import { dayKey } from '@oevbody/core/date';
+import { weekdayOf } from '@oevbody/core/training/plan';
 import { screen, userEvent } from '@testing-library/react-native';
 import { paletteFor } from 'oev-design-system/native';
 import { StyleSheet } from 'react-native';
 
 import TrainScreen from '@/app/(tabs)/train/index';
 import type { FakeQuery } from '@/test/mocks';
-import { weekdayOf } from '@/features/training/plan';
-import { dayKey } from '@/lib/date';
 import { renderThemed as render } from '@/test/render';
 
 const mockRouter = { push: jest.fn() };
@@ -27,8 +27,8 @@ jest.mock('@/components/coach-intro', () => ({
 jest.mock('@/features/training/repo', () => ({ startWorkout: jest.fn(async () => 7) }));
 jest.mock('drizzle-orm/expo-sqlite', () => ({
   useLiveQuery: (q: FakeQuery) => {
-    const { weekdayOf: wd } = require('@/features/training/plan');
-    const { dayKey: dk } = require('@/lib/date');
+    const { weekdayOf: wd } = require('@oevbody/core/training/plan');
+    const { dayKey: dk } = require('@oevbody/core/date');
     const t = wd(dk());
     const updatedAt = new Date();
     if (q.table === 'plan_day') return { updatedAt, data: [{ weekday: t, title: 'Legs', count: 2 }] };

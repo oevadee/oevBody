@@ -1,6 +1,6 @@
+import { MEAL_LABELS, MEALS, type Meal } from '@oevbody/core/diet/meals';
 import { Segmented } from 'oev-design-system/native';
 
-import { MEAL_LABELS, MEALS, type Meal } from '@/features/diet/meals';
 
 const OPTIONS = MEALS.map((value) => ({ value, label: MEAL_LABELS[value] }));
 

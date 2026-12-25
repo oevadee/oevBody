@@ -1,11 +1,10 @@
 'use client';
 
+import { validateRecipe } from '@oevbody/core/recipes/draft';
+import { addItem, EMPTY_RECIPE_FORM, formToDraft, formTotals, rawWeight, type EditorForm } from '@oevbody/core/recipes/editor';
+import { ingredientGrams } from '@oevbody/core/recipes/macros';
 import { Button, CancelButton, Card, EmptyState, IconButton, Page, Row, Rows, SearchField, TextField } from 'oev-design-system/web';
 import { useMemo, useState, type FormEvent } from 'react';
-
-import { validateRecipe } from '@/features/recipes/draft';
-import { addItem, EMPTY_RECIPE_FORM, formToDraft, formTotals, rawWeight, type EditorForm } from '@/features/recipes/editor';
-import { ingredientGrams } from '@/features/recipes/macros';
 
 import { matches } from '../data/catalogue';
 import { useData } from '../data/DataProvider';

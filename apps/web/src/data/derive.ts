@@ -1,10 +1,10 @@
-import { asProfile, historyToText, planToText, type CoachProfile, type CoachRequest } from '@/features/coach/coach';
-import type { Macros } from '@/features/food/macros';
-import { recipeTotals, type RecipeTotals, type ResolvedIngredient } from '@/features/recipes/macros';
-import { addDays } from '@/lib/date';
+import { asProfile, historyToText, planToText, type CoachProfile, type CoachRequest } from '@oevbody/core/coach/coach';
+import { addDays } from '@oevbody/core/date';
+import type { Macros } from '@oevbody/core/food/macros';
+import { recipeTotals, type RecipeTotals, type ResolvedIngredient } from '@oevbody/core/recipes/macros';
+import type { Row } from '@oevbody/core/sync/rows';
 
 import type { Catalogue } from './catalogue';
-import type { Row } from '@/features/sync/rows';
 import { present, type State } from './store';
 import type { Data, Food, Recipe, SetEntry } from './types';
 

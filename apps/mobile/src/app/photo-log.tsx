@@ -1,3 +1,7 @@
+import { dayKey, isDayKey } from '@oevbody/core/date';
+import { defaultMeal, isMeal, type Meal } from '@oevbody/core/diet/meals';
+import { sumMacros } from '@oevbody/core/food/macros';
+import { draftMacros, draftsToLog, toDrafts, type PhotoItemDraft } from '@oevbody/core/photo/estimate';
 import { Image } from 'expo-image';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
@@ -14,13 +18,9 @@ import { MacroRow } from '@/components/macro-row';
 import { MealPicker } from '@/components/meal-picker';
 import { SignInHint } from '@/components/sign-in-hint';
 import { Tap } from '@/components/tap';
-import { defaultMeal, isMeal, type Meal } from '@/features/diet/meals';
 import { logEstimatedFoods } from '@/features/diet/repo';
-import { sumMacros } from '@/features/food/macros';
 import { estimateFromPhoto } from '@/features/photo/client';
-import { draftMacros, draftsToLog, toDrafts, type PhotoItemDraft } from '@/features/photo/estimate';
 import { alertFailed } from '@/lib/alert-failed';
-import { dayKey, isDayKey } from '@/lib/date';
 
 /** Longest side sent to Claude. Smaller photo = fewer tokens; 1024 px is plenty to tell foods apart. */
 const MAX_SIDE = 1024;

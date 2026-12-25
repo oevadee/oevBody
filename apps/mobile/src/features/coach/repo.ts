@@ -1,11 +1,11 @@
+import { asProfile, historyToText, planToText, type CoachDay, type CoachProfile, type CoachReply, type CoachRequest, type HistorySession } from '@oevbody/core/coach/coach';
+import { addDays, dayKey } from '@oevbody/core/date';
 import { asc, desc, eq, gte, isNotNull } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 
 import { userDb } from '@/db/user/client';
 import { planDay, planExercise, program, setLog, workoutSession } from '@/db/user/schema';
-import { addDays, dayKey } from '@/lib/date';
 
-import { asProfile, historyToText, planToText, type CoachDay, type CoachProfile, type CoachReply, type CoachRequest, type HistorySession } from './coach';
 
 /** How far back the coach looks. */
 const HISTORY_DAYS = 28;

@@ -1,6 +1,6 @@
-import type { CoachProfile } from '@/features/coach/coach';
-import type { Meal } from '@/features/diet/meals';
-import type { PlannedExercise } from '@/features/training/plan';
+import type { CoachProfile } from '../coach/coach';
+import type { Meal } from '../diet/meals';
+import type { PlannedExercise } from '../training/plan';
 
 /** The tables of the schema `body` in oevDB, as they come over the network. */
 type Nutrients = { kcal: number; protein_g: number; carbs_g: number; fat_g: number };

@@ -1,7 +1,7 @@
+import { INTRO_STEPS, parseIntroAnswer, type CoachProfile } from '@oevbody/core/coach/coach';
 import { Button, Chip, TextField } from 'oev-design-system/web';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
-import { INTRO_STEPS, parseIntroAnswer, type CoachProfile } from '@/features/coach/coach';
 
 const MODES = { default: 'text', 'number-pad': 'numeric', 'decimal-pad': 'decimal' } as const;
 

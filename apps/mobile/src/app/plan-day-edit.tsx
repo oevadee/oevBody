@@ -1,3 +1,4 @@
+import { EMPTY_EXERCISE, exerciseToForm, parsePlanDay, weekdayName, type ExerciseForm } from '@oevbody/core/training/plan';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Button, Card, EmptyState, FooterScreen, IconButton, Loading, minTouch, Screen, spacing } from 'oev-design-system/native';
 import { useConfirmDiscard } from 'oev-design-system/navigation';
@@ -5,7 +6,6 @@ import { useEffect, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
 import { Input } from '@/components/input';
-import { EMPTY_EXERCISE, exerciseToForm, parsePlanDay, weekdayName, type ExerciseForm } from '@/features/training/plan';
 import { deletePlanDay, getPlanDay, savePlanDay } from '@/features/training/repo';
 import { alertFailed } from '@/lib/alert-failed';
 

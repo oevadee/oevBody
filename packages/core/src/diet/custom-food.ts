@@ -1,4 +1,10 @@
-import type { NewCustomFood } from './repo';
+import type { Macros } from '../food/macros';
+
+export interface NewCustomFood extends Macros {
+  name: string;
+  brand: string | null;
+  basis: 'g' | 'ml';
+}
 
 export interface CustomFoodForm {
   name: string;

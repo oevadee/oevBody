@@ -1,7 +1,7 @@
+import type { Macros } from '@oevbody/core/food/macros';
 import { spacing, Text } from 'oev-design-system/native';
 import { StyleSheet, View } from 'react-native';
 
-import type { Macros } from '@/features/food/macros';
 
 /** kcal · P · C · F in one row. */
 export function MacroRow({ macros }: { macros: Macros }) {

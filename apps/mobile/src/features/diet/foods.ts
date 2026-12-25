@@ -1,17 +1,17 @@
 /** Looks up and searches everything that can be logged: catalogue foods, custom foods and recipes. */
+import { customFoodKey, parseFoodKey, recipeKey } from '@oevbody/core/diet/food-ref';
+import { foldForSearch } from '@oevbody/core/food/fold';
+import type { Macros } from '@oevbody/core/food/macros';
+import { recipeMatches, recipeTotals, type RecipeTotals, type ResolvedIngredient } from '@oevbody/core/recipes/macros';
 import { desc, eq } from 'drizzle-orm';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { userDb } from '@/db/user/client';
 import { customFood, recipe } from '@/db/user/schema';
-import { foldForSearch } from '@/features/food/fold';
-import type { Macros } from '@/features/food/macros';
 import { catalogKey, getFoodBySource, getServings, searchFoods } from '@/features/food/search';
 
-import { recipeMatches, recipeTotals, type RecipeTotals, type ResolvedIngredient } from '@/features/recipes/macros';
 import { getRecipe } from '@/features/recipes/repo';
 
-import { customFoodKey, parseFoodKey, recipeKey } from './food-ref';
 
 export interface LoggableFood {
   key: string;

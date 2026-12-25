@@ -1,10 +1,9 @@
 'use client';
 
+import { dayLabel } from '@oevbody/core/date';
+import { formatSet, formatTarget, nextSetPrefill, parseSet, volumeKg, type PlannedExercise } from '@oevbody/core/training/plan';
 import { Button, Card, ConfirmDialog, EmptyState, IconButton, Page, Row, Rows, TextField } from 'oev-design-system/web';
 import { useState, type FormEvent } from 'react';
-
-import { formatSet, formatTarget, nextSetPrefill, parseSet, volumeKg, type PlannedExercise } from '@/features/training/plan';
-import { dayLabel } from '@/lib/date';
 
 import { useData } from '../data/DataProvider';
 import type { Workout } from '../data/types';

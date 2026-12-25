@@ -1,4 +1,4 @@
-import { foldForSearch } from '@/features/food/fold';
+import { foldForSearch } from '@oevbody/core/food/fold';
 
 import type { Food } from './types';
 
