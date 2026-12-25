@@ -3,6 +3,7 @@
   "framework": "nextjs",
   "installCommand": "npx --yes pnpm@11.29.1 install --frozen-lockfile --filter oevbody-web...",
   "buildCommand": "npx --yes pnpm@11.29.1 run build",
+  "outputDirectory": ".next",
   "regions": ["fra1"],
   "headers": [
     {
