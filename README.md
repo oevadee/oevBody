@@ -46,9 +46,11 @@ Everything in it belongs to the oev account and is kept in the schema `body` of 
 
 The iPhone app works on its own database and without a connection. Signed in, `src/features/sync` compares that database with how it looked before, sends what changed, and takes over what changed on the web: when the app opens, and a second after each change. The newest change of a row wins. The first time, when the phone and the account have different weekly plans, the app asks which one to keep. Weight and your onboarding stay on the phone.
 
-Without settings it talks to the live oevDB. For a local one (`pnpm db:start` in oevDB), start it with `VITE_SUPABASE_URL=http://127.0.0.1:54321` and `VITE_SUPABASE_KEY=<the local publishable key>`.
+Without settings it talks to the live oevDB. For a local one (`pnpm db:start` in oevDB), copy `web/.env.example` to `web/.env.local` and fill in the key.
 
-The food search uses `assets/db/foods.db` too: `web/catalogue.ts` turns it into one file that the browser loads. Vercel builds the site with `web` as its root directory, see `web/vercel.json`.
+The food search uses `assets/db/foods.db` too: `web/src/app/catalogue.json/route.ts` turns it into one file that the browser loads. Vercel builds the site with `web` as its root directory, see `web/vercel.json`.
+
+`pnpm test:web` opens the website in a browser and tests it, without a database. It needs Chromium once: `pnpm --filter oevbody-web exec playwright install chromium`.
 
 ## Food catalogue
 

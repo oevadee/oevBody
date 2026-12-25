@@ -1,10 +1,12 @@
+'use client';
+
 import { SignIn } from 'oev-design-system/web';
 
 import { resetPassword, signIn, signUp } from '../account/client';
 import { Logo } from '../ui/icons';
 
 /** Everything here belongs to an account, so this is all that somebody without one sees. */
-export function SignInPage() {
+export function SignInScreen() {
   return (
     <main className="oev-page oev-page-form">
       <SignIn

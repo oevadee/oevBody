@@ -6,6 +6,7 @@ import type { Profile } from '@/features/account/calls';
 import { loadProfile, pictureUrl, saveProfile } from './client';
 
 type Value = {
+  email: string;
   /** Undefined until it loaded. */
   person: Person | undefined;
   refresh: () => Promise<void>;
@@ -14,7 +15,7 @@ type Value = {
 const Context = createContext<Value | null>(null);
 
 /** The name and picture that every oev app shares. Mount it anew for another person. */
-export function PersonProvider({ userId, children }: { userId: string; children: ReactNode }) {
+export function PersonProvider({ userId, email, children }: { userId: string; email: string; children: ReactNode }) {
   const [profile, setProfile] = useState<Profile>();
   const asked = useRef(0);
 
@@ -48,7 +49,7 @@ export function PersonProvider({ userId, children }: { userId: string; children:
   const person = profile && {
     id: userId, name: profile.displayName, username: profile.username, pictureUrl: pictureUrl(profile.avatarPath),
   };
-  return <Context value={{ person, refresh, save }}>{children}</Context>;
+  return <Context value={{ email, person, refresh, save }}>{children}</Context>;
 }
 
 export function usePerson(): Value {

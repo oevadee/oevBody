@@ -1,3 +1,5 @@
+'use client';
+
 import { Button, CancelButton, Card, EmptyState, IconButton, Page, Row, Rows, SearchField, TextField } from 'oev-design-system/web';
 import { useMemo, useState, type FormEvent } from 'react';
 
@@ -9,14 +11,14 @@ import { matches } from '../data/catalogue';
 import { useData } from '../data/DataProvider';
 import { totalsOf } from '../data/derive';
 import type { Food, Recipe } from '../data/types';
-import { useRouter } from '../router';
+import { useRouter } from '../ui/router';
 import { Icon } from '../ui/icons';
 import { MacroRow } from '../ui/Macros';
 
 const SHOWN = 8;
 
 /** Writes a recipe, or edits the one with this id. */
-export function RecipePage({ id }: { id?: string }) {
+export function RecipeScreen({ id }: { id?: string }) {
   const { recipes } = useData();
   const { navigate } = useRouter();
   const recipe = recipes.find((r) => r.id === id);

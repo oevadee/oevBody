@@ -1,3 +1,5 @@
+'use client';
+
 import { Button, Card, Loading, Page, Rows, Segmented, TextField } from 'oev-design-system/web';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
@@ -8,13 +10,13 @@ import { dayKey, isDayKey } from '@/lib/date';
 
 import { callFunction } from '../account/client';
 import { useData } from '../data/DataProvider';
-import { useRouter } from '../router';
+import { useRouter } from '../ui/router';
 import { Icon } from '../ui/icons';
 import { MacroRow } from '../ui/Macros';
 import { toJpegBase64 } from '../ui/photo';
 
 /** Choose a photo of a meal, let Claude estimate it, then check the amounts and log it. */
-export function PhotoPage() {
+export function PhotoScreen() {
   const { logFoods } = useData();
   const { query, navigate } = useRouter();
   const askedMeal = query.get('meal');

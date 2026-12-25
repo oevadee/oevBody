@@ -44,3 +44,10 @@ example
 
 # Open Food Facts export (large)
 tools/food-import/data/
+
+# the website
+.next/
+next-env.d.ts
+.vercel/
+playwright-report/
+test-results/

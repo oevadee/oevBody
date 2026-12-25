@@ -1,3 +1,5 @@
+'use client';
+
 import { Button, Card, ConfirmDialog, EmptyState, IconButton, Page, Row, Rows, TextField } from 'oev-design-system/web';
 import { useState, type FormEvent } from 'react';
 
@@ -6,18 +8,20 @@ import { dayLabel } from '@/lib/date';
 
 import { useData } from '../data/DataProvider';
 import type { Workout } from '../data/types';
-import { useRouter } from '../router';
+import { useRouter } from '../ui/router';
 import { Icon } from '../ui/icons';
 
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
-export function WorkoutPage({ id }: { id: string }) {
+export function WorkoutScreen({ id }: { id: string }) {
   const { workouts, plan, finishWorkout, deleteWorkout } = useData();
   const { navigate } = useRouter();
   const [added, setAdded] = useState<string[]>([]);
   const [name, setName] = useState('');
   const [isDeleting, setDeleting] = useState(false);
+  const [isDeleted, setDeleted] = useState(false);
   const workout = workouts.find((w) => w.id === id);
+  if (isDeleted) return null; // The list is about to open.
   if (!workout) {
     return <EmptyState title="This workout is gone" body="It may have been deleted." action={{ label: 'Go to Train', onPress: () => navigate('/train') }} />;
   }
@@ -77,6 +81,7 @@ export function WorkoutPage({ id }: { id: string }) {
         confirmLabel="Delete workout"
         destructive
         onConfirm={() => {
+          setDeleted(true);
           deleteWorkout(id);
           navigate('/train');
         }}

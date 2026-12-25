@@ -10,3 +10,5 @@ nodeLinker: hoisted
 allowBuilds:
   '@parcel/watcher': false
   esbuild: false
+  # Next.js shrinks pictures with it.
+  sharp: true

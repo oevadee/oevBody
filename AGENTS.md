@@ -45,7 +45,8 @@ Docs: https://docs.expo.dev/eas/index.md
 - The design comes from [oevDesignSystem](https://github.com/oevadee/oevDesignSystem), shared with oevFits. Read `node_modules/oev-design-system/GUIDE.md` before any UI work. Change a shared component there, not here.
 - `src/components/` holds what only oevBody needs: `Input` (a text field with normal capitals and autocorrect), `Field` (a label above something else than a text field), `Label` (a small bold line), `Tap` (a pressable that fades) and `TabStack` (the header of every tab, with the profile). Cards, rows, search, loading, long forms and modals come from the design system. Sizes the shared scale lacks are named in `src/constants/figures.ts`; don't add others in a screen.
 - `src/` is the iPhone app (iOS 27+). Don't add Android or web code paths there.
-- `web/` is the web app: Vite and React, with `oev-design-system/web`. It imports only plain TypeScript from `src/` through `@/`, never React Native, Expo or the phone's database.
+- `web/` is the web app: Next.js (App Router), with `oev-design-system/web`. It imports only plain TypeScript from `src/` through `@/`, never React Native, Expo or the phone's database. The session is only in the browser, so a page is a small file in `web/src/app/` that shows a client component from `web/src/screens/`.
+- Next.js changes often: check `node_modules/next/dist/docs/` before using an API from memory.
 - `src/app/(tabs)/` holds only the first screen of each tab. Everything that opens from one lives beside `(tabs)`, over the tab bar, as in oevFits.
 - What the iPhone and the web ask of the account is in `src/features/account/calls.ts`, once for both. Name, username and picture are shared by every oev app.
 - Two databases: `foods.db` (read-only catalogue built by `tools/food-import`, bundled as an asset) and `user.db` (Drizzle, `src/db/user/schema.ts`). Never write user data into `foods.db`.
