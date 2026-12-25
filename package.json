@@ -28,7 +28,7 @@
     "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
     "expo-web-browser": "~58.1.0",
-    "oev-design-system": "github:oevadee/oevDesignSystem#560dbb137b2d7e5ca5eff8a2ea111651f80669cb",
+    "oev-design-system": "github:oevadee/oevDesignSystem#730e5d891983ef7e2a52e4515ce008a2aec65dfb",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.2",

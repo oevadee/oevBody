@@ -3,6 +3,7 @@ body { margin: 0; }
 
 .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--oev-spacing-md); }
 .stack p { margin: 0; }
+.oev-card > .stack > .oev-button { justify-self: start; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--oev-spacing-sm); }
 .between { justify-content: space-between; }
 .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
