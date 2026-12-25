@@ -52,7 +52,15 @@ Docs: https://docs.expo.dev/eas/index.md
 - Accounts and server functions belong to [oevDB](https://github.com/oevadee/oevDB), shared with Adi's other apps. Change them there. Food and training on the web are saved in the account. On the iPhone they are in `user.db`, and `src/features/sync` keeps that and the account the same. Screens only read and write `user.db`. After adding a column or table that should sync, change `sync/rows.ts` and `sync/local.ts` too, and oevDB first. A `DELETE` on a whole table needs a `WHERE`, or no listener hears of it.
 - After changing `src/db/user/schema.ts`, run `pnpm db:generate` and commit the new files in `drizzle/`.
 - Macros are always computed from catalogue values × amount; log rows store a snapshot.
-- Before finishing: `pnpm check` (typecheck, lint, tests). The Husky pre-commit hook runs it too.
-- Commit messages follow Conventional Commits (`feat(diet): …`, `fix: …`), enforced by commitlint. Keep commits small and about one thing.
 - Node 26 (`.nvmrc`). Expo SDK 58 pins React Native, React, Reanimated etc.; only bump those with an SDK upgrade. ESLint stays on 9 until eslint-plugin-react supports 10.
-- Branch names: `feature/<name>` or `bugfix/<name>` (e.g. `feature/ai-first-training`). Never `claude/…`.
+
+## Commits and branches
+
+The same in every oev repository, apart from the scopes and the last line. Change it in all of them.
+
+- Conventional Commits: `type(scope): summary`. The scope is the part that changed, such as `web`, `diet`, `train` or `deps`. commitlint checks them on every commit and pull request.
+- One commit is one idea, with its test. Say why in the body when the subject does not make it obvious.
+- The default branch is `master`.
+- Name a branch after what it delivers: `feat/<name>`, `fix/<name>`, `refactor/<name>`, `docs/<name>`, `chore/<name>`. Never `claude/…`.
+- One branch and pull request per topic, always from the latest `master`.
+- Before finishing: `pnpm check` (typecheck, lint, tests). The Husky hook runs it on every push.

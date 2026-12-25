@@ -1,9 +1,7 @@
-// Conventional Commits: <type>(<optional scope>): <summary>
-// e.g. "feat(diet): add photo meal logging", "fix(train): keep sets after restart"
 export default {
   extends: ['@commitlint/config-conventional'],
   rules: {
-    // Allow long trailer lines (Co-Authored-By, links) in the body.
+    // Long lines in the body are fine: links and trailers don't wrap.
     'body-max-line-length': [0],
     'footer-max-line-length': [0],
   },

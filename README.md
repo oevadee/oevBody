@@ -106,14 +106,14 @@ The themes, text sizes, spacing and shared components come from [oevDesignSystem
 | `pnpm typecheck` | TypeScript |
 | `pnpm lint` | ESLint (expo config) |
 | `pnpm test` | Jest (app logic) + Node test runner (food import) |
-| `pnpm check` | All three above (what the pre-commit hook runs) |
+| `pnpm check` | All three above (what the pre-push hook runs) |
 | `pnpm db:generate` | New Drizzle migration after editing `src/db/user/schema.ts` |
 
 ## Git hooks and commit messages
 
 `pnpm install` sets up Husky hooks:
 
-- **pre-commit** runs `pnpm check` (typecheck, lint, tests, about 12 s). A failing check blocks the commit.
+- **pre-push** runs `pnpm check` (typecheck, lint, tests, about 12 s). A failing check blocks the push.
 - **commit-msg** checks the message follows [Conventional Commits](https://www.conventionalcommits.org): `type(scope): summary`,
   e.g. `feat(diet): add photo meal logging`, `fix(train): keep sets after restart`, `chore: bump expo`.
   Types: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `build`, `ci`, `chore`, `style`, `revert`.
