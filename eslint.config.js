@@ -8,7 +8,7 @@ module.exports = defineConfig([
     // Generated, or copied from another place.
     ignores: [
       '**/ios/**', '**/dist/**', '**/.next/**', '**/next-env.d.ts', '**/public/vendor/**', '**/playwright-report/**', '**/test-results/**',
-      'drizzle/**', 'supabase/**', 'packages/core/src/database.ts',
+      '**/drizzle/**', 'supabase/**', 'packages/core/src/database.ts',
     ],
   },
   {

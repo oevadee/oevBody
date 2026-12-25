@@ -42,5 +42,5 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version-file: .nvmrc, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter oevbody-web exec playwright install --with-deps chromium
+      - run: pnpm --filter @oevbody/web exec playwright install --with-deps chromium
       - run: pnpm test:web
