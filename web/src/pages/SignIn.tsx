@@ -6,10 +6,10 @@ import { Logo } from '../ui/icons';
 /** Everything here belongs to an account, so this is all that somebody without one sees. */
 export function SignInPage() {
   return (
-    <main className="narrow">
+    <main className="oev-page oev-page-form">
       <SignIn
         app="oevBody"
-        logo={<span className="brand-mark large"><Logo size={40} /></span>}
+        logo={<span className="logo"><Logo size={40} /></span>}
         about="Track what you eat and how you train."
         onSignIn={signIn}
         onSignUp={signUp}

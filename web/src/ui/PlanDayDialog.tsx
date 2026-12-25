@@ -1,4 +1,4 @@
-import { Button, ConfirmDialog, IconButton, TextField } from 'oev-design-system/web';
+import { Button, ConfirmDialog, IconButton, Rows, TextField } from 'oev-design-system/web';
 import { useState, type FormEvent } from 'react';
 
 import { EMPTY_EXERCISE, exerciseToForm, parsePlanDay, weekdayName, type ExerciseForm } from '@/features/training/plan';
@@ -39,9 +39,9 @@ export function PlanDayDialog({ weekday, onClose }: { weekday: number; onClose: 
     <Dialog title={weekdayName(weekday)} isChanged={JSON.stringify({ title, rows }) !== JSON.stringify(saved)} onClose={onClose}>
       <form className="stack" onSubmit={save} noValidate>
         <TextField label="Name of the workout" placeholder="Such as Push or Legs" autoCapitalize="sentences" maxLength={200} value={title} onChangeText={setTitle} />
-        <ol className="rows">
+        <Rows>
           {rows.map((row, i) => (
-            <li key={i} className="edit-row">
+            <div key={i} className="edit-row">
               <div className="row">
                 <TextField
                   className="grow" aria-label={`Exercise ${i + 1}`} placeholder={`Exercise ${i + 1}`} autoCapitalize="sentences" maxLength={200}
@@ -54,9 +54,9 @@ export function PlanDayDialog({ weekday, onClose }: { weekday: number; onClose: 
                   <TextField key={key} label={label} inputMode={inputMode} value={row[key]} onChangeText={(text) => change(i, { [key]: text })} />
                 ))}
               </div>
-            </li>
+            </div>
           ))}
-        </ol>
+        </Rows>
         <div><Button variant="secondary" icon={<Icon name="plus" size={18} />} label="Add exercise" onPress={() => setRows((now) => [...now, EMPTY_EXERCISE])} /></div>
         <p className="oev-note">Leave the weight empty for bodyweight.</p>
         {error ? <p role="alert" className="oev-error">{error}</p> : null}

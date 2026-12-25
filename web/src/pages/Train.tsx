@@ -1,4 +1,4 @@
-import { Button, Card, EmptyState } from 'oev-design-system/web';
+import { Button, Card, EmptyState, Page, Row, Rows } from 'oev-design-system/web';
 import { useState } from 'react';
 
 import { formatTarget, volumeKg, WEEKDAYS, weekdayName, weekdayOf } from '@/features/training/plan';
@@ -22,8 +22,7 @@ export function TrainPage() {
   const start = () => navigate(`/train/${startWorkout(today)}`);
 
   return (
-    <div className="stack">
-      <h1 className="title">Train</h1>
+    <Page title="Train">
       <Link href="/train/coach" className="coach">
         <Icon name="sparkles" size={28} />
         <span className="grow"><strong>Ask coach</strong><span className="oev-note">{profile ? 'Change the plan or get next week’s weights' : 'Answer a few questions and get a weekly plan'}</span></span>
@@ -53,38 +52,39 @@ export function TrainPage() {
           <Button small variant="secondary" label={day ? 'Edit' : 'Plan a workout'} aria-label={day ? `Edit ${weekdayName(chosen)}` : undefined} onPress={() => setEditing(true)} />
         </div>
         {day ? (
-          <ol className="rows">
+          <Rows>
             {day.exercises.map((e, i) => (
-              <li key={i} className="item">
-                <span className="number">{i + 1}</span>
-                <span className="grow">{e.name}</span>
+              <Row key={i} title={e.name} picture={<span className="number">{i + 1}</span>}>
                 <span className="oev-note">{formatTarget(e)}</span>
-              </li>
+              </Row>
             ))}
-          </ol>
+          </Rows>
         ) : <p className="oev-muted">Nothing planned{isToday ? '. Rest up, or start a workout anyway.' : '.'}</p>}
         {isToday ? <Button large label={isOpen ? 'Continue workout' : day ? 'Start workout' : 'Start a workout anyway'} onPress={start} /> : null}
       </Card>
 
       {isEditing ? <PlanDayDialog key={chosen} weekday={chosen} onClose={() => setEditing(false)} /> : null}
 
-      <h2 className="oev-heading">Recent workouts</h2>
       {workouts.length === 0 ? <EmptyState title="No workouts yet" body="Start today’s workout to see it here." /> : (
-        <ul className="oev-card rows flush">
-          {workouts.map((w) => {
-            const volume = volumeKg(w.sets);
-            return (
-              <li key={w.id}>
-                <Link href={`/train/${w.id}`} className="item">
-                  <span className="grow">{w.title}<span className="oev-note">{dayLabel(w.date, today)}{w.finished ? '' : ' · in progress'}</span></span>
-                  <span className="oev-note">{w.sets.length} {w.sets.length === 1 ? 'set' : 'sets'}{volume ? ` · ${volume.toLocaleString('en-US')} kg` : ''}</span>
+        <Card title="Recent workouts">
+          <Rows>
+            {workouts.map((w) => {
+              const volume = volumeKg(w.sets);
+              const details = [
+                dayLabel(w.date, today),
+                w.finished ? null : 'In progress',
+                `${w.sets.length} ${w.sets.length === 1 ? 'set' : 'sets'}`,
+                volume ? `${volume.toLocaleString('en-US')} kg` : null,
+              ];
+              return (
+                <Row key={w.id} title={w.title} lines={[details.filter(Boolean).join(' · ')]} href={`/train/${w.id}`}>
                   <Icon name="right" size={18} />
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+                </Row>
+              );
+            })}
+          </Rows>
+        </Card>
       )}
-    </div>
+    </Page>
   );
 }

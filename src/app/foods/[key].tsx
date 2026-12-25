@@ -1,12 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { Button, Chip, EmptyState, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
+import { Button, Card, Chip, EmptyState, Loading, Screen, spacing, Text } from 'oev-design-system/native';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
-import { Card } from '@/components/card';
+import { Field } from '@/components/field';
 import { Input } from '@/components/input';
-import { Label } from '@/components/label';
 import { MacroRow } from '@/components/macro-row';
 import { MealPicker } from '@/components/meal-picker';
 import { parseFoodKey } from '@/features/diet/food-ref';
@@ -24,7 +23,6 @@ import { dayKey, dayLabel, isDayKey } from '@/lib/date';
 export default function FoodScreen() {
   const params = useLocalSearchParams<{ key: string; meal?: string; date?: string }>();
   const db = useSQLiteContext();
-  const { colors } = useTheme();
   const [food, setFood] = useState<LoggableFood | null | undefined | 'failed'>(undefined);
   const [attempt, setAttempt] = useState(0);
   const [amount, setAmount] = useState('100');
@@ -49,7 +47,7 @@ export default function FoodScreen() {
   if (food === undefined) {
     return (
       <Screen>
-        <ActivityIndicator color={colors.textMuted} accessibilityLabel="Loading" style={styles.spinner} />
+        <Loading />
       </Screen>
     );
   }
@@ -136,8 +134,7 @@ export default function FoodScreen() {
         ) : null}
       </View>
 
-      <Card>
-        <Text variant="heading">Per 100 {unit}</Text>
+      <Card title={`Per 100 ${unit}`}>
         <MacroRow macros={food.per100} />
         {food.qualityFlags.includes('approximate') && (
           <Text variant="caption" color="textMuted">
@@ -151,8 +148,7 @@ export default function FoodScreen() {
         )}
       </Card>
 
-      <View style={styles.field}>
-        <Label>Amount</Label>
+      <Field label="Amount">
         <View style={styles.amountRow}>
           <Input
             value={amount}
@@ -179,17 +175,13 @@ export default function FoodScreen() {
             ))}
           </View>
         )}
-      </View>
+      </Field>
 
-      <View style={styles.field}>
-        <Label>Meal</Label>
+      <Field label="Meal">
         <MealPicker value={meal} onChange={setMeal} />
-      </View>
+      </Field>
 
-      <Card>
-        <Text variant="heading">
-          In {valid ? grams : 0} {unit}
-        </Text>
+      <Card title={`In ${valid ? grams : 0} ${unit}`}>
         <MacroRow macros={macrosForAmount(food.per100, grams)} />
       </Card>
 
@@ -207,10 +199,8 @@ export default function FoodScreen() {
 
 const styles = StyleSheet.create({
   content: { gap: spacing.md },
-  spinner: { flex: 1 },
   head: { gap: spacing.xs },
   centered: { textAlign: 'center' },
-  field: { gap: spacing.xs },
   amountRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   input: { flex: 1 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.xs },

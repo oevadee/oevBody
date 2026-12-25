@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 
 const PATHS = {
-  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   close: <path d="M18 6 6 18M6 6l12 12" />,
   left: <path d="m15 18-6-6 6-6" />,
   right: <path d="m9 18 6-6-6-6" />,

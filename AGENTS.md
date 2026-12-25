@@ -43,7 +43,7 @@ Docs: https://docs.expo.dev/eas/index.md
 ## This project
 
 - The design comes from [oevDesignSystem](https://github.com/oevadee/oevDesignSystem), shared with oevFits. Read `node_modules/oev-design-system/GUIDE.md` before any UI work. Change a shared component there, not here.
-- `src/components/` holds what only oevBody needs: `Card`, `Input` (a text field with normal capitals and autocorrect), `Label`, `Tap` (a card or row that fades while pressed), `ListRow` and `TabStack` (the header of every tab, with the profile). A form asks before unsaved changes are lost with `useConfirmDiscard`. Sizes the shared scale lacks are named in `src/constants/figures.ts`; don't add others in a screen.
+- `src/components/` holds what only oevBody needs: `Input` (a text field with normal capitals and autocorrect), `Field` (a label above something else than a text field), `Label` (a small bold line), `Tap` (a pressable that fades) and `TabStack` (the header of every tab, with the profile). Cards, rows, search, loading, long forms and modals come from the design system. Sizes the shared scale lacks are named in `src/constants/figures.ts`; don't add others in a screen.
 - `src/` is the iPhone app (iOS 27+). Don't add Android or web code paths there.
 - `web/` is the web app: Vite and React, with `oev-design-system/web`. It imports only plain TypeScript from `src/` through `@/`, never React Native, Expo or the phone's database.
 - `src/app/(tabs)/` holds only the first screen of each tab. Everything that opens from one lives beside `(tabs)`, over the tab bar, as in oevFits.

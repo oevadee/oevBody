@@ -1,10 +1,10 @@
 import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
-import { router, Stack, ThemeProvider as NavigationThemeProvider } from 'expo-router';
+import { Stack, ThemeProvider as NavigationThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { AppIcon } from 'oev-design-system/app-icon';
-import { Button, EmptyState, palettes, Screen, ThemeProvider, useTheme } from 'oev-design-system/native';
-import { useHeaderOptions, useNavigationTheme } from 'oev-design-system/navigation';
+import { EmptyState, palettes, Screen, ThemeProvider, useTheme } from 'oev-design-system/native';
+import { useHeaderOptions, useModalOptions, useNavigationTheme } from 'oev-design-system/navigation';
 import { useEffect } from 'react';
 
 import { FoodsDbProvider } from '@/db/foods/provider';
@@ -18,14 +18,6 @@ SplashScreen.preventAutoHideAsync();
 
 /** Keeps the tabs below whatever a link opens, so there is always a way back. */
 export const unstable_settings = { initialRouteName: '(tabs)' };
-
-/** A form or a question over the app. A form with changes asks before Cancel closes it. */
-const modal = (title: string) =>
-  ({
-    presentation: 'modal',
-    title,
-    headerLeft: () => <Button label="Cancel" variant="quiet" onPress={() => router.back()} />,
-  }) as const;
 
 export default function RootLayout() {
   return (
@@ -45,6 +37,7 @@ function Sync() {
 function App() {
   const { scheme } = useTheme();
   const headerOptions = useHeaderOptions();
+  const modal = useModalOptions();
   const navigationTheme = useNavigationTheme();
   useThemeSync();
   useProfileRefresh();
@@ -84,8 +77,8 @@ function App() {
           <Stack.Screen name="plan-day-edit" options={modal('Plan')} />
           <Stack.Screen name="photo-log" options={modal('Log from photo')} />
           <Stack.Screen name="coach" options={modal('AI coach')} />
+          <Stack.Screen name="meal" options={modal('Meal', 'Close')} />
           {/* These draw their own header. */}
-          <Stack.Screen name="meal" options={{ presentation: 'modal', headerShown: false }} />
           <Stack.Screen name="sign-in" options={{ presentation: 'fullScreenModal', headerShown: false }} />
           <Stack.Screen name="welcome" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
           <Stack.Screen name="onboarding" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />

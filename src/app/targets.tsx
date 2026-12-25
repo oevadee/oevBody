@@ -1,14 +1,13 @@
 import { router } from 'expo-router';
 import { Button, Screen, spacing, Text } from 'oev-design-system/native';
+import { useConfirmDiscard } from 'oev-design-system/navigation';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { Input } from '@/components/input';
-import { Label } from '@/components/label';
 import { saveDailyTarget, useDailyTarget } from '@/features/targets/store';
 import { kcalFromMacros, parseTargetForm, targetToForm, type MacroKey, type TargetForm } from '@/features/targets/targets';
 import type { Macros } from '@/features/food/macros';
-import { useConfirmDiscard } from '@/hooks/use-confirm-discard';
 import { alertFailed } from '@/lib/alert-failed';
 
 const FIELDS: { key: MacroKey; label: string; unit: string }[] = [
@@ -53,29 +52,20 @@ function TargetsForm({ initial }: { initial: Macros | undefined }) {
   return (
     <Screen scroll style={styles.content}>
       {FIELDS.map((f) => (
-        <View key={f.key} style={styles.field}>
-          <Label>{f.label}</Label>
-          <View style={styles.inputRow}>
-            <Input
-              value={form[f.key]}
-              onChangeText={(text) => {
-                setForm((prev) => ({ ...prev, [f.key]: text }));
-                setErrors((prev) => ({ ...prev, [f.key]: undefined }));
-              }}
-              keyboardType="decimal-pad"
-              accessibilityLabel={`${f.label} in ${f.unit}`}
-              placeholder="0"
-              selectTextOnFocus
-              style={styles.input}
-            />
-            <Text style={styles.unit}>{f.unit}</Text>
-          </View>
-          {errors[f.key] ? (
-            <Text variant="caption" color="danger" accessibilityRole="alert">
-              {errors[f.key]}
-            </Text>
-          ) : null}
-        </View>
+        <Input
+          key={f.key}
+          label={`${f.label} (${f.unit})`}
+          value={form[f.key]}
+          onChangeText={(text) => {
+            setForm((prev) => ({ ...prev, [f.key]: text }));
+            setErrors((prev) => ({ ...prev, [f.key]: undefined }));
+          }}
+          keyboardType="decimal-pad"
+          accessibilityLabel={`${f.label} in ${f.unit}`}
+          placeholder="0"
+          selectTextOnFocus
+          error={errors[f.key]}
+        />
       ))}
 
       {macroKcal !== null && (
@@ -99,8 +89,4 @@ function parseGrams(form: TargetForm) {
 
 const styles = StyleSheet.create({
   content: { gap: spacing.md },
-  field: { gap: spacing.xs },
-  inputRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  input: { flex: 1 },
-  unit: { width: 40 },
 });

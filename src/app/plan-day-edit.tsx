@@ -1,19 +1,16 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Button, EmptyState, IconButton, minTouch, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
+import { Button, Card, EmptyState, FooterScreen, IconButton, Loading, minTouch, Screen, spacing } from 'oev-design-system/native';
+import { useConfirmDiscard } from 'oev-design-system/navigation';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
-import { Card } from '@/components/card';
 import { Input } from '@/components/input';
-import { Label } from '@/components/label';
 import { EMPTY_EXERCISE, exerciseToForm, parsePlanDay, weekdayName, type ExerciseForm } from '@/features/training/plan';
 import { deletePlanDay, getPlanDay, savePlanDay } from '@/features/training/repo';
-import { useConfirmDiscard } from '@/hooks/use-confirm-discard';
 import { alertFailed } from '@/lib/alert-failed';
 
 /** Edit the workout for one weekday: a name plus exercises with target sets × reps @ weight. */
 export default function PlanDayEditScreen() {
-  const { colors } = useTheme();
   const weekday = Number(useLocalSearchParams<{ weekday: string }>().weekday);
   const [status, setStatus] = useState<'loading' | 'failed' | 'ready'>('loading');
   const [attempt, setAttempt] = useState(0);
@@ -93,7 +90,7 @@ export default function PlanDayEditScreen() {
       <Screen>
         <Stack.Screen options={{ title: weekdayName(weekday) }} />
         {status === 'loading' ? (
-          <ActivityIndicator color={colors.textMuted} accessibilityLabel="Loading your plan" style={styles.flex} />
+          <Loading label="Loading your plan" />
         ) : (
           <EmptyState
             title="Your plan could not be loaded"
@@ -110,52 +107,47 @@ export default function PlanDayEditScreen() {
     );
   }
 
-  // On a card the field takes the screen's color, to stand out.
-  const onCard = { backgroundColor: colors.background };
-
   return (
-    <Screen scroll style={styles.content}>
+    <FooterScreen error={error} actions={[{ label: 'Save plan', onPress: () => void save(), loading: saving, primary: true }]}>
       <Stack.Screen options={{ title: weekdayName(weekday) }} />
-      <View style={styles.field}>
-        <Label>Workout name</Label>
-        <Input
-          value={title}
-          onChangeText={(t) => {
-            setTitle(t);
-            setError(null);
-          }}
-          accessibilityLabel="Workout name"
-          placeholder="e.g. Push, Legs, Full body"
-        />
-      </View>
+      <Input
+        label="Workout name"
+        value={title}
+        onChangeText={(t) => {
+          setTitle(t);
+          setError(null);
+        }}
+        placeholder="e.g. Push, Legs, Full body"
+      />
 
       {rows.map((r, i) => (
-        <Card key={i}>
-          <View style={styles.tools}>
-            <Text variant="heading" style={styles.flex}>
-              Exercise {i + 1}
-            </Text>
-            <IconButton icon="arrow.up" label={`Move exercise ${i + 1} up`} size={minTouch} onPress={() => move(i, -1)} disabled={i === 0} />
-            <IconButton
-              icon="arrow.down"
-              label={`Move exercise ${i + 1} down`}
-              size={minTouch}
-              onPress={() => move(i, 1)}
-              disabled={i === rows.length - 1}
-            />
-            <IconButton
-              icon="xmark"
-              label={`Remove exercise ${i + 1}`}
-              size={minTouch}
-              onPress={() => setRows((prev) => prev.filter((_, j) => j !== i))}
-            />
-          </View>
+        <Card
+          key={i}
+          title={`Exercise ${i + 1}`}
+          action={
+            <View style={styles.tools}>
+              <IconButton icon="arrow.up" label={`Move exercise ${i + 1} up`} size={minTouch} onPress={() => move(i, -1)} disabled={i === 0} />
+              <IconButton
+                icon="arrow.down"
+                label={`Move exercise ${i + 1} down`}
+                size={minTouch}
+                onPress={() => move(i, 1)}
+                disabled={i === rows.length - 1}
+              />
+              <IconButton
+                icon="xmark"
+                label={`Remove exercise ${i + 1}`}
+                size={minTouch}
+                onPress={() => setRows((prev) => prev.filter((_, j) => j !== i))}
+              />
+            </View>
+          }
+        >
           <Input
             value={r.name}
             onChangeText={(name) => update(i, { name })}
             accessibilityLabel={`Name of exercise ${i + 1}`}
             placeholder="e.g. Bench press"
-            style={onCard}
           />
           <View style={styles.numbers}>
             {(
@@ -166,15 +158,14 @@ export default function PlanDayEditScreen() {
               ] as const
             ).map(([key, label, kb, placeholder]) => (
               <View key={key} style={[styles.number, key === 'weight' && styles.wide]}>
-                <Label>{label}</Label>
                 <Input
+                  label={label}
                   value={r[key]}
                   onChangeText={(t) => update(i, { [key]: t })}
                   keyboardType={kb}
                   accessibilityLabel={`${label}, exercise ${i + 1}`}
                   placeholder={placeholder}
                   selectTextOnFocus
-                  style={onCard}
                 />
               </View>
             ))}
@@ -184,24 +175,14 @@ export default function PlanDayEditScreen() {
 
       <Button label="Add exercise" icon="plus" variant="soft" onPress={() => setRows((prev) => [...prev, { ...EMPTY_EXERCISE }])} />
 
-      {error ? (
-        <Text variant="caption" color="danger" accessibilityRole="alert">
-          {error}
-        </Text>
-      ) : null}
-
-      <Button label="Save plan" onPress={save} loading={saving} />
       {exists && <Button label="Make this a rest day" variant="danger" onPress={makeRestDay} />}
-    </Screen>
+    </FooterScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { gap: spacing.md },
-  field: { gap: spacing.xs },
   tools: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   numbers: { flexDirection: 'row', gap: spacing.sm },
-  number: { flex: 1, gap: spacing.xs },
+  number: { flex: 1 },
   wide: { flex: 2 },
-  flex: { flex: 1 },
 });

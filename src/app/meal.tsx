@@ -1,13 +1,11 @@
 import { and, eq } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { Button, EmptyState, IconButton, minTouch, radius, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
+import { Button, Card, EmptyState, Loading, radius, Row, Rows, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
 import { useState } from 'react';
-import { ActionSheetIOS, ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActionSheetIOS, StyleSheet, View } from 'react-native';
 
-import { Card } from '@/components/card';
-import { Tap } from '@/components/tap';
 import { userDb } from '@/db/user/client';
 import { mealLog } from '@/db/user/schema';
 import { isMeal, MEAL_ICONS, MEAL_LABELS, MEALS, type Meal } from '@/features/diet/meals';
@@ -45,17 +43,14 @@ export default function MealScreen() {
 
   return (
     <Screen scroll style={styles.content}>
+      <Stack.Screen options={{ title: MEAL_LABELS[meal] }} />
       <View style={styles.header}>
         <View style={[styles.icon, { backgroundColor: colors.accentSoft }]}>
           <SymbolView name={MEAL_ICONS[meal]} size={26} tintColor={colors.accentText} />
         </View>
-        <View style={styles.flex}>
-          <Text variant="title">{MEAL_LABELS[meal]}</Text>
-          <Text variant="caption" color="textMuted">
-            {t.kcal} kcal · P {t.proteinG} · C {t.carbsG} · F {t.fatG}
-          </Text>
-        </View>
-        <IconButton icon="xmark" label="Close" size={minTouch} onPress={() => router.back()} />
+        <Text color="textMuted" style={styles.flex}>
+          {t.kcal} kcal · P {t.proteinG} · C {t.carbsG} · F {t.fatG}
+        </Text>
       </View>
 
       <View style={styles.actions}>
@@ -76,20 +71,19 @@ export default function MealScreen() {
           action={{ label: 'Try again', onPress: () => setAttempt((n) => n + 1) }}
         />
       ) : items.length === 0 && !updatedAt ? (
-        <ActivityIndicator color={colors.textMuted} accessibilityLabel="Loading" style={styles.spinner} />
+        <Loading />
       ) : items.length === 0 ? (
         <EmptyState title="Nothing logged yet" body="Search for a food or recipe, or snap a photo of your plate." />
       ) : (
-        <Card>
-          <View>
-            <Text variant="heading">Logged</Text>
+        <Card title="Logged">
             <Text variant="caption" color="textMuted">
               Tap a food to move or delete it.
             </Text>
-          </View>
-          {items.map((e) => (
-            <EntryRow key={e.id} entry={e} />
-          ))}
+          <Rows>
+            {items.map((e) => (
+              <EntryRow key={e.id} entry={e} />
+            ))}
+          </Rows>
         </Card>
       )}
     </Screen>
@@ -97,7 +91,7 @@ export default function MealScreen() {
 }
 
 function EntryRow({ entry }: { entry: Entry }) {
-  const { colors } = useTheme();
+  const details = `${entry.grams} ${entry.unit} · P ${entry.proteinG} · C ${entry.carbsG} · F ${entry.fatG}`;
   const openActions = () => {
     const otherMeals = MEALS.filter((m) => m !== entry.meal);
     const options = ['Delete', ...otherMeals.map((m) => `Move to ${MEAL_LABELS[m]}`), 'Cancel'];
@@ -111,31 +105,21 @@ function EntryRow({ entry }: { entry: Entry }) {
   };
 
   return (
-    <Tap onPress={openActions} accessibilityHint="Move or delete" style={[styles.entry, { borderTopColor: colors.line }]}>
-      <View style={styles.flex}>
-        <Text numberOfLines={2}>{entry.name}</Text>
-        <Text variant="caption" color="textMuted">
-          {entry.grams} {entry.unit} · P {entry.proteinG} · C {entry.carbsG} · F {entry.fatG}
-        </Text>
-      </View>
+    <Row
+      title={entry.name}
+      lines={[details]}
+      label={`${entry.name}, ${entry.kcal} kcal, ${details}. Move or delete`}
+      onPress={openActions}
+    >
       <Text>{entry.kcal} kcal</Text>
-    </Tap>
+    </Row>
   );
 }
 
 const styles = StyleSheet.create({
   content: { gap: spacing.md },
   flex: { flex: 1 },
-  spinner: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   icon: { width: 48, height: 48, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', borderCurve: 'continuous' },
   actions: { gap: spacing.sm },
-  entry: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    minHeight: minTouch,
-    paddingTop: spacing.sm,
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
 });

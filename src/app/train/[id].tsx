@@ -1,11 +1,10 @@
 import { asc, eq } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Button, EmptyState, minTouch, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
+import { Button, Card, EmptyState, ErrorText, Loading, minTouch, Screen, spacing, Text } from 'oev-design-system/native';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
-import { Card } from '@/components/card';
 import { Input } from '@/components/input';
 import { Tap } from '@/components/tap';
 import { userDb } from '@/db/user/client';
@@ -43,7 +42,6 @@ export default function WorkoutScreen() {
 
 /** One workout: log sets per exercise, with the plan's target and last time's sets as a guide. */
 function Workout({ onRetry }: { onRetry: () => void }) {
-  const { colors } = useTheme();
   const id = Number(useLocalSearchParams<{ id: string }>().id);
 
   const sessionQuery = useLiveQuery(userDb.select().from(workoutSession).where(eq(workoutSession.id, id)), [id]);
@@ -110,7 +108,7 @@ function Workout({ onRetry }: { onRetry: () => void }) {
   if (queries.some((q) => !q.updatedAt)) {
     return (
       <Screen>
-        <ActivityIndicator color={colors.textMuted} accessibilityLabel="Loading this workout" style={styles.flex} />
+        <Loading label="Loading this workout" />
       </Screen>
     );
   }
@@ -218,13 +216,10 @@ function ExerciseCard(props: {
   readOnly: boolean;
 }) {
   const { sessionId, name, planned, sets, lastTime, readOnly } = props;
-  const { colors } = useTheme();
   // null = follow the suggestion; once Adi types, keep what he typed until the set is logged.
   const [input, setInput] = useState<{ reps: string; weight: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const shown = input ?? nextSetPrefill(sets, lastTime?.sets ?? [], planned);
-  // On a card the field takes the screen's color, to stand out.
-  const inputStyle = [styles.flex, { backgroundColor: colors.background }];
 
   async function add() {
     const parsed = parseSet(shown.reps, shown.weight);
@@ -250,20 +245,17 @@ function ExerciseCard(props: {
   }
 
   return (
-    <Card>
-      <View style={styles.head}>
-        <Text variant="heading">{name}</Text>
-        {planned && (
-          <Text variant="caption" color="textMuted">
-            Plan: {formatTarget(planned)}
-          </Text>
-        )}
-        {lastTime && lastTime.sets.length > 0 && (
-          <Text variant="caption" color="textMuted">
-            Last time ({dayLabel(lastTime.date)}): {lastTime.sets.map(formatSet).join(', ')}
-          </Text>
-        )}
-      </View>
+    <Card title={name}>
+      {planned ? (
+        <Text variant="caption" color="textMuted">
+          Plan: {formatTarget(planned)}
+        </Text>
+      ) : null}
+      {lastTime && lastTime.sets.length > 0 ? (
+        <Text variant="caption" color="textMuted">
+          Last time ({dayLabel(lastTime.date)}): {lastTime.sets.map(formatSet).join(', ')}
+        </Text>
+      ) : null}
       {sets.map((s, i) => (
         <Tap
           key={s.id}
@@ -289,7 +281,7 @@ function ExerciseCard(props: {
               placeholder="reps"
               accessibilityLabel={`Reps of ${name}`}
               selectTextOnFocus
-              style={inputStyle}
+              style={styles.flex}
             />
             <Text variant="caption" color="textMuted">
               ×
@@ -301,15 +293,11 @@ function ExerciseCard(props: {
               placeholder="kg"
               accessibilityLabel={`Weight in kg for ${name}`}
               selectTextOnFocus
-              style={inputStyle}
+              style={styles.flex}
             />
             <Button label="Log set" accessibilityLabel={`Log set for ${name}`} variant="soft" onPress={add} />
           </View>
-          {error ? (
-            <Text variant="caption" color="danger" accessibilityRole="alert">
-              {error}
-            </Text>
-          ) : null}
+          <ErrorText>{error}</ErrorText>
           {supportsFormCheck(name) && (
             <Button
               label="Count reps with camera"
@@ -335,7 +323,6 @@ const styles = StyleSheet.create({
   content: { gap: spacing.md },
   inputRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1 },
-  head: { gap: spacing.xs },
   setRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: minTouch },
   setNo: { width: 20 },
 });

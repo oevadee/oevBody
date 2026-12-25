@@ -3,13 +3,13 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { Button, EmptyState, minTouch, radius, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
+import { Button, Card, EmptyState, Loading, minTouch, radius, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
+import { useConfirmDiscard } from 'oev-design-system/navigation';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
-import { Card } from '@/components/card';
+import { Field } from '@/components/field';
 import { Input } from '@/components/input';
-import { Label } from '@/components/label';
 import { MacroRow } from '@/components/macro-row';
 import { MealPicker } from '@/components/meal-picker';
 import { SignInHint } from '@/components/sign-in-hint';
@@ -19,7 +19,6 @@ import { logEstimatedFoods } from '@/features/diet/repo';
 import { sumMacros } from '@/features/food/macros';
 import { estimateFromPhoto } from '@/features/photo/client';
 import { draftMacros, draftsToLog, toDrafts, type PhotoItemDraft } from '@/features/photo/estimate';
-import { useConfirmDiscard } from '@/hooks/use-confirm-discard';
 import { alertFailed } from '@/lib/alert-failed';
 import { dayKey, isDayKey } from '@/lib/date';
 
@@ -106,21 +105,20 @@ export default function PhotoLogScreen() {
   const total = sumMacros(included.map(draftMacros));
   const nothingFound = drafts?.length === 0;
 
-  // On a card the field takes the screen's color, to stand out.
-  const onCard = { backgroundColor: colors.background };
-
   return (
     <Screen scroll style={styles.content}>
       <SignInHint what="Photo logging" />
-      <View style={styles.field}>
-        <Label>Meal</Label>
+      <Field label="Meal">
         <MealPicker value={meal} onChange={setMeal} />
-      </View>
+      </Field>
 
-      <View style={styles.field}>
-        <Label>Note (optional)</Label>
-        <Input value={note} onChangeText={setNote} placeholder="such as fried in butter, 2 eggs" accessibilityLabel="Note for the estimate" />
-      </View>
+      <Input
+        label="Note (optional)"
+        value={note}
+        onChangeText={setNote}
+        placeholder="such as fried in butter, 2 eggs"
+        accessibilityLabel="Note for the estimate"
+      />
 
       <View style={styles.row}>
         <Button
@@ -144,12 +142,7 @@ export default function PhotoLogScreen() {
         />
       ) : null}
 
-      {busy ? (
-        <View style={[styles.row, styles.status]}>
-          <ActivityIndicator color={colors.accentText} />
-          <Text>Looking at your plate…</Text>
-        </View>
-      ) : null}
+      {busy ? <Loading label="Looking at your plate…" /> : null}
 
       {problem && photo ? (
         <EmptyState title="No estimate yet" body={problem} action={{ label: 'Try again', onPress: () => estimate(photo) }} />
@@ -180,7 +173,7 @@ export default function PhotoLogScreen() {
                   tintColor={d.include ? colors.accentText : colors.textMuted}
                 />
               </Tap>
-              <Input value={d.name} onChangeText={(name) => update(i, { name })} accessibilityLabel="Food name" style={[styles.flex, onCard]} />
+              <Input value={d.name} onChangeText={(name) => update(i, { name })} accessibilityLabel="Food name" style={styles.flex} />
             </View>
             <View style={styles.row}>
               <Input
@@ -188,7 +181,7 @@ export default function PhotoLogScreen() {
                 onChangeText={(amount) => update(i, { amount })}
                 keyboardType="decimal-pad"
                 accessibilityLabel={`Amount of ${d.name}`}
-                style={[styles.amount, onCard]}
+                style={styles.amount}
               />
               <Text variant="caption">{d.unit}</Text>
               <Text variant="caption" color="textMuted" style={styles.flex}>
@@ -201,8 +194,7 @@ export default function PhotoLogScreen() {
 
       {drafts && drafts.length > 0 ? (
         <>
-          <Card>
-            <Text variant="heading">Total</Text>
+          <Card title="Total">
             <MacroRow macros={total} />
             <Text variant="caption" color="textMuted">
               These are estimates. Check the amounts before logging.
@@ -217,13 +209,11 @@ export default function PhotoLogScreen() {
 
 const styles = StyleSheet.create({
   content: { gap: spacing.md },
-  field: { gap: spacing.xs },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1 },
   amount: { width: 90 },
   photo: { width: '100%', aspectRatio: 4 / 3, borderRadius: radius.xl, borderCurve: 'continuous' },
   dimmed: { opacity: 0.5 },
-  status: { justifyContent: 'center' },
   excluded: { opacity: 0.4 },
   check: { minWidth: minTouch, minHeight: minTouch, alignItems: 'center', justifyContent: 'center' },
 });

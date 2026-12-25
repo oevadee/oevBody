@@ -1,4 +1,4 @@
-import { Button, Card, Loading, Segmented, TextField } from 'oev-design-system/web';
+import { Button, Card, Loading, Page, Rows, Segmented, TextField } from 'oev-design-system/web';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
 import { defaultMeal, isMeal, MEAL_LABELS, MEALS, type Meal } from '@/features/diet/meals';
@@ -9,7 +9,6 @@ import { dayKey, isDayKey } from '@/lib/date';
 import { callFunction } from '../account/client';
 import { useData } from '../data/DataProvider';
 import { useRouter } from '../router';
-import { BackLink } from '../ui/BackLink';
 import { Icon } from '../ui/icons';
 import { MacroRow } from '../ui/Macros';
 import { toJpegBase64 } from '../ui/photo';
@@ -59,9 +58,7 @@ export function PhotoPage() {
   const included = drafts.filter((d) => d.include);
 
   return (
-    <div className="stack">
-      <BackLink href={back} label="Today" />
-      <h1 className="title">Log from a photo</h1>
+    <Page title="Log from a photo" back={{ href: back, label: 'Today' }}>
       <Card>
         <Segmented label="Meal" options={MEALS.map((value) => ({ value, label: MEAL_LABELS[value] }))} value={meal} onChange={setMeal} />
         <TextField label="Note, if it helps" placeholder="Such as fried in butter, 2 eggs" maxLength={300} value={note} onChangeText={setNote} />
@@ -87,11 +84,11 @@ export function PhotoPage() {
       {drafts.length ? (
         <Card title="Check the amounts">
           <form className="stack" onSubmit={log} noValidate>
-            <ul className="rows">
+            <Rows>
               {drafts.map((d, i) => {
                 const macros = draftMacros(d);
                 return (
-                  <li key={i} className={d.include ? 'edit-row' : 'edit-row off'}>
+                  <div key={i} className={d.include ? 'edit-row' : 'edit-row off'}>
                     <div className="row">
                       <label className="check"><input type="checkbox" aria-label={`Log ${d.name}`} checked={d.include} onChange={() => change(i, { include: !d.include })} /></label>
                       <TextField className="grow" aria-label="Name of the food" value={d.name} onChangeText={(name) => change(i, { name })} />
@@ -101,10 +98,10 @@ export function PhotoPage() {
                       <span>{d.unit}</span>
                       <span className="oev-note">{macros.kcal} kcal · P {macros.proteinG} · C {macros.carbsG} · F {macros.fatG}</span>
                     </div>
-                  </li>
+                  </div>
                 );
               })}
-            </ul>
+            </Rows>
             <MacroRow macros={sumMacros(included.map(draftMacros))} />
             <p className="oev-note">These are estimates. Check the amounts before logging.</p>
             <Button type="submit" disabled={included.length === 0} label={`Log ${included.length} ${included.length === 1 ? 'food' : 'foods'}`} />
@@ -112,7 +109,7 @@ export function PhotoPage() {
         </Card>
       ) : null}
       {error ? <p role="alert" className="oev-error">{error}</p> : null}
-    </div>
+    </Page>
   );
 }
 

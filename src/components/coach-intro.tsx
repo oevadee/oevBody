@@ -1,7 +1,6 @@
-import { Button, Chip, radius, spacing, Text, useTheme } from 'oev-design-system/native';
+import { Button, Loading, Chip, radius, spacing, Text, useTheme } from 'oev-design-system/native';
 import { useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Dimensions,
   ScrollView,
   StyleSheet,
@@ -146,7 +145,7 @@ export function CoachIntro() {
             ))}
           </View>
         )}
-        {phase === 'planning' && <ActivityIndicator color={colors.textMuted} accessibilityLabel="Writing your plan" style={styles.coach} />}
+        {phase === 'planning' && <Loading label="Writing your plan" />}
         {phase === 'failed' && <Button label="Try again" onPress={() => writePlan(answers as CoachProfile)} />}
         {phase === 'plan' && reply && (
           <>

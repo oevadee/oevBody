@@ -2,12 +2,13 @@ import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { router, Stack } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { Button, EmptyState, IconButton, minTouch, radius, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
+import {
+  Button, Card, EmptyState, IconButton, Loading, minTouch, radius, Row, Rows, Screen, spacing, Text, useTheme,
+} from 'oev-design-system/native';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Label } from '@/components/label';
-import { Card } from '@/components/card';
 import { CoachIntro } from '@/components/coach-intro';
 import { Tap } from '@/components/tap';
 import { figures } from '@/constants/figures';
@@ -103,7 +104,7 @@ function Training({ onRetry }: { onRetry: () => void }) {
   if (profile === undefined || queries.some((q) => !q.updatedAt)) {
     return (
       <Screen>
-        <ActivityIndicator color={colors.textMuted} accessibilityLabel="Loading your training" style={styles.flex} />
+        <Loading label="Loading your training" />
       </Screen>
     );
   }
@@ -145,19 +146,23 @@ function Training({ onRetry }: { onRetry: () => void }) {
           </Text>
           <Text variant="heading">{todayTitle ?? 'Rest day'}</Text>
         </View>
-        {(todayPlan ?? []).map((e, i) => (
-          <View key={i} style={styles.exercise}>
-            <Text variant="caption" color="textMuted" style={styles.number}>
-              {i + 1}
-            </Text>
-            <Text style={styles.flex} numberOfLines={1}>
-              {e.name}
-            </Text>
-            <Text variant="caption" color="textMuted">
-              {formatTarget(e)}
-            </Text>
-          </View>
-        ))}
+        <Rows>
+          {(todayPlan ?? []).map((e, i) => (
+            <Row
+              key={i}
+              title={e.name}
+              picture={
+                <Text variant="caption" color="textMuted" style={styles.number}>
+                  {i + 1}
+                </Text>
+              }
+            >
+              <Text variant="caption" color="textMuted">
+                {formatTarget(e)}
+              </Text>
+            </Row>
+          ))}
+        </Rows>
         {!todayTitle && (
           <Text variant="caption" color="textMuted">
             Nothing planned. Rest up, or start a workout anyway.
@@ -180,24 +185,19 @@ function Training({ onRetry }: { onRetry: () => void }) {
         </View>
       </Card>
 
-      <Tap
+      <Card
+        title="Ask coach"
+        icon="sparkles"
+        action={<SymbolView name="chevron.right" size={14} weight="semibold" tintColor={colors.textMuted} />}
+        accessibilityLabel="Ask the AI coach"
         onPress={() => router.push('/coach')}
-        style={[styles.coach, { backgroundColor: colors.surface }]}
-        accessibilityLabel="Ask the AI coach">
-        <View style={[styles.coachIcon, { backgroundColor: colors.accentSoft }]}>
-          <SymbolView name="sparkles" size={22} tintColor={colors.accentText} />
-        </View>
-        <View style={styles.flex}>
-          <Text style={styles.name}>Ask coach</Text>
-          <Text variant="caption" color="textMuted">
-            Change the plan or get next week’s weights
-          </Text>
-        </View>
-        <SymbolView name="chevron.right" size={14} weight="semibold" tintColor={colors.textMuted} />
-      </Tap>
+      >
+        <Text variant="caption" color="textMuted">
+          Change the plan or get next week’s weights
+        </Text>
+      </Card>
 
-      <Card>
-        <Text variant="heading">This week</Text>
+      <Card title="This week">
         <View style={styles.week}>
           {WEEKDAYS.map((d) => {
             const plan = week?.find((w) => w.weekday === d.weekday);
@@ -226,28 +226,26 @@ function Training({ onRetry }: { onRetry: () => void }) {
       {history.length === 0 ? (
         <EmptyState title="No workouts yet" body="Start a workout above, and it shows up here." />
       ) : (
-        <Card>
-          <Text variant="heading">Recent</Text>
-          <View>
-            {history.map((h, i) => (
-              <Tap
+        <Card title="Recent">
+          <Rows>
+            {history.map((h) => (
+              <Row
                 key={h.id}
-                onPress={() => router.push({ pathname: '/train/[id]' as never, params: { id: h.id } })}
-                style={[styles.history, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line }]}>
-                <Text numberOfLines={1}>{h.title}</Text>
-                <Text variant="caption" color="textMuted" numberOfLines={1}>
-                  {[
+                title={h.title}
+                lines={[
+                  [
                     dayLabel(h.date, today),
                     h.finishedAt ? null : 'In progress',
                     `${h.sets} ${h.sets === 1 ? 'set' : 'sets'}`,
                     h.volume > 0 ? `${Math.round(h.volume).toLocaleString('en-US')} kg` : null,
                   ]
                     .filter(Boolean)
-                    .join(' · ')}
-                </Text>
-              </Tap>
+                    .join(' · '),
+                ]}
+                onPress={() => router.push({ pathname: '/train/[id]' as never, params: { id: h.id } })}
+              />
             ))}
-          </View>
+          </Rows>
         </Card>
       )}
     </Screen>
@@ -257,10 +255,6 @@ function Training({ onRetry }: { onRetry: () => void }) {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   content: { gap: spacing.md },
-  flex: { flex: 1 },
-  coach: { borderRadius: radius.lg, borderCurve: 'continuous', padding: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  coachIcon: { width: 44, height: 44, borderRadius: radius.md, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
-  exercise: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   number: { width: 20 },
   startRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xs },
   start: { flex: 1 },
@@ -275,6 +269,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  history: { minHeight: minTouch, justifyContent: 'center', paddingVertical: spacing.sm },
-  name: { fontWeight: '600' },
 });

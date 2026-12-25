@@ -2,7 +2,7 @@ import { eq } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { IconButton, minTouch, radius, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
+import { Card, IconButton, minTouch, radius, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
 import { StyleSheet, View } from 'react-native';
 
 import { Label } from '@/components/label';
@@ -63,10 +63,11 @@ function MealTile({ meal, date, items }: { meal: Meal; date: string; items: Entr
   const kcal = sumMacros(items).kcal;
 
   return (
-    <Tap
+    <Card
       onPress={() => router.push({ pathname: '/meal', params: { meal, date } })}
       accessibilityLabel={`${label}, ${items.length ? `${kcal} kcal, ${summary.count}` : 'nothing logged'}`}
-      style={[styles.tile, { backgroundColor: colors.surface }]}>
+      style={styles.tile}
+    >
       <View style={styles.tileTop}>
         <View style={[styles.tileIcon, { backgroundColor: colors.accentSoft }]}>
           <SymbolView name={MEAL_ICONS[meal]} size={20} tintColor={colors.accentText} />
@@ -80,7 +81,7 @@ function MealTile({ meal, date, items }: { meal: Meal; date: string; items: Entr
       <Text variant="caption" color="textMuted" numberOfLines={1}>
         {summary.names}
       </Text>
-    </Tap>
+    </Card>
   );
 }
 
@@ -89,7 +90,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   day: { flex: 1, minHeight: minTouch, alignItems: 'center', justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-  tile: { flexBasis: '45%', flexGrow: 1, minHeight: 150, borderRadius: radius.lg, borderCurve: 'continuous', padding: spacing.md, gap: spacing.xs },
+  tile: { flexBasis: '45%', flexGrow: 1, minHeight: 150, gap: spacing.xs },
   tileTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   tileIcon: { width: 36, height: 36, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   tileName: { marginTop: spacing.xs },

@@ -1,4 +1,4 @@
-import { Button, Card, Profile, ProfileForm, Settings } from 'oev-design-system/web';
+import { Button, Card, Page, Profile, ProfileForm, Settings } from 'oev-design-system/web';
 import { useState } from 'react';
 
 import { dayKey } from '@/lib/date';
@@ -44,8 +44,7 @@ export function SettingsPage({ email }: { email: string }) {
     setFailed(true);
   };
   return (
-    <div className="stack">
-      <h1 className="title">Profile and settings</h1>
+    <Page title="Profile and settings">
       <Profile
         person={person}
         stats={[
@@ -83,6 +82,6 @@ export function SettingsPage({ email }: { email: string }) {
       </Settings>
       {isEditing ? <TargetsDialog onClose={() => setEditing(false)} /> : null}
       {question ? <DeleteAccountDialog others={question.others} onDelete={(everywhere) => void remove(everywhere)} onClose={() => setQuestion(null)} /> : null}
-    </div>
+    </Page>
   );
 }

@@ -1,4 +1,4 @@
-import { Button, Card, Loading } from 'oev-design-system/web';
+import { Button, Card, Loading, Page, Row, Rows, TextArea } from 'oev-design-system/web';
 import { useState, type FormEvent } from 'react';
 
 import { parseCoachReply, profileLine, type CoachReply } from '@/features/coach/coach';
@@ -9,8 +9,9 @@ import { callFunction } from '../account/client';
 import { useData } from '../data/DataProvider';
 import { coachRequest } from '../data/derive';
 import { useRouter } from '../router';
-import { BackLink } from '../ui/BackLink';
 import { CoachIntro } from '../ui/CoachIntro';
+
+const BACK = { href: '/train', label: 'Train' };
 
 export function CoachPage() {
   const { plan, workouts, profile, saveProfile, usePlan: replacePlan } = useData();
@@ -23,9 +24,7 @@ export function CoachPage() {
 
   if (!profile || isIntroducing) {
     return (
-      <div className="stack">
-        <BackLink href="/train" label="Train" />
-        <h1 className="title">Your coach</h1>
+      <Page title="Your coach" back={BACK}>
         <CoachIntro
           known={profile}
           onDone={(next) => {
@@ -33,7 +32,7 @@ export function CoachPage() {
             setIntroducing(false);
           }}
         />
-      </div>
+      </Page>
     );
   }
   const hasPlan = Object.keys(plan).length > 0;
@@ -54,21 +53,18 @@ export function CoachPage() {
     }
   };
   return (
-    <div className="stack">
-      <BackLink href="/train" label="Train" />
-      <h1 className="title">Ask coach</h1>
+    <Page title="Ask coach" back={BACK}>
       <Card title={profile.goal} action={<Button small variant="secondary" label="Edit" aria-label="Edit your details" onPress={() => setIntroducing(true)} />}><p className="oev-muted">{profileLine(profile)}</p></Card>
       <Card>
         <form className="stack" onSubmit={ask}>
-          <label className="oev-field">
-            <span className="oev-field-label">{hasPlan ? 'What should change?' : 'Anything the coach should know?'}</span>
-            <textarea
-              className="oev-input area" rows={3} value={request} onChange={(event) => setRequest(event.target.value)}
-              maxLength={1000}
-              placeholder={hasPlan ? 'Such as: more shoulders, or only 45 minutes on Fridays. Leave empty for next week’s weights.' : 'Such as: only 45 minutes on Fridays. You can leave it empty.'}
-            />
-          </label>
-          <p className="oev-note">The coach also reads your plan and the last 4 weeks of logged sets.</p>
+          <TextArea
+            label={hasPlan ? 'What should change?' : 'Anything the coach should know?'}
+            note="The coach also reads your plan and the last 4 weeks of logged sets."
+            maxLength={1000}
+            placeholder={hasPlan ? 'Such as: more shoulders, or only 45 minutes on Fridays. Leave empty for next week’s weights.' : 'Such as: only 45 minutes on Fridays. You can leave it empty.'}
+            value={request}
+            onChangeText={setRequest}
+          />
           <div><Button type="submit" variant={reply ? 'secondary' : 'primary'} disabled={isBusy} label={reply ? 'Ask again' : hasPlan ? 'Ask coach' : 'Write my plan'} /></div>
         </form>
       </Card>
@@ -80,11 +76,11 @@ export function CoachPage() {
           <div className="grid">
             {reply.days.map((day) => (
               <Card key={day.weekday} title={day.title} action={<span className="oev-note">{weekdayName(day.weekday)}</span>}>
-                <ul className="rows">
+                <Rows>
                   {day.exercises.map((e, i) => (
-                    <li key={i} className="item"><span className="grow">{e.name}</span><span className="oev-note">{formatTarget(e)}</span></li>
+                    <Row key={i} title={e.name}><span className="oev-note">{formatTarget(e)}</span></Row>
                   ))}
-                </ul>
+                </Rows>
               </Card>
             ))}
           </div>
@@ -100,6 +96,6 @@ export function CoachPage() {
           </div>
         </>
       ) : null}
-    </div>
+    </Page>
   );
 }
