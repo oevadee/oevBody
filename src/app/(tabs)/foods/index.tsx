@@ -1,11 +1,9 @@
 import { router, useFocusEffect, useLocalSearchParams, type Href } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { Button, EmptyState, radius, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
+import { Button, EmptyState, Loading, Row, RowPlace, Screen, SearchField, spacing, Text } from 'oev-design-system/native';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 
-import { Input } from '@/components/input';
-import { ListRow } from '@/components/list-row';
 import { parseFoodKey } from '@/features/diet/food-ref';
 import { searchLoggable, type FoodHit } from '@/features/diet/foods';
 import { MEAL_LABELS, isMeal } from '@/features/diet/meals';
@@ -19,7 +17,6 @@ function hrefFor(hit: FoodHit, params: { meal?: string; date?: string }): Href {
 
 export default function FoodSearchScreen() {
   const db = useSQLiteContext();
-  const { colors } = useTheme();
   // Set when opened from Today's "+ Add" for a meal; passed on to the food page.
   const { meal, date } = useLocalSearchParams<{ meal?: string; date?: string }>();
   const passOn = { ...(meal ? { meal } : {}), ...(date ? { date } : {}) };
@@ -65,23 +62,19 @@ export default function FoodSearchScreen() {
                 Adding to {MEAL_LABELS[meal]}
               </Text>
             )}
-            <Input
+            <SearchField
+              label="Search foods"
               value={query}
               onChangeText={setQuery}
-              accessibilityLabel="Search foods"
               placeholder="Search foods, such as twaróg"
-              returnKeyType="search"
-              autoCorrect={false}
               autoFocus={isMeal(meal)}
-              clearButtonMode="while-editing"
-              style={styles.search}
             />
             <Button label="Your recipes" icon="book" variant="secondary" onPress={() => router.navigate('/foods/recipes')} />
           </View>
         }
         ListEmptyComponent={
           !found ? (
-            <ActivityIndicator color={colors.textMuted} accessibilityLabel="Loading your foods" style={styles.spinner} />
+            <Loading label="Loading your foods" />
           ) : !isCurrent ? undefined : found.hits === null ? (
             <EmptyState
               title="Search did not work"
@@ -103,7 +96,9 @@ export default function FoodSearchScreen() {
           )
         }
         renderItem={({ item, index }) => (
-          <ListRow title={item.name} subtitle={item.subtitle} isFirst={index === 0} onPress={() => router.push(hrefFor(item, passOn))} />
+          <RowPlace isFirst={index === 0}>
+            <Row title={item.name} lines={[item.subtitle]} onPress={() => router.push(hrefFor(item, passOn))} />
+          </RowPlace>
         )}
       />
     </Screen>
@@ -112,7 +107,5 @@ export default function FoodSearchScreen() {
 
 const styles = StyleSheet.create({
   list: { flexGrow: 1, padding: spacing.md },
-  spinner: { flexGrow: 1 },
-  search: { borderRadius: radius.full },
   header: { gap: spacing.md, paddingBottom: spacing.sm },
 });

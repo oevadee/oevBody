@@ -1,4 +1,4 @@
-import { Button, Card, Chip, ConfirmDialog, EmptyState, Segmented, TextField } from 'oev-design-system/web';
+import { Button, Card, Chip, ConfirmDialog, EmptyState, Page, Row, Rows, Segmented, TextField } from 'oev-design-system/web';
 import { useState, type FormEvent } from 'react';
 
 import { defaultMeal, isMeal, MEAL_LABELS, MEALS, type Meal } from '@/features/diet/meals';
@@ -9,7 +9,6 @@ import { useData } from '../data/DataProvider';
 import { totalsOf } from '../data/derive';
 import type { Food } from '../data/types';
 import { useRouter } from '../router';
-import { BackLink } from '../ui/BackLink';
 import { MacroRow } from '../ui/Macros';
 
 export function FoodPage({ foodKey }: { foodKey: string }) {
@@ -42,15 +41,12 @@ export function FoodPage({ foodKey }: { foodKey: string }) {
   };
 
   return (
-    <div className="stack">
-      <BackLink href={query.size ? `/foods?${query}` : '/foods'} label="Foods" />
-      <div className="page-head">
-        <div>
-          <h1 className="title">{food.name}</h1>
-          <p className="oev-muted">{[food.kind === 'recipe' ? 'Recipe' : food.kind === 'custom' ? 'My food' : null, food.brand].filter(Boolean).join(' · ')}</p>
-        </div>
-        {food.kind === 'recipe' ? <Button variant="secondary" label="Edit recipe" onPress={() => navigate(`/recipe/${recipeId(food)}`)} /> : null}
-      </div>
+    <Page
+      title={food.name}
+      subtitle={[food.kind === 'recipe' ? 'Recipe' : food.kind === 'custom' ? 'My food' : null, food.brand].filter(Boolean).join(' · ')}
+      back={{ href: query.size ? `/foods?${query}` : '/foods', label: 'Foods' }}
+      actions={food.kind === 'recipe' ? <Button variant="secondary" label="Edit recipe" onPress={() => navigate(`/recipe/${recipeId(food)}`)} /> : null}
+    >
       <div className="grid">
         <div className="stack">
           <Card title={`Per 100 ${food.basis}`}><MacroRow macros={food.per100} /></Card>
@@ -84,7 +80,7 @@ export function FoodPage({ foodKey }: { foodKey: string }) {
         onConfirm={remove}
         onCancel={() => setDeleting(false)}
       />
-    </div>
+    </Page>
   );
 }
 
@@ -100,11 +96,11 @@ function RecipeCard({ id }: { id: string }) {
     <>
       <Card title={`One serving, ${totals.servingGrams} g`}><MacroRow macros={totals.perServing} /></Card>
       <Card title="Ingredients">
-        <ul className="rows">
+        <Rows>
           {items.map((item) => (
-            <li key={item.foodKey} className="item"><span className="grow">{item.name}</span><span className="oev-note">{item.grams} g</span></li>
+            <Row key={item.foodKey} title={item.name}><span className="oev-note">{item.grams} g</span></Row>
           ))}
-        </ul>
+        </Rows>
         {totals.missing ? <p className="oev-note">A food that is gone counts as 0 kcal. Edit the recipe to replace it.</p> : null}
       </Card>
     </>

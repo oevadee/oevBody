@@ -1,4 +1,4 @@
-import { Button, EmptyState, Segmented, TextField } from 'oev-design-system/web';
+import { Button, Card, EmptyState, Page, Row, Rows, SearchField, Segmented } from 'oev-design-system/web';
 import { useMemo, useState } from 'react';
 
 import { isMeal, MEAL_LABELS } from '@/features/diet/meals';
@@ -6,7 +6,7 @@ import { isMeal, MEAL_LABELS } from '@/features/diet/meals';
 import { matches } from '../data/catalogue';
 import { useData } from '../data/DataProvider';
 import type { Food } from '../data/types';
-import { Link, useRouter } from '../router';
+import { useRouter } from '../router';
 import { Icon } from '../ui/icons';
 import { NewFoodDialog } from '../ui/NewFoodDialog';
 
@@ -43,18 +43,17 @@ export function FoodsPage() {
   );
 
   return (
-    <div className="stack">
-      <div className="page-head">
-        <div>
-          <h1 className="title">Foods</h1>
-          {isMeal(meal) ? <p className="oev-muted">Adding to {MEAL_LABELS[meal].toLowerCase()}</p> : null}
-        </div>
-        <div className="row">
+    <Page
+      title="Foods"
+      subtitle={isMeal(meal) ? `Adding to ${MEAL_LABELS[meal].toLowerCase()}` : null}
+      actions={
+        <>
           <Button variant="soft" icon={<Icon name="plus" size={18} />} label="New food" onPress={() => setAdding(true)} />
           <Button variant="secondary" icon={<Icon name="plus" size={18} />} label="New recipe" onPress={() => navigate('/recipe')} />
-        </div>
-      </div>
-      <TextField type="search" aria-label="Search foods" placeholder="Search foods, such as twaróg" value={text} onChangeText={setText} autoFocus={isMeal(meal)} />
+        </>
+      }
+    >
+      <SearchField label="Search foods" placeholder="Search foods, such as twaróg" value={text} onChangeText={setText} autoFocus={isMeal(meal)} />
       <Segmented label="Which foods" options={SHOWN} value={shown} onChange={setShown} />
       {found.length === 0 ? (
         <EmptyState
@@ -63,22 +62,21 @@ export function FoodsPage() {
           action={shown === 'recipe' ? { label: 'Write a recipe', onPress: () => navigate('/recipe') } : { label: 'Add a food', onPress: () => setAdding(true) }}
         />
       ) : (
-        <ul className="oev-card rows flush">
-          {found.map((food) => (
-            <li key={food.key}>
-              <Link href={open(food.key)} className="item">
-                <span className="grow">{food.name}<span className="oev-note">{describe(food)}</span></span>
+        <Card>
+          <Rows>
+            {found.map((food) => (
+              <Row key={food.key} title={food.name} lines={[describe(food)]} href={open(food.key)}>
                 <Icon name="right" size={18} />
-              </Link>
-            </li>
-          ))}
-        </ul>
+              </Row>
+            ))}
+          </Rows>
+        </Card>
       )}
       <p className="oev-note">
         Food data from <a href="https://world.openfoodfacts.org">Open Food Facts</a> contributors, under the{' '}
         <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>.
       </p>
       {isAdding ? <NewFoodDialog name={typed} onClose={() => setAdding(false)} onAdded={(key) => navigate(open(key))} /> : null}
-    </div>
+    </Page>
   );
 }

@@ -1,4 +1,4 @@
-import { Button, Card, ConfirmDialog, EmptyState, IconButton, TextField } from 'oev-design-system/web';
+import { Button, Card, ConfirmDialog, EmptyState, IconButton, Page, Row, Rows, TextField } from 'oev-design-system/web';
 import { useState, type FormEvent } from 'react';
 
 import { formatSet, formatTarget, nextSetPrefill, parseSet, volumeKg, type PlannedExercise } from '@/features/training/plan';
@@ -7,7 +7,6 @@ import { dayLabel } from '@/lib/date';
 import { useData } from '../data/DataProvider';
 import type { Workout } from '../data/types';
 import { useRouter } from '../router';
-import { BackLink } from '../ui/BackLink';
 import { Icon } from '../ui/icons';
 
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
@@ -29,6 +28,13 @@ export function WorkoutPage({ id }: { id: string }) {
   const exercises = names.filter((n, i) => names.findIndex((other) => same(n, other)) === i);
   const volume = volumeKg(workout.sets);
 
+  const details = [
+    dayLabel(workout.date),
+    `${workout.sets.length} ${workout.sets.length === 1 ? 'set' : 'sets'}`,
+    volume ? `${volume.toLocaleString('en-US')} kg` : null,
+    workout.finished ? 'Finished' : null,
+  ];
+
   const addExercise = (event: FormEvent) => {
     event.preventDefault();
     if (name.trim()) setAdded((now) => [...now, name.trim()]);
@@ -40,18 +46,14 @@ export function WorkoutPage({ id }: { id: string }) {
   };
 
   return (
-    <div className="stack">
-      <BackLink href="/train" label="Train" />
-      <div className="page-head">
-        <div>
-          <h1 className="title">{workout.title}</h1>
-          <p className="oev-muted">
-            {dayLabel(workout.date)} · {workout.sets.length} {workout.sets.length === 1 ? 'set' : 'sets'}
-            {volume ? ` · ${volume.toLocaleString('en-US')} kg` : ''}{workout.finished ? ' · finished' : ''}
-          </p>
-        </div>
+    <Page
+      title={workout.title}
+      subtitle={details.filter(Boolean).join(' · ')}
+      back={{ href: '/train', label: 'Train' }}
+      actions={
         <Button variant={workout.finished ? 'secondary' : 'primary'} label={workout.finished ? 'Edit workout' : 'Finish workout'} onPress={finish} />
-      </div>
+      }
+    >
       {exercises.length === 0 ? (
         <EmptyState title="No exercises yet" body={workout.finished ? 'Edit the workout to add one.' : 'Add your first exercise below to log a set.'} />
       ) : (
@@ -80,7 +82,7 @@ export function WorkoutPage({ id }: { id: string }) {
         }}
         onCancel={() => setDeleting(false)}
       />
-    </div>
+    </Page>
   );
 }
 
@@ -105,17 +107,15 @@ function ExerciseCard({ workout, name, planned }: { workout: Workout; name: stri
     <Card title={name} action={planned && !workout.finished ? <span className="oev-note one-line">{formatTarget(planned)}</span> : null}>
       {before && !workout.finished ? <p className="oev-note">Last time, {dayLabel(before.date)}: {lastTime.map(formatSet).join(', ')}</p> : null}
       {sets.length ? (
-        <ol className="rows">
+        <Rows>
           {sets.map((s, i) => (
-            <li key={s.id} className="item set">
-              <span className="number">{i + 1}</span>
-              <span className="grow">{formatSet(s)}</span>
+            <Row key={s.id} title={formatSet(s)} picture={<span className="number">{i + 1}</span>}>
               {workout.finished ? null : (
                 <IconButton size={32} icon={<Icon name="close" size={16} />} label={`Delete set ${i + 1} of ${name}`} onPress={() => deleteSet(s.id)} />
               )}
-            </li>
+            </Row>
           ))}
-        </ol>
+        </Rows>
       ) : null}
       {workout.finished ? null : (
         <form className="set-form" onSubmit={log}>

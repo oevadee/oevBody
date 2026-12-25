@@ -1,7 +1,6 @@
-import { spacing, Text } from 'oev-design-system/native';
-import { StyleSheet, View } from 'react-native';
+import { Card, Row, Rows, Text } from 'oev-design-system/native';
+import { View } from 'react-native';
 
-import { Card } from '@/components/card';
 import type { CoachReply } from '@/features/coach/coach';
 import { formatTarget, weekdayName } from '@/features/training/plan';
 
@@ -17,23 +16,17 @@ export function CoachPlanPreview({ reply }: { reply: CoachReply }) {
             </Text>
             <Text variant="heading">{d.title}</Text>
           </View>
-          {d.exercises.map((e, i) => (
-            <View key={i} style={styles.row}>
-              <Text style={styles.flex} numberOfLines={1}>
-                {e.name}
-              </Text>
-              <Text variant="caption" color="textMuted">
-                {formatTarget(e)}
-              </Text>
-            </View>
-          ))}
+          <Rows>
+            {d.exercises.map((e, i) => (
+              <Row key={i} title={e.name}>
+                <Text variant="caption" color="textMuted">
+                  {formatTarget(e)}
+                </Text>
+              </Row>
+            ))}
+          </Rows>
         </Card>
       ))}
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  flex: { flex: 1 },
-});

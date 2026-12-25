@@ -1,4 +1,4 @@
-import { Button, Card, EmptyState, IconButton, TextField } from 'oev-design-system/web';
+import { Button, CancelButton, Card, EmptyState, IconButton, Page, Row, Rows, SearchField, TextField } from 'oev-design-system/web';
 import { useMemo, useState, type FormEvent } from 'react';
 
 import { validateRecipe } from '@/features/recipes/draft';
@@ -10,8 +10,6 @@ import { useData } from '../data/DataProvider';
 import { totalsOf } from '../data/derive';
 import type { Food, Recipe } from '../data/types';
 import { useRouter } from '../router';
-import { BackLink } from '../ui/BackLink';
-import { DiscardDialog } from '../ui/Dialog';
 import { Icon } from '../ui/icons';
 import { MacroRow } from '../ui/Macros';
 
@@ -43,7 +41,6 @@ function Editor({ recipe }: { recipe?: Recipe }) {
   const { navigate } = useRouter();
   const [saved] = useState(() => (recipe ? toForm(recipe, findFood) : EMPTY_RECIPE_FORM));
   const [form, setForm] = useState(saved);
-  const [isAsking, setAsking] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const totals = formTotals(form);
   const back = recipe ? `/foods/${encodeURIComponent(`recipe:${recipe.id}`)}` : '/foods';
@@ -57,16 +54,7 @@ function Editor({ recipe }: { recipe?: Recipe }) {
     if (wrong.length === 0) navigate(`/foods/${encodeURIComponent(`recipe:${saveRecipe(draft, recipe?.id)}`)}`);
   };
   return (
-    <div className="stack">
-      <BackLink
-        href={back} label={recipe ? recipe.name : 'Foods'}
-        onClick={(event) => {
-          if (JSON.stringify(form) === JSON.stringify(saved)) return;
-          event.preventDefault();
-          setAsking(true);
-        }}
-      />
-      <h1 className="title">{recipe ? 'Edit recipe' : 'New recipe'}</h1>
+    <Page title={recipe ? 'Edit recipe' : 'New recipe'}>
       <div className="grid">
         <Card title="Ingredients">
           <IngredientSearch
@@ -74,19 +62,18 @@ function Editor({ recipe }: { recipe?: Recipe }) {
             onPick={({ key, name, per100 }) => setForm((now) => addItem(now, { foodKey: key, name, per100 }))}
           />
           {form.items.length ? (
-            <ul className="rows">
+            <Rows>
               {form.items.map((item) => (
-                <li key={item.foodKey} className="item">
-                  <span className="grow">{item.name}</span>
+                <Row key={item.foodKey} title={item.name}>
                   <TextField
                     className="amount" aria-label={`Grams of ${item.name}`} inputMode="decimal" value={item.grams}
                     onChangeText={(grams) => set({ items: form.items.map((i) => (i === item ? { ...i, grams } : i)) })}
                   />
                   <span className="oev-note">g</span>
                   <IconButton size={32} icon={<Icon name="close" size={16} />} label={`Remove ${item.name}`} onPress={() => set({ items: form.items.filter((i) => i !== item) })} />
-                </li>
+                </Row>
               ))}
-            </ul>
+            </Rows>
           ) : <p className="oev-muted">Search for the foods that go in it.</p>}
         </Card>
         <Card title="The dish">
@@ -100,12 +87,14 @@ function Editor({ recipe }: { recipe?: Recipe }) {
             <p className="oev-note">One serving, {totals.servingGrams} g</p>
             <MacroRow macros={totals.perServing} />
             {errors.length ? <div role="alert">{errors.map((error) => <p key={error} className="oev-error">{error}</p>)}</div> : null}
-            <Button type="submit" label="Save recipe" />
+            <div className="row">
+              <Button type="submit" label="Save recipe" />
+              <CancelButton isChanged={JSON.stringify(form) !== JSON.stringify(saved)} onCancel={() => navigate(back)} />
+            </div>
           </form>
         </Card>
       </div>
-      <DiscardDialog open={isAsking} onDiscard={() => navigate(back)} onKeep={() => setAsking(false)} />
-    </div>
+    </Page>
   );
 }
 
@@ -120,27 +109,32 @@ function IngredientSearch({ taken, onPick }: { taken: string[]; onPick: (food: F
   }, [ownFoods, search, text]);
   return (
     <>
-      <TextField type="search" aria-label="Search ingredients" placeholder="Search ingredients" value={text} onChangeText={setText} />
+      <SearchField label="Search ingredients" value={text} onChangeText={setText} />
       {found.length ? (
-        <ul className="rows" aria-label="Found">
-          {found.map((food) => (
-            <li key={food.key}>
-              <button
-                type="button" className="item" disabled={taken.includes(food.key)}
-                onClick={() => {
-                  onPick(food);
-                  setText('');
-                }}
+        <Rows label="Found">
+          {found.map((food) => {
+            const isTaken = taken.includes(food.key);
+            return (
+              <Row
+                key={food.key}
+                title={food.name}
+                lines={[
+                  [food.brand, `${Math.round(food.per100.kcal)} kcal / 100 ${food.basis}`, isTaken && 'in this recipe'].filter(Boolean).join(' · '),
+                ]}
+                onPress={
+                  isTaken
+                    ? undefined
+                    : () => {
+                        onPick(food);
+                        setText('');
+                      }
+                }
               >
-                <span className="grow">
-                  {food.name}
-                  <span className="oev-note">{[food.brand, `${Math.round(food.per100.kcal)} kcal / 100 ${food.basis}`].filter(Boolean).join(' · ')}</span>
-                </span>
-                <Icon name="plus" size={18} />
-              </button>
-            </li>
-          ))}
-        </ul>
+                {isTaken ? null : <Icon name="plus" size={18} />}
+              </Row>
+            );
+          })}
+        </Rows>
       ) : text.trim() ? <p className="oev-muted">No foods match “{text.trim()}”. Add it on the Foods page first.</p> : null}
     </>
   );

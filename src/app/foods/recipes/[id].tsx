@@ -1,10 +1,9 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { Button, EmptyState, Screen, spacing, Text, useTheme } from 'oev-design-system/native';
+import { Button, Card, EmptyState, Loading, Row, Rows, Screen, spacing, Text } from 'oev-design-system/native';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
-import { Card } from '@/components/card';
 import { MacroRow } from '@/components/macro-row';
 import { loadRecipeTotals, type LoadedRecipe } from '@/features/diet/foods';
 import { deleteRecipe } from '@/features/recipes/repo';
@@ -16,7 +15,6 @@ export default function RecipeScreen() {
   const { id, meal, date } = useLocalSearchParams<{ id: string; meal?: string; date?: string }>();
   const db = useSQLiteContext();
   const [data, setData] = useState<LoadedRecipe | null | undefined | 'failed'>(undefined);
-  const { colors } = useTheme();
 
   // Reload on focus so changes made in the editor show up.
   const load = useCallback(() => {
@@ -30,7 +28,7 @@ export default function RecipeScreen() {
   if (data === undefined) {
     return (
       <Screen>
-        <ActivityIndicator color={colors.textMuted} accessibilityLabel="Loading" style={styles.spinner} />
+        <Loading />
       </Screen>
     );
   }
@@ -82,34 +80,23 @@ export default function RecipeScreen() {
           {servings} {servings === 1 ? 'serving' : 'servings'} · {totalGrams} g
         </Text>
       </View>
-      <Card>
-        <Text variant="heading">Per serving</Text>
+      <Card title="Per serving">
         <Text variant="caption" color="textMuted">
           {totals.servingGrams} g
         </Text>
         <MacroRow macros={totals.perServing} />
       </Card>
-      <Card>
-        <Text variant="heading">Whole recipe</Text>
+      <Card title="Whole recipe">
         <MacroRow macros={totals.total} />
       </Card>
-      <Card>
-        <Text variant="heading">Ingredients</Text>
-        {items.map((i, index) => (
-          <View key={i.foodKey} style={[styles.itemRow, index > 0 && [styles.divided, { borderTopColor: colors.line }]]}>
-            <Text numberOfLines={1} style={styles.itemName} color={i.per100 ? 'text' : 'textMuted'}>
-              {i.name}
-            </Text>
-            <Text color="textMuted">{i.grams} g</Text>
-          </View>
-        ))}
-        {totals.missing > 0 && (
-          <Text variant="caption" color="textMuted">
-            {totals.missing === 1
-              ? '1 ingredient is no longer in the food list and counts as 0.'
-              : `${totals.missing} ingredients are no longer in the food list and count as 0.`}
-          </Text>
-        )}
+      <Card title="Ingredients">
+        <Rows>
+          {items.map((i) => (
+            <Row key={i.foodKey} title={i.name} lines={[!i.per100 && 'Not in the food list any more, so it counts as 0']}>
+              <Text color="textMuted">{i.grams} g</Text>
+            </Row>
+          ))}
+        </Rows>
       </Card>
       <Button
         label="Log this recipe"
@@ -128,10 +115,6 @@ export default function RecipeScreen() {
 
 const styles = StyleSheet.create({
   content: { gap: spacing.md },
-  spinner: { flex: 1 },
   head: { gap: spacing.xs },
   centered: { textAlign: 'center' },
-  itemRow: { flexDirection: 'row', gap: spacing.sm },
-  divided: { paddingTop: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth },
-  itemName: { flex: 1 },
 });

@@ -1,15 +1,15 @@
 import { router } from 'expo-router';
-import { Button, Screen, Segmented, spacing, Text } from 'oev-design-system/native';
+import { FooterScreen, Segmented, Text } from 'oev-design-system/native';
+import { useConfirmDiscard } from 'oev-design-system/navigation';
 import { useState } from 'react';
-import { StyleSheet, View, type KeyboardTypeOptions } from 'react-native';
+import type { KeyboardTypeOptions } from 'react-native';
 
+import { Field } from '@/components/field';
 import { Input } from '@/components/input';
-import { Label } from '@/components/label';
 import { EMPTY_FORM, validateCustomFood, type CustomFoodForm, type FormErrors } from '@/features/diet/custom-food';
 import { customFoodKey } from '@/features/diet/food-ref';
 import { createCustomFood } from '@/features/diet/repo';
 import { kcalFromMacrosHint } from '@/features/diet/kcal-hint';
-import { useConfirmDiscard } from '@/hooks/use-confirm-discard';
 import { alertFailed } from '@/lib/alert-failed';
 
 const BASES = [
@@ -45,33 +45,24 @@ export default function NewFoodScreen() {
   };
 
   const field = (label: string, key: keyof CustomFoodForm, keyboardType: KeyboardTypeOptions = 'default') => (
-    <View style={styles.field}>
-      <Label>{label}</Label>
-      <Input value={form[key]} onChangeText={set(key)} keyboardType={keyboardType} accessibilityLabel={label} />
-      {errors[key] ? (
-        <Text variant="caption" color="danger" accessibilityRole="alert">
-          {errors[key]}
-        </Text>
-      ) : null}
-    </View>
+    <Input label={label} value={form[key]} onChangeText={set(key)} keyboardType={keyboardType} error={errors[key]} />
   );
 
   const hint = kcalFromMacrosHint(form);
 
   return (
-    <Screen scroll style={styles.content}>
+    <FooterScreen actions={[{ label: 'Save food', onPress: () => void save(), primary: true }]}>
       {field('Name', 'name')}
       {field('Brand (optional)', 'brand')}
 
-      <View style={styles.field}>
-        <Label>Values per</Label>
+      <Field label="Values per">
         <Segmented
           label="Values per"
           options={BASES}
           value={form.basis}
           onChange={(basis) => setForm((f) => ({ ...f, basis }))}
         />
-      </View>
+      </Field>
 
       {field('Calories (kcal)', 'kcal', 'decimal-pad')}
       {field('Protein (g)', 'proteinG', 'decimal-pad')}
@@ -82,13 +73,6 @@ export default function NewFoodScreen() {
           {hint}
         </Text>
       ) : null}
-
-      <Button label="Save food" onPress={save} />
-    </Screen>
+    </FooterScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  content: { gap: spacing.md },
-  field: { gap: spacing.xs },
-});

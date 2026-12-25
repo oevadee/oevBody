@@ -1,4 +1,4 @@
-import { Button, IconButton } from 'oev-design-system/web';
+import { Button, IconButton, Page, Row, Rows } from 'oev-design-system/web';
 import { useState } from 'react';
 
 import { groupByMeal, MEAL_LABELS, mealSummary, MEALS, type Meal } from '@/features/diet/meals';
@@ -29,24 +29,23 @@ export function TodayPage() {
   const items = entries.filter((e) => e.date === date);
 
   return (
-    <div className="stack">
-      <div className="page-head">
-        <div>
-          <h1 className="title">{dayLabel(date, today)}</h1>
-          <p className="oev-muted">{DATE.format(parseDayKey(date))}</p>
-        </div>
-        <div className="row">
+    <Page
+      title={dayLabel(date, today)}
+      subtitle={DATE.format(parseDayKey(date))}
+      actions={
+        <>
           {date === today ? null : <Button variant="quiet" label="Today" aria-label="Back to today" onPress={() => goTo(today)} />}
           <IconButton icon={<Icon name="left" />} label="Previous day" onPress={() => goTo(addDays(date, -1))} />
           <IconButton icon={<Icon name="right" />} label="Next day" onPress={() => goTo(addDays(date, 1))} />
-        </div>
-      </div>
+        </>
+      }
+    >
       <DayTotals items={items} date={date} />
       <div className="tiles">
         {groupByMeal(items).map(({ meal, entries: list }) => <MealTile key={meal} meal={meal} items={list} onOpen={() => setOpen(meal)} />)}
       </div>
       {open ? <MealDialog meal={open} date={date} items={items.filter((e) => e.meal === open)} onClose={() => setOpen(null)} /> : null}
-    </div>
+    </Page>
   );
 }
 
@@ -123,20 +122,21 @@ function MealDialog({ meal, date, items, onClose }: { meal: Meal; date: string; 
         <Button variant="secondary" icon={<Icon name="camera" size={18} />} label="From a photo" onPress={() => navigate(`/photo?meal=${meal}&date=${date}`)} />
       </div>
       {items.length === 0 ? <p className="oev-muted">Nothing here yet. Search for a food or a recipe to add it.</p> : (
-        <ul className="rows">
+        <Rows>
           {items.map((entry) => (
-            <li key={entry.id}>
-              <button type="button" className="item" aria-expanded={chosen === entry.id} onClick={() => setChosen(chosen === entry.id ? null : entry.id)}>
-                <span className="grow">
-                  {entry.name}
-                  <span className="oev-note">{entry.grams} {entry.unit} · P {entry.proteinG} · C {entry.carbsG} · F {entry.fatG}</span>
-                </span>
+            <div key={entry.id}>
+              <Row
+                title={entry.name}
+                lines={[`${entry.grams} ${entry.unit} · P ${entry.proteinG} · C ${entry.carbsG} · F ${entry.fatG}`]}
+                isExpanded={chosen === entry.id}
+                onPress={() => setChosen(chosen === entry.id ? null : entry.id)}
+              >
                 <strong>{fmt(entry.kcal)}</strong>
-              </button>
+              </Row>
               {chosen === entry.id ? <EntryActions entry={entry} /> : null}
-            </li>
+            </div>
           ))}
-        </ul>
+        </Rows>
       )}
     </Dialog>
   );

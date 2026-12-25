@@ -8,7 +8,11 @@ const mockRouter = { push: jest.fn(), back: jest.fn(), navigate: jest.fn() };
 const mockSeen = jest.fn();
 const mockSave = jest.fn(async (_t: unknown) => undefined);
 
+// A modal's title is in the header, which only a real navigator draws.
+const mockTitle = jest.fn();
+
 jest.mock('expo-router', () => ({
+  Stack: { Screen: ({ options }: { options: { title: string } }) => (mockTitle(options.title), null) },
   get router() {
     return mockRouter;
   },
@@ -31,7 +35,7 @@ beforeEach(() => jest.clearAllMocks());
 describe('Meal sheet', () => {
   it('shows the meal, what was logged and the add buttons', async () => {
     await render(<MealScreen />);
-    expect(screen.getByText('Breakfast')).toBeOnTheScreen();
+    expect(mockTitle).toHaveBeenCalledWith('Breakfast');
     expect(screen.getByText('290 kcal · P 14 · C 48 · F 6')).toBeOnTheScreen();
     expect(screen.getByText('Oatmeal')).toBeOnTheScreen();
   });

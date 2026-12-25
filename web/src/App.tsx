@@ -1,7 +1,7 @@
-import { EmptyState, Loading } from 'oev-design-system/web';
+import { EmptyState, Loading, TopBar } from 'oev-design-system/web';
 
 import { useSession } from './account/client';
-import { PersonProvider } from './account/person';
+import { PersonProvider, usePerson } from './account/person';
 import { DataProvider } from './data/DataProvider';
 import { CoachPage } from './pages/Coach';
 import { FoodPage } from './pages/Food';
@@ -14,8 +14,15 @@ import { TodayPage } from './pages/Today';
 import { TrainPage } from './pages/Train';
 import { WorkoutPage } from './pages/Workout';
 import { useRouter } from './router';
-import { NavBar } from './ui/NavBar';
+import { Logo } from './ui/icons';
 import { Problem } from './ui/Problem';
+
+/** The tabs of the iPhone, in the same order. */
+const PLACES = [
+  { href: '/', label: 'Today', also: ['/photo'] },
+  { href: '/foods', label: 'Foods', also: ['/recipe'] },
+  { href: '/train', label: 'Train' },
+];
 
 export function App() {
   const session = useSession();
@@ -23,8 +30,8 @@ export function App() {
   if (session === null) return <SignInPage />;
   return (
     <PersonProvider key={session.user.id} userId={session.user.id}>
-      <NavBar />
-      <main className="page">
+      <Bar />
+      <main>
         <DataProvider>
           <Problem />
           <Page email={session.user.email ?? ''} />
@@ -32,6 +39,12 @@ export function App() {
       </main>
     </PersonProvider>
   );
+}
+
+function Bar() {
+  const { path } = useRouter();
+  const { person } = usePerson();
+  return <TopBar app="oevBody" logo={<Logo />} places={PLACES} path={path} person={person} profileHref="/settings" />;
 }
 
 function Page({ email }: { email: string }) {
