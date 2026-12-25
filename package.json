@@ -61,7 +61,7 @@
     "ios:device": "expo run:ios --device --configuration Release",
     "ios:release": "expo prebuild --platform ios --clean && expo run:ios --configuration Release --device",
     "web": "pnpm --filter oevbody-web dev",
-    "lint": "expo lint",
+    "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit && pnpm --filter oevbody-web typecheck",
     "test": "jest && pnpm test:tools && pnpm --filter oevbody-web test",
     "test:web": "pnpm --filter oevbody-web test:e2e",

@@ -106,7 +106,7 @@ The themes, text sizes, spacing and shared components come from [oevDesignSystem
 | Script | What it does |
 | --- | --- |
 | `pnpm typecheck` | TypeScript |
-| `pnpm lint` | ESLint (expo config) |
+| `pnpm lint` | ESLint (Expo rules), the website included |
 | `pnpm test` | Jest (app logic) + Node test runner (food import) |
 | `pnpm check` | All three above (what the pre-push hook runs) |
 | `pnpm db:generate` | New Drizzle migration after editing `src/db/user/schema.ts` |
